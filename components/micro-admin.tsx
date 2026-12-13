@@ -362,7 +362,7 @@ async function fetchSnapshot(
   return value;
 }
 
-export function MicroAdmin() {
+export function MicroAdmin({embedded=false,initialTab="institutions"}:{embedded?:boolean;initialTab?:string}={}) {
   const {
     data: context,
     workspaceId,
@@ -386,7 +386,7 @@ export function MicroAdmin() {
     administrable[0]?.id ||
     "";
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [tab, setTab] = useState("institutions");
+  const [tab, setTab] = useState(initialTab);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [link, setLink] = useState("");
@@ -496,9 +496,7 @@ export function MicroAdmin() {
       <div className="root-dashboard-heading">
         <div>
           <p className="section-label">MicroAdmin</p>
-          <h1>
-            Administrar el <em>ecosistema.</em>
-          </h1>
+          {embedded ? <h3>Administrar el <em>ecosistema.</em></h3> : <h1>Administrar el <em>ecosistema.</em></h1>}
         </div>
         <div className="root-actions">
           <Link className="section-link" href="/microhub">
@@ -649,6 +647,8 @@ export function MicroAdmin() {
       )}
       {tab === "users" && (
         <>
+          <p>Invita a una persona para que cree su Micro ID con su propia contraseña, o asigna una cuenta que ya esté registrada.</p>
+          <CommandForm title="Crear acceso para un usuario" action="invitation.create" command={command}><InviteFields snapshot={snapshot}/></CommandForm>
           <CommandForm
             title="Asignar membresía institucional"
             action="membership.set"

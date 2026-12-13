@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-11",
+  "revision": "2026-12-11.2",
+  "explicitRlsTables": [
+    "reclutadores",
+    "baterias",
+    "sesiones_evaluacion",
+    "eventos_seguridad",
+    "microhub_admins",
+    "micro_profiles",
+    "micro_sessions",
+    "micro_organizations",
+    "micro_workspaces",
+    "micro_memberships",
+    "micro_workspace_memberships",
+    "micro_global_roles",
+    "micro_modules",
+    "micro_packages",
+    "micro_package_modules",
+    "micro_contracts",
+    "micro_contract_modules",
+    "micro_payments",
+    "micro_invitations",
+    "micro_admin_events",
+    "blog_posts",
+    "micro_migration_markers",
+    "micro_talent_delegations"
+  ],
+  "scope": "MicroID, MicroHub, MicroAdmin, Microtalento y estructura editorial",
+  "productionExecuted": false,
+  "microlabIncluded": false,
+  "seededPosts": 0,
+  "policyAdaptation": "DROP POLICY IF EXISTS antes de CREATE POLICY de las dos migraciones iniciales",
+  "migrations": [
+    {
+      "file": "202610270001_create_psychometric_batteries.sql",
+      "sha256": "6ac71406672fb98520f01c54a1b7e780e5b737dbe18fce7d23310c4c23c37b12"
+    },
+    {
+      "file": "202610280001_create_evaluaciones_pdf_bucket.sql",
+      "sha256": "5d9707437ac83698d888ce76407da62d2168d8bfe17a11db605ea469962e2e9e"
+    },
+    {
+      "file": "202610280002_explicit_evaluation_rls.sql",
+      "sha256": "d1a2dd9ff9302ca5a64e62d7899788fc86fe6131b0acfa0ce861f28787d8e46b"
+    },
+    {
+      "file": "202610290001_session_resumption_and_security_indexes.sql",
+      "sha256": "3e485a9e674eddac05cfada8e2bbb7a41ca2fbc507ecf69f0c889b7036b83b10"
+    },
+    {
+      "file": "202610290002_idempotent_evaluation_rls.sql",
+      "sha256": "1c53badf6bd4e4ee8219f94a8f3b7494218c7c4568c18aad633a62b13c1e1741"
+    },
+    {
+      "file": "202611040001_super_root_and_editorial_blog.sql",
+      "sha256": "fde54e85f7642bcbe54cc7e6d66fb9a89191061c09b99e9f12629cbc4517b36e"
+    },
+    {
+      "file": "202611250001_micro_id.sql",
+      "sha256": "ce13412f6654ec5c390889aa3442a731bab274d1b7cf9b41cd1bb694632110c6"
+    },
+    {
+      "file": "202611250002_ecosystem_organizations.sql",
+      "sha256": "5e668f39127af239bdafa7e417c8ac89adca3bc0d8b5e902f0f0c16352b3a370"
+    },
+    {
+      "file": "202611250003_micro_admin.sql",
+      "sha256": "608d1be88afdee46bfbd71ae4c60e5e4761d4c606ccc4418dfafc523b4d19b89"
+    },
+    {
+      "file": "202611250004_microtalento_institutions.sql",
+      "sha256": "ba8556e79cd05b6aeaad43302d1fce509ae404ebb4c3ad9203fc4ea18571a888"
+    },
+    {
+      "file": "202611250005_editorial_workflow.sql",
+      "sha256": "b477591c910e40c5d8be85ea6bcc627a862a9129b091e56263b1debb53fa507c"
+    },
+    {
+      "file": "202611280001_publications_archive.sql",
+      "sha256": "32dce847eeb7871933290490ad83d00c940d79cbc63767939509e735c4868dbc"
+    },
+    {
+      "file": "202612110001_ecosystem_explicit_rls.sql",
+      "sha256": "1f03ecbdab260149a22add4d61acc7ff4ad9771ed3c74089dfffba950ea8b639"
+    },
+    {
+      "file": "202612110002_microtalento_delegated_history.sql",
+      "sha256": "5e94a7681e21a7185a46f9bca3dc0e45ce0f01e8ea430a789a6adf6d498dad65"
+    }
+  ],
+  "installerSha256": "88d42ea716d85c479a139b0d18c40f6842e4557e549e791971a1c0cfa08a475c"
+}

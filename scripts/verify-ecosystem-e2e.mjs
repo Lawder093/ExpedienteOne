@@ -492,14 +492,14 @@ try {
   await account.getByText("Perfil actualizado.", { exact: true }).waitFor();
   await account.goto(`${app}/microhub`);
   await account
-    .getByText("Tu espacio, Nombre público QA.", { exact: true })
+    .getByText("Hola, Nombre público QA.", { exact: true })
     .waitFor();
   await account.goto(`${app}/micro-id`);
   await account
     .getByRole("button", { name: "Cerrar todas las sesiones", exact: true })
     .click();
   await account
-    .getByRole("link", { name: /Iniciar sesión/ })
+    .getByRole("link", { name: "Ingresar", exact: true })
     .last()
     .waitFor();
   await account.goto(`${app}/micro-id/recuperar`);

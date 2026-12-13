@@ -1,0 +1,24 @@
+{
+  "syntheticDataOnly": true,
+  "checks": [
+    "Visitante: conserva la demo pública",
+    "Usuario: el mismo panel cambia a mesa real sin mostrar la demo",
+    "Histórico: consulta resultados y reconstruye PDF sin cambiar registros",
+    "Duplicación: crea una batería propia y conserva el histórico original",
+    "Nuevo puesto: selección explícita, batería persistida y liga única real",
+    "Candidato sin Micro ID: aplicación, resultados filtrados y PDF",
+    "Usuarios: invitación segura, registro, aceptación y acceso al módulo sin heredar resultados ajenos",
+    "Paquete suspendido: se retira el acceso operativo en la mesa real",
+    "WebKit móvil: mesa real, navegación lateral y resultados sin desbordamiento"
+  ],
+  "browsers": [
+    {
+      "engine": "Chrome",
+      "errors": []
+    },
+    {
+      "engine": "WebKit",
+      "width": 390
+    }
+  ]
+}

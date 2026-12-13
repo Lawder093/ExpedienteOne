@@ -8,3 +8,7 @@ dist
 .sites-runtime
 *.tsbuildinfo
 .ecosystem-preview
+
+# Activación local con identidad del propietario: no publicar datos de cuenta.
+supabase/setup/microhub/02_ACTIVAR_MI_MESA.sql
+supabase/setup/microhub/03_COMPROBAR_MI_MESA.sql

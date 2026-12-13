@@ -49,6 +49,7 @@ export const defaultBattery = {
 
 export const batteryPresets = [
   defaultBattery,
+  {id:"custom-position",name:"Personalizada · Nuevo puesto",classification:"custom" as BatteryClassification,tests:[] as Array<{testId:string;order:number;timeLimitSeconds:number}>,totalMinutes:60},
   {
     id: "psic-clin-inf",
     name: "Psic-Clin-Inf · Clínica infantil / Autismo",

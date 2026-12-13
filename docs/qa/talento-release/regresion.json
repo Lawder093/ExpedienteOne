@@ -1,0 +1,26 @@
+{
+  "checks": [
+    "API: permisos, pago externo, paquete y aislamiento institucional",
+    "API: suspensión y reactivación inmediata",
+    "Editorial: autor sin contrato, borrador, revisión, publicación, destacado, búsqueda y perfil público",
+    "Invitación: correo simulado, identidad coincidente y token de un solo uso",
+    "Chrome móvil/escritorio: crear batería, copiar liga, formulario anónimo, 204 respuestas, 6 descansos, resultados y PDF privado",
+    "MicroID en navegador: registro, perfil, navegación compartida, cierre global y recuperación simulada",
+    "WebKit: inicio de sesión compartido y MicroAdmin a 390 px",
+    "MicroID: revocación comprobada en servidor con el token anterior"
+  ],
+  "browsers": [
+    {
+      "name": "Chrome",
+      "mobileWidth": 390,
+      "items": 204,
+      "consoleErrors": []
+    },
+    {
+      "name": "WebKit",
+      "mobileWidth": 390,
+      "consoleErrors": []
+    }
+  ],
+  "testDataOnly": true
+}

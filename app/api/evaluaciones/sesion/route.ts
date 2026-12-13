@@ -48,14 +48,14 @@ function resumeCookie(name: string, token: string) {
 }
 
 async function getSessionByCode(code: string) {
-  const select = "id,codigo,organization_id,workspace_id,access_token,bateria_id,estado,candidato_nombre,candidato_edad,candidato_empresa,iniciado_en,reanudacion_token,baterias(nombre,clasificacion_puesto,pruebas,tiempo_total_min)";
+  const select = "id,codigo,organization_id,workspace_id,access_token,bateria_id,estado,candidato_nombre,candidato_edad,candidato_empresa,iniciado_en,reanudacion_token,baterias!sesiones_evaluacion_bateria_id_fkey(nombre,clasificacion_puesto,pruebas,tiempo_total_min)";
   try {
     const sessions = await supabaseRest<SessionRow[]>(`sesiones_evaluacion?codigo=eq.${encodeURIComponent(code)}&select=${select}&limit=1`);
     return { session: sessions[0], hasResumeColumn: true };
   } catch (error) {
     // Compatibilidad con proyectos que todavía no ejecutaron la migración de reanudación.
     if (!(error instanceof Error && error.message.includes("400"))) throw error;
-    const fallbackSelect = "id,codigo,organization_id,workspace_id,access_token,bateria_id,estado,candidato_nombre,candidato_edad,candidato_empresa,iniciado_en,baterias(nombre,clasificacion_puesto,pruebas,tiempo_total_min)";
+    const fallbackSelect = "id,codigo,organization_id,workspace_id,access_token,bateria_id,estado,candidato_nombre,candidato_edad,candidato_empresa,iniciado_en,baterias!sesiones_evaluacion_bateria_id_fkey(nombre,clasificacion_puesto,pruebas,tiempo_total_min)";
     const sessions = await supabaseRest<SessionRow[]>(`sesiones_evaluacion?codigo=eq.${encodeURIComponent(code)}&select=${fallbackSelect}&limit=1`);
     return { session: sessions[0], hasResumeColumn: false };
   }

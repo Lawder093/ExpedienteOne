@@ -1,0 +1,351 @@
+.root {
+  scroll-margin-top: 110px;
+}
+.account {
+  text-align: right;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 420px;
+  font-size: 15px;
+}
+.account p {
+  width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.account a,
+.account button,
+.refresh {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.windowHeading {
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.tabs button {
+  display: grid;
+  justify-content: center;
+  gap: 5px;
+  min-height: 62px;
+}
+.tabs small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #ffffffd9;
+}
+.workspace {
+  grid-template-columns: 210px minmax(0, 1fr);
+}
+.panel {
+  padding: 28px;
+  overflow-wrap: anywhere;
+}
+.workspacePicker {
+  padding: 20px 12px;
+}
+.workspacePicker label {
+  font-size: 14px;
+  color: #fff;
+  line-height: 1.5;
+}
+.workspacePicker select {
+  max-width: 100%;
+  margin-top: 8px;
+  background: #242832;
+  border: 1px solid #ffffff55;
+  color: #fff;
+  padding: 10px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 14px;
+}
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  min-height: 350px;
+  align-content: start;
+}
+.empty p {
+  max-width: 65ch;
+}
+.empty a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.panel :global(.super-battery-module) {
+  padding: 0;
+  max-width: none;
+}
+.panel :global(.super-battery-panel) {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.panel :global(.super-battery-dashboard) {
+  padding: 0;
+}
+.panel :global(.super-battery-admin-grid) {
+  gap: 24px;
+}
+.panel :global(.super-battery-admin-grid label) {
+  color: #45434c;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.panel :global(.super-battery-list) {
+  margin-top: 20px;
+}
+.panel :global(.super-battery-list article) {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.panel :global(.super-battery-list article > div) {
+  min-width: 0;
+}
+.panel :global(.super-battery-list article > div:last-child) {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.panel :global(.super-battery-list article small) {
+  overflow-wrap: anywhere;
+}
+.panel :global(.hub-section) {
+  padding: 0;
+}
+.panel :global(.ecosystem-tabs) {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.panel :global(.root-form-grid) {
+  min-width: 0;
+}
+.panel :global(.root-blog-form input),
+.panel :global(.root-blog-form select) {
+  max-width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.panel :global(.root-blog-form label) {
+  color: #45434c;
+  font-size: 14px;
+}
+.panel :global(button:focus-visible),
+.account button:focus-visible,
+.refresh:focus-visible {
+  outline: 3px solid #a5174a;
+  outline-offset: 3px;
+}
+.panel :global(.super-battery-dashboard-head h3) {
+  margin-top: 0;
+}
+.panel :global(.super-battery-dashboard-head) {
+  align-items: flex-start;
+}
+.panel :global(.super-battery-back) {
+  min-height: 44px;
+}
+.panel :global(.super-battery-share) {
+  max-width: 100%;
+}
+.panel :global(.super-battery-share input) {
+  text-overflow: ellipsis;
+}
+.refresh {
+  color: #fff;
+}
+.panel :global(.super-battery-admin-grid) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: 185px minmax(0, 1fr);
+  }
+  .panel {
+    padding: 22px;
+  }
+  .panel :global(.super-battery-admin-grid) {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .account {
+    text-align: left;
+    justify-content: flex-start;
+    max-width: 100%;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .windowHeading {
+    font-size: 12px;
+  }
+  .panel {
+    padding: 20px 16px;
+  }
+  .workspacePicker {
+    padding: 8px 4px 14px;
+  }
+  .panel :global(.super-battery-list article) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .tabs button {
+    flex-basis: 145px;
+  }
+  .panel :global(.root-form-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel :global(.super-battery-dashboard-head) {
+    flex-direction: column;
+  }
+  .panel :global(.super-battery-list article > div:last-child) {
+    width: 100%;
+  }
+  .panel :global(.super-battery-list article button) {
+    min-height: 44px;
+    white-space: normal;
+    text-align: left;
+  }
+  .panel :global(.ecosystem-tabs button) {
+    min-height: 44px;
+  }
+  .panel :global(.super-battery-test-toggle) {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .panel :global(.super-battery-test-toggle small) {
+    grid-column: 2;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .root :global(.preview-shell),
+  .root :global(.preview-tools),
+  .root :global(.preview-tabs) {
+    background: #20232b;
+    backdrop-filter: none;
+  }
+}
+
+.root :global(.preview-tools button) {
+  font-size: 14px;
+}
+.panel p {
+  font-size: 16px;
+}
+.panel :global(.super-battery-list > label) {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #45434c;
+}
+.panel :global(.super-battery-list input[type="search"]) {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1px solid #45434c66;
+  border-radius: 9px;
+  background: #ffffff66;
+  color: #101114;
+  font-size: 16px;
+}
+/* Los listados originales usaban texto claro: en la mesa de papel necesitan tinta. */
+.panel :global(.super-battery-list-head h4),
+.panel :global(.super-battery-list article strong) {
+  color: #101114;
+}
+.panel small,
+.panel :global(.super-battery-list article small),
+.panel :global(.super-battery-list > p),
+.panel :global(.super-battery-test-toggle small) {
+  color: #45434c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.panel :global(.super-battery-small-action),
+.panel :global(.super-battery-list article .super-battery-small-action) {
+  color: #205d7a;
+  border-color: #205d7a;
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 44px;
+}
+.panel :global(.super-battery-small-action:hover),
+.panel :global(.super-battery-list article .super-battery-small-action:hover) {
+  color: #9b1d50;
+  border-color: #9b1d50;
+}
+.panel :global(.super-battery-list-head > span),
+.panel :global(.super-battery-error) {
+  color: #a51745;
+}
+.panel :global(.super-battery-feedback) {
+  color: #205d7a;
+}
+.panel :global(.super-battery-share-note) {
+  color: #45434c !important;
+}
+.panel :global(.super-battery-action) {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #ad1f4e;
+  color: #fff;
+  font-size: 14px;
+  min-height: 44px;
+}
+.panel :global(.super-battery-share label) {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.panel :global(.super-battery-share input) {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #45434c66;
+  border-radius: 9px;
+  background: #ffffff66;
+  color: #101114;
+  font: 14px/1.5 monospace;
+}
+.panel :global(fieldset) {
+  min-inline-size: 0;
+}
+@media (max-width: 700px) {
+  .root :global(.preview-tools nav) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+  }
+  .root :global(.preview-tools nav button) {
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.4;
+    padding: 10px;
+    text-align: left;
+  }
+  .root :global(.preview-tools nav button:last-child:nth-child(odd)) {
+    grid-column: 1/-1;
+  }
+  .workspacePicker :global(.ecosystem-workspace) {
+    margin: 12px 0 0;
+  }
+}

@@ -41,6 +41,7 @@ export function EcosystemProvider({ children }: { children: ReactNode }) {
       (entry) =>
         entry.id === selected?.id && selected.userId === session?.user.id,
     )?.id ??
+    data?.workspaces.find(space=>data.access.some(entry=>entry.workspace_id===space.id&&entry.allowed))?.id ??
     data?.workspaces[0]?.id ??
     "";
 

@@ -1,0 +1,74 @@
+{
+  "origin": "http://127.0.0.1:4885",
+  "syntheticDataOnly": true,
+  "emailsSent": false,
+  "checks": [
+    "Micro ID real: inicio de sesión y mesa operativa según paquete",
+    "Aislamiento real: la institución ficticia no ve el histórico de otras cuentas",
+    "Batería y liga única guardadas en Supabase real",
+    "Candidato sin cuenta: 30 reactivos enviados y calificados en servidor real",
+    "Resultado y PDF reales: archivo privado recuperable",
+    "Panel real en móvil sin desbordamiento",
+    "Administración real: invitación de un solo uso sin enviar correos",
+    "Servidor real: suspensión bloquea acceso y reactivación lo recupera"
+  ],
+  "errors": [],
+  "cleanup": [
+    {
+      "name": "PDFs ficticios",
+      "ok": true
+    },
+    {
+      "name": "Eventos de aplicación ficticia",
+      "ok": true
+    },
+    {
+      "name": "sesiones_evaluacion",
+      "ok": true
+    },
+    {
+      "name": "baterias",
+      "ok": true
+    },
+    {
+      "name": "micro_invitations",
+      "ok": true
+    },
+    {
+      "name": "micro_admin_events",
+      "ok": true
+    },
+    {
+      "name": "micro_contract_modules",
+      "ok": true
+    },
+    {
+      "name": "micro_contracts",
+      "ok": true
+    },
+    {
+      "name": "micro_workspace_memberships",
+      "ok": true
+    },
+    {
+      "name": "micro_memberships",
+      "ok": true
+    },
+    {
+      "name": "micro_workspaces",
+      "ok": true
+    },
+    {
+      "name": "micro_organizations",
+      "ok": true
+    },
+    {
+      "name": "reclutadores",
+      "ok": true
+    },
+    {
+      "name": "Identidad temporal",
+      "ok": true
+    }
+  ]
+}

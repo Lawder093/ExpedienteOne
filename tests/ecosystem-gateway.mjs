@@ -15,7 +15,7 @@ const split = (value) => value.split(/,(?![^()]*\))/);
 const parameter = (value) =>
   value !== null && typeof value === "object" ? JSON.stringify(value) : value;
 
-export async function evaluationGateway(port = 4881) {
+export async function evaluationGateway(port = 4881, clientOrigin = "http://127.0.0.1:4882") {
   const db = await database();
   const tokens = new Map(),
     refreshes = new Map(),
@@ -79,7 +79,7 @@ export async function evaluationGateway(port = 4881) {
       return callback(tx, identity);
     });
   const server = createServer(async (req, res) => {
-    res.setHeader("Access-Control-Allow-Origin", "http://127.0.0.1:4882");
+    res.setHeader("Access-Control-Allow-Origin", clientOrigin);
     res.setHeader(
       "Access-Control-Allow-Headers",
       "authorization,apikey,content-type,x-client-info",
@@ -193,6 +193,7 @@ export async function evaluationGateway(port = 4881) {
         );
         return send(result.rows[0].value);
       }
+      if(url.searchParams.get("select")?.includes("baterias("))return send({code:"PGRST201",message:"Ambiguous embedding: specify the bateria FK"},300);
       const table = quote(path);
       if (Array.isArray(input.tags))
         input.tags = `{${input.tags.map((tag) => JSON.stringify(tag)).join(",")}}`;
@@ -205,8 +206,8 @@ export async function evaluationGateway(port = 4881) {
         split(select)
           .map((column) => {
             if (column === "*") return `${alias}.*`;
-            if (column.startsWith("baterias(")) {
-              const columns = column.slice(9, -1).split(",");
+            if (/^baterias(?:![a-z_]+)?\(/.test(column)) {
+              const columns = column.slice(column.indexOf("(")+1, -1).split(",");
               return `(select jsonb_build_object(${columns.flatMap((field) => [`'${field}'`, `b.${quote(field)}`]).join(",")}) from public.baterias b where b.id=t.bateria_id) as baterias`;
             }
             return `${alias}.${quote(column)}`;
