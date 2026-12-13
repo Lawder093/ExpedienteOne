@@ -1,0 +1,1345 @@
+{
+  "version": 1,
+  "source": "/models/brain.glb",
+  "license": "CC-BY-SA-4.0",
+  "reviewedAt": "2026-12-08",
+  "coordinateSystem": "Original glTF transforms baked; uniform translation and scaling only. L/R from source names, not inferred.",
+  "variants": {
+    "desktop": {
+      "bytes": 1155696,
+      "triangles": 280549,
+      "meshes": 64
+    },
+    "mobile": {
+      "bytes": 821772,
+      "triangles": 173527,
+      "meshes": 64
+    }
+  },
+  "structures": {
+    "other-tracts:left": {
+      "id": "other-tracts",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Distal lateral striate branches.l",
+        "Proximal lateral striate branches.l",
+        "Stria terminalis.l",
+        "Optic tract.l",
+        "Stria medullaris thalami.l",
+        "Acoustic radiation.l",
+        "Anterior thalamic radiation.l",
+        "Corticobulbar tract.l",
+        "Corticopontine tract (frontal).l",
+        "Corticopontine tract (occipital).l",
+        "Corticopontine tract (parietal).l",
+        "Corticostriatal tract (anterior).l",
+        "Corticostriatal tract (posterior).l",
+        "Corticostriatal tract (superior).l",
+        "Dentatorubrothalamic tract.l",
+        "Frontal aslant tract.l",
+        "Inferior fronto-occipital fasciculus.l",
+        "Inferior longitudinal fasciculus.l",
+        "Medial lemniscus.l",
+        "Middle longitudinal fasciculus.l",
+        "Posterior thalamic radiation.l",
+        "Reticulospinal tract.l",
+        "Superior longitudinal fasciculus I.l",
+        "Superior longitudinal fasciculus II.l",
+        "Superior longitudinal fasciculus III.l",
+        "Superior thalamic radiation.l"
+      ],
+      "center": [
+        0.2752547449775641,
+        0.0897940589311925,
+        -0.03115898241611853
+      ],
+      "size": [
+        0.7197163566282503,
+        0.9029375303307892,
+        1.2902708407792511
+      ]
+    },
+    "other-tracts:right": {
+      "id": "other-tracts",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Distal lateral striate branches.r",
+        "Proximal lateral striate branches.r",
+        "Stria terminalis.r",
+        "Optic tract.r",
+        "Stria medullaris thalami.r",
+        "Acoustic radiation.r",
+        "Anterior thalamic radiation.r",
+        "Corticobulbar tract.r",
+        "Corticopontine tract (frontal).r",
+        "Corticopontine tract (occipital).r",
+        "Corticopontine tract (parietal).r",
+        "Corticostriatal tract (anterior).r",
+        "Corticostriatal tract (posterior).r",
+        "Corticostriatal tract (superior).r",
+        "Dentatorubrothalamic tract.r",
+        "Frontal aslant tract.r",
+        "Inferior fronto-occipital fasciculus.r",
+        "Inferior longitudinal fasciculus.r",
+        "Medial lemniscus.r",
+        "Middle longitudinal fasciculus.r",
+        "Posterior thalamic radiation.r",
+        "Reticulospinal tract.r",
+        "Superior longitudinal fasciculus I.r",
+        "Superior longitudinal fasciculus II.r",
+        "Superior longitudinal fasciculus III.r",
+        "Superior thalamic radiation.r"
+      ],
+      "center": [
+        -0.21167634906765406,
+        0.09634025977543362,
+        -0.035228607607601437
+      ],
+      "size": [
+        0.8382535119028327,
+        0.9003500351896003,
+        1.2743526296350232
+      ]
+    },
+    "temporal:left": {
+      "id": "temporal",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Temporal pole.l",
+        "Collateral sulcus.l",
+        "Transverse temporal gyri.l",
+        "Temporal plane.l",
+        "Superior temporal gyrus (Lateral part).l",
+        "Lateral occipitotemporal gyrus.l",
+        "Medial occipitotemporal gyrus (Parahippocampal*).l",
+        "Inferior temporal sulcus.l",
+        "Inferior temporal gyrus.l",
+        "Middle temporal gyrus.l",
+        "Superior temporal sulcus.l",
+        "Occipitotemporal sulcus (Lateral part*).l",
+        "Lat_Fis-post.l",
+        " Posterior transverse collateral sulcus.l"
+      ],
+      "center": [
+        0.37727957885614494,
+        -0.002929719699630351,
+        -0.13088723641602112
+      ],
+      "size": [
+        0.5816615444194855,
+        0.7201653366780404,
+        1.1531211695327133
+      ]
+    },
+    "occipital:left": {
+      "id": "occipital",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Occipital pole.l",
+        "Parieto-occipital sulcus.l",
+        "Anterior occipital sulcus*.l",
+        "Inferior occipital gyrus and sulcus*.l",
+        "Lingual gyrus.l",
+        "Lateral occipital gyrus (Middle occipital gyrus*).l",
+        "Calcarine sulcus.l",
+        "Cuneus.l",
+        "Superior occipital gyri.l",
+        "Lunate sulcus.l",
+        "Transverse occipital sulcus.l"
+      ],
+      "center": [
+        0.2667217213781378,
+        0.1150146214914674,
+        -0.5673364370091721
+      ],
+      "size": [
+        0.5331983901731222,
+        0.8095957820158889,
+        0.6178566329116211
+      ]
+    },
+    "parietal:left": {
+      "id": "parietal",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Subparietal sulcus.l",
+        "Angular gyrus.l",
+        "Supramarginal gyrus.l",
+        "Postcentral sulcus.l",
+        "Precuneus.l",
+        "Intraparietal sulcus.l",
+        "Sulcus interm_prim-Jensen.l"
+      ],
+      "center": [
+        0.33038492598566566,
+        0.37130902125275767,
+        -0.39981843697031794
+      ],
+      "size": [
+        0.6606711715632608,
+        0.6576261109509665,
+        0.7965762186624803
+      ]
+    },
+    "cingulate:left": {
+      "id": "cingulate",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Cingulate sulcus (Marginal part*).l",
+        "Cingulate gyrus and sulcus (Middle anterior part).l",
+        "Cingulate gyrus and sulcus (Middle posterior part).l",
+        "Cingulate gyrus and sulcus (Posterior dorsal part).l",
+        "Cingulate gyrus (Posteroventral part*).l"
+      ],
+      "center": [
+        0.1002947427699483,
+        0.2879149084136346,
+        -0.00581292186136026
+      ],
+      "size": [
+        0.20043399954039778,
+        0.7074683430942438,
+        0.869453176841418
+      ]
+    },
+    "insula:left": {
+      "id": "insula",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Circular sulcus of insula.l",
+        "Insula (Subcentral gyrus and ant. and post. sulci*).l"
+      ],
+      "center": [
+        0.47273127236489476,
+        0.17424663995698153,
+        0.18339787711883934
+      ],
+      "size": [
+        0.3759328103248756,
+        0.21398746680599276,
+        0.5977028870349093
+      ]
+    },
+    "frontal:left": {
+      "id": "frontal",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Opercular part of inferior frontal gyrus.l",
+        "Triangular part of inferior frontal gyrus.l",
+        "Paracentral gyrus and sulcus*.l",
+        "Transverse frontopolar gyrus and sulcus*.l",
+        "Lat_Fis-ant-Vertical.l",
+        "Inferior frontal sulcus.l",
+        "Superior frontal sulcus.l",
+        "Paracentral sulcus.l",
+        "Precentral sulcus (inferior part)*.l",
+        "Precentral sulcus (Superior part)*.l",
+        "Lat_Fis-ant-Horizont.l"
+      ],
+      "center": [
+        0.28280202581875263,
+        0.4165277533649293,
+        0.2304232239476228
+      ],
+      "size": [
+        0.5637807809325656,
+        0.726801718318087,
+        1.2916830590347197
+      ]
+    },
+    "pfc-orbitofrontal:left": {
+      "id": "pfc-orbitofrontal",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Orbital part of  inferior frontal gyrus.l",
+        "Orbital gyri (Frontomarginal gyrus and sulcus*).l",
+        "Straight gyrus (Gyrus rectus).l",
+        "Orbital gyri.l",
+        "Orbital sulci (H-shaped orbital sulci*).l",
+        "Orbital sulci (Lateral Orbital sulcus*).l"
+      ],
+      "center": [
+        0.2626286951553315,
+        0.06120270008667433,
+        0.5568664592616964
+      ],
+      "size": [
+        0.5196599756214906,
+        0.35668354603558167,
+        0.6240147420017979
+      ]
+    },
+    "pfc-dorsolateral:left": {
+      "id": "pfc-dorsolateral",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Middle frontal gyrus.l"
+      ],
+      "center": [
+        0.3086026665929123,
+        0.39222980971558774,
+        0.40993731118075877
+      ],
+      "size": [
+        0.3809803154558112,
+        0.5969459970143445,
+        0.8821761841163124
+      ]
+    },
+    "motor:left": {
+      "id": "motor",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Precentral gyrus.l"
+      ],
+      "center": [
+        0.34701803265277203,
+        0.4725225124938353,
+        0.03050210058577396
+      ],
+      "size": [
+        0.4715804917049583,
+        0.594574704550279,
+        0.5388298936366706
+      ]
+    },
+    "pfc-medial:left": {
+      "id": "pfc-medial",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Superior frontal gyrus.l"
+      ],
+      "center": [
+        0.13669145994942056,
+        0.43061792462751625,
+        0.3204303061048046
+      ],
+      "size": [
+        0.2723555597511128,
+        0.6898229673816318,
+        1.1110275127142908
+      ]
+    },
+    "somatosensory:left": {
+      "id": "somatosensory",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Postcentral gyrus.l"
+      ],
+      "center": [
+        0.3813105267471832,
+        0.47598580190198164,
+        -0.09682044722200944
+      ],
+      "size": [
+        0.5116338802785342,
+        0.5412836350494653,
+        0.4997901718928701
+      ]
+    },
+    "cerebellum:left": {
+      "id": "cerebellum",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Superior parietal lobule.l",
+        "Wing of central lobule.l",
+        "Tonsil of cerebellum.l",
+        "Superior semilunar lobule.l",
+        "Superior cerebellar peduncle.l",
+        "Posterior quadrangular lobule.l",
+        "Inferior semilunar lobule.l",
+        "Gracile lobule.l",
+        "Flocculus.l",
+        "Biventral lobule.l",
+        "Anterior quadrangular lobule.l",
+        "Inferior cerebellar peduncle.l"
+      ],
+      "center": [
+        0.23021195303276995,
+        0.06427000330811056,
+        -0.38231210804963617
+      ],
+      "size": [
+        0.4924373659739663,
+        1.2727840040618292,
+        0.7579977341138934
+      ]
+    },
+    "hippocampus:right": {
+      "id": "hippocampus",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Hippocampus.r"
+      ],
+      "center": [
+        -0.2569328913572338,
+        -0.06668291767793239,
+        0.014482237330569081
+      ],
+      "size": [
+        0.18828803554876017,
+        0.20685393462496693,
+        0.4033899722375321
+      ]
+    },
+    "hippocampus:left": {
+      "id": "hippocampus",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Hippocampus.l"
+      ],
+      "center": [
+        0.256934453985206,
+        -0.06668291767793239,
+        0.014482255395632346
+      ],
+      "size": [
+        0.18828801748369692,
+        0.20685393462496693,
+        0.4033899361074056
+      ]
+    },
+    "caudate:right": {
+      "id": "caudate",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Caudate nucleus.r"
+      ],
+      "center": [
+        -0.17405869103880034,
+        0.10800133037151566,
+        0.11998889085593761
+      ],
+      "size": [
+        0.29949273519820385,
+        0.34909795371147956,
+        0.5984375570276614
+      ]
+    },
+    "caudate:left": {
+      "id": "caudate",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Caudate nucleus.l"
+      ],
+      "center": [
+        0.17405967558474814,
+        0.10800017420746685,
+        0.11998890892100088
+      ],
+      "size": [
+        0.2994927171331406,
+        0.3490979537114795,
+        0.5984375208975349
+      ]
+    },
+    "putamen:right": {
+      "id": "putamen",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Putamen.r"
+      ],
+      "center": [
+        -0.24504236736012538,
+        0.10529185992317952,
+        0.1648255830102377
+      ],
+      "size": [
+        0.17149841994794773,
+        0.2443044004933279,
+        0.4039187366392203
+      ]
+    },
+    "putamen:left": {
+      "id": "putamen",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Putamen.l"
+      ],
+      "center": [
+        0.24503578264456627,
+        0.10529185992317952,
+        0.1648255830102377
+      ],
+      "size": [
+        0.17149843801301098,
+        0.2443044004933279,
+        0.40391877276934673
+      ]
+    },
+    "callosum:midline": {
+      "id": "callosum",
+      "hemisphere": "midline",
+      "sourceNames": [
+        "Corpus callosum"
+      ],
+      "center": [
+        -0.0000024207184771557477,
+        0.15481383462494244,
+        0.05469989152438928
+      ],
+      "size": [
+        0.4847357598135935,
+        0.36520678740325135,
+        0.8607658685691999
+      ]
+    },
+    "other-tracts:midline": {
+      "id": "other-tracts",
+      "hemisphere": "midline",
+      "sourceNames": [
+        "Anterior commissure",
+        "Hippocampal commissure",
+        "Posterior commissure"
+      ],
+      "center": [
+        -0.000004769176701252542,
+        0.07377078137903101,
+        0.01825046500658338
+      ],
+      "size": [
+        0.4617978625170191,
+        0.2204007087846232,
+        0.45703771834739715
+      ]
+    },
+    "fornix:right": {
+      "id": "fornix",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Fornix.r"
+      ],
+      "center": [
+        -0.14847484908885172,
+        0.03822509578104932,
+        0.010072230217097522
+      ],
+      "size": [
+        0.29617264754653794,
+        0.3008477594633841,
+        0.41854536802044506
+      ]
+    },
+    "fornix:left": {
+      "id": "fornix",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Fornix.l"
+      ],
+      "center": [
+        0.14846140416551876,
+        0.03822509578104932,
+        0.010072248282160787
+      ],
+      "size": [
+        0.2961726565790696,
+        0.3008477594633841,
+        0.4185454041505716
+      ]
+    },
+    "white-matter:left": {
+      "id": "white-matter",
+      "hemisphere": "left",
+      "sourceNames": [
+        "White matter of telencephalon.l"
+      ],
+      "center": [
+        0.32126719725802655,
+        0.2158009101165177,
+        -0.00771818988844758
+      ],
+      "size": [
+        0.6155729740694413,
+        1.0622361253009827,
+        1.696657301190231
+      ]
+    },
+    "thalamus:right": {
+      "id": "thalamus",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Lateral geniculate body.r",
+        "Medial geniculate body.r",
+        "Pulvinar.r",
+        "Anterior nuclei of thalamus.r",
+        "Mediodorsal nucleus.r",
+        "Ventral laterodorsal nucleus.r",
+        "Intralaminar and lateral posterior nuclei.r",
+        "Ventral anterior nucleus.r",
+        "Ventral lateroventral nucleus.r",
+        "Lateral nucleus.r"
+      ],
+      "center": [
+        -0.17381178678666254,
+        0.004196297415078293,
+        0.05602905565150952
+      ],
+      "size": [
+        0.36465585716894033,
+        0.3006754910201146,
+        0.4263123516447642
+      ]
+    },
+    "hypothalamus:left": {
+      "id": "hypothalamus",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Mamillary body.l",
+        "Preoptic hypothalamus.l",
+        "Anterior hypothalamus.l",
+        "Tuberal hypothalamus.l",
+        "Lateral hypothalamus.l",
+        "Posterior hypothalamus.l"
+      ],
+      "center": [
+        0.07927723706334451,
+        -0.020622498138242597,
+        0.17219058171777715
+      ],
+      "size": [
+        0.14748637681246177,
+        0.12857931619387988,
+        0.14458586775559334
+      ]
+    },
+    "hypothalamus:right": {
+      "id": "hypothalamus",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Mamillary body.r",
+        "Preoptic hypothalamus.r",
+        "Anterior hypothalamus.r",
+        "Tuberal hypothalamus.r",
+        "Lateral hypothalamus.r",
+        "Posterior hypothalamus.r"
+      ],
+      "center": [
+        -0.08136366295615949,
+        -0.01896976163049927,
+        0.17039261000486994
+      ],
+      "size": [
+        0.16161733616522883,
+        0.13188478920936655,
+        0.14018090305290487
+      ]
+    },
+    "thalamus:left": {
+      "id": "thalamus",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Lateral geniculate body.l",
+        "Medial geniculate body.l",
+        "Pulvinar.l",
+        "Anterior nuclei of thalamus.l",
+        "Mediodorsal nucleus.l",
+        "Ventral laterodorsal nucleus.l",
+        "Intralaminar and lateral posterior nuclei.l",
+        "Ventral anterior nucleus.l",
+        "Ventral lateroventral nucleus.l",
+        "Lateral nucleus.l"
+      ],
+      "center": [
+        0.1792189650690181,
+        0.005740932584259881,
+        0.060437590462325205
+      ],
+      "size": [
+        0.34707309948186144,
+        0.29745441798018946,
+        0.4129105134876615
+      ]
+    },
+    "brainstem:right": {
+      "id": "brainstem",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Base of peduncle.r",
+        "Red nucleus.r",
+        "Superior colliculus.r",
+        "Inferior colliculus.r",
+        "Midbrain.r",
+        "Interpeduncular fossa.r",
+        "Pons.r",
+        "Olive.r",
+        "Pyramid of medulla oblongata.r",
+        "Peduncle of flocculus.r"
+      ],
+      "center": [
+        -0.16383047803296433,
+        -0.2820502662761543,
+        -0.04624425865597882
+      ],
+      "size": [
+        0.32843786217658805,
+        0.534803335556005,
+        0.46629423869794784
+      ]
+    },
+    "brainstem:left": {
+      "id": "brainstem",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Base of peduncle.l",
+        "Red nucleus.l",
+        "Superior colliculus.l",
+        "Inferior colliculus.l",
+        "Interpeduncular fossa.l",
+        "Midbrain.l",
+        "Pons.l",
+        "Medulla oblongata.l",
+        "Pyramid of medulla oblongata.l",
+        "Olive.l",
+        "Peduncle of flocculus.l"
+      ],
+      "center": [
+        0.16382121968804236,
+        -0.3972886055110623,
+        -0.046244249623447184
+      ],
+      "size": [
+        0.32843701311861473,
+        0.765280014025821,
+        0.46629425676301106
+      ]
+    },
+    "cerebellum:midline": {
+      "id": "cerebellum",
+      "hemisphere": "midline",
+      "sourceNames": [
+        "Uvula of vermis",
+        "Tuber of vermis",
+        "Pyramis of vermis",
+        "Nodule of vermis",
+        "Lingula of cerebellum",
+        "Folium of vermis",
+        "Declive",
+        "Culmen",
+        "Central lobule",
+        "Middle cerebellar peduncle",
+        "Superior cerebellar peduncle"
+      ],
+      "center": [
+        0.031350291436066505,
+        -0.27742850049112183,
+        -0.22693697384407008
+      ],
+      "size": [
+        0.4028916655325042,
+        0.43696988991156094,
+        0.6583112104101267
+      ]
+    },
+    "temporal:right": {
+      "id": "temporal",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Temporal pole.r",
+        "Collateral sulcus.r",
+        "Transverse temporal gyri.r",
+        "Temporal plane.r",
+        "Superior temporal gyrus (Lateral part).r",
+        "Lateral occipitotemporal gyrus.r",
+        "Medial occipitotemporal gyrus (Parahippocampal*).r",
+        "Inferior temporal sulcus.r",
+        "Inferior temporal gyrus.r",
+        "Middle temporal gyrus.r",
+        "Superior temporal sulcus.r",
+        "Occipitotemporal sulcus (Lateral part*).r",
+        "Lat_Fis-post.r",
+        " Posterior transverse collateral sulcus.r"
+      ],
+      "center": [
+        -0.3772779530004513,
+        -0.002929719699630351,
+        -0.13088723641602112
+      ],
+      "size": [
+        0.5816647961308727,
+        0.7201653366780404,
+        1.1531211695327133
+      ]
+    },
+    "occipital:right": {
+      "id": "occipital",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Occipital pole.r",
+        "Parieto-occipital sulcus.r",
+        "Anterior occipital sulcus*.r",
+        "Inferior occipital gyrus and sulcus*.r",
+        "Lingual gyrus.r",
+        "Lateral occipital gyrus (Middle occipital gyrus*).r",
+        "Calcarine sulcus.r",
+        "Cuneus.r",
+        "Superior occipital gyri.r",
+        "Lunate sulcus.r",
+        "Transverse occipital sulcus.r"
+      ],
+      "center": [
+        -0.26673988128298226,
+        0.1150146214914674,
+        -0.5673364370091721
+      ],
+      "size": [
+        0.5331811470702382,
+        0.8095957820158889,
+        0.6178566329116211
+      ]
+    },
+    "parietal:right": {
+      "id": "parietal",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Subparietal sulcus.r",
+        "Angular gyrus.r",
+        "Supramarginal gyrus.r",
+        "Postcentral sulcus.r",
+        "Precuneus.r",
+        "Intraparietal sulcus.r",
+        "Sulcus interm_prim-Jensen.r"
+      ],
+      "center": [
+        -0.33038972451809473,
+        0.37130902125275767,
+        -0.39981843697031794
+      ],
+      "size": [
+        0.660657527924232,
+        0.6576261109509665,
+        0.7965762186624803
+      ]
+    },
+    "cingulate:right": {
+      "id": "cingulate",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Cingulate sulcus (Marginal part*).r",
+        "Cingulate gyrus and sulcus (Middle anterior part).r",
+        "Cingulate gyrus and sulcus (Middle posterior part).r",
+        "Cingulate gyrus and sulcus (Posterior dorsal part).r",
+        "Cingulate gyrus (Posteroventral part*).r"
+      ],
+      "center": [
+        -0.10030392433835138,
+        0.2879149084136346,
+        -0.00581292186136026
+      ],
+      "size": [
+        0.2004324369124256,
+        0.7074683430942438,
+        0.869453176841418
+      ]
+    },
+    "insula:right": {
+      "id": "insula",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Circular sulcus of insula.r",
+        "Insula (Subcentral gyrus and ant. and post. sulci*).r"
+      ],
+      "center": [
+        -0.4727341718075484,
+        0.17424663995698153,
+        0.18339787711883934
+      ],
+      "size": [
+        0.37594131896967214,
+        0.21398746680599276,
+        0.5977028870349093
+      ]
+    },
+    "frontal:right": {
+      "id": "frontal",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Opercular part of inferior frontal gyrus.r",
+        "Triangular part of inferior frontal gyrus.r",
+        "Paracentral gyrus and sulcus*.r",
+        "Transverse frontopolar gyrus and sulcus*.r",
+        "Lat_Fis-ant-Vertical.r",
+        "Inferior frontal sulcus.r",
+        "Superior frontal sulcus.r",
+        "Paracentral sulcus.r",
+        "Precentral sulcus (inferior part)*.r",
+        "Precentral sulcus (Superior part)*.r",
+        "Lat_Fis-ant-Horizont.r"
+      ],
+      "center": [
+        -0.28281203386379994,
+        0.4165277533649293,
+        0.2304232239476228
+      ],
+      "size": [
+        0.5637966059279833,
+        0.726801718318087,
+        1.2916830590347197
+      ]
+    },
+    "pfc-orbitofrontal:right": {
+      "id": "pfc-orbitofrontal",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Orbital part of  inferior frontal gyrus.r",
+        "Orbital gyri (Frontomarginal gyrus and sulcus*).r",
+        "Straight gyrus (Gyrus rectus).r",
+        "Orbital gyri.r",
+        "Orbital sulci (H-shaped orbital sulci*).r",
+        "Orbital sulci (Lateral Orbital sulcus*).r"
+      ],
+      "center": [
+        -0.26263857448680306,
+        0.06120270008667433,
+        0.5568664592616964
+      ],
+      "size": [
+        0.51965734263852,
+        0.35668354603558167,
+        0.6240147420017979
+      ]
+    },
+    "pfc-dorsolateral:right": {
+      "id": "pfc-dorsolateral",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Middle frontal gyrus.r"
+      ],
+      "center": [
+        -0.3086199819560493,
+        0.39222980971558774,
+        0.40993731118075877
+      ],
+      "size": [
+        0.38100725046513534,
+        0.5969459970143445,
+        0.8821761841163124
+      ]
+    },
+    "motor:right": {
+      "id": "motor",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Precentral gyrus.r"
+      ],
+      "center": [
+        -0.34702168179555104,
+        0.4725225124938353,
+        0.03050210058577396
+      ],
+      "size": [
+        0.471602025260367,
+        0.594574704550279,
+        0.5388298936366706
+      ]
+    },
+    "pfc-medial:right": {
+      "id": "pfc-medial",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Superior frontal gyrus.r"
+      ],
+      "center": [
+        -0.13672454611278548,
+        0.43061792462751625,
+        0.3204303061048046
+      ],
+      "size": [
+        0.2723485685716303,
+        0.6898229673816318,
+        1.1110275127142908
+      ]
+    },
+    "somatosensory:right": {
+      "id": "somatosensory",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Postcentral gyrus.r"
+      ],
+      "center": [
+        -0.3813055227246595,
+        0.47598580190198164,
+        -0.09682044722200944
+      ],
+      "size": [
+        0.5116369513392888,
+        0.5412836350494653,
+        0.4997901718928701
+      ]
+    },
+    "cerebellum:right": {
+      "id": "cerebellum",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Superior parietal lobule.r",
+        "Wing of central lobule.r",
+        "Tonsil of cerebellum.r",
+        "Superior semilunar lobule.r",
+        "Superior cerebellar peduncle.r",
+        "Posterior quadrangular lobule.r",
+        "Inferior semilunar lobule.r",
+        "Gracile lobule.r",
+        "Flocculus.r",
+        "Biventral lobule.r",
+        "Anterior quadrangular lobule.r",
+        "Inferior cerebellar peduncle.r"
+      ],
+      "center": [
+        -0.23023005422615878,
+        0.06427000330811056,
+        -0.3131179478625451
+      ],
+      "size": [
+        0.4924503005592621,
+        1.2727840040618292,
+        0.8963860544880755
+      ]
+    },
+    "white-matter:right": {
+      "id": "white-matter",
+      "hemisphere": "right",
+      "sourceNames": [
+        "White matter of telencephalon.r"
+      ],
+      "center": [
+        -0.32127045800194537,
+        0.2158009101165177,
+        -0.00771818988844758
+      ],
+      "size": [
+        0.615572956004378,
+        1.0622361253009827,
+        1.696657301190231
+      ]
+    },
+    "pallidum:left": {
+      "id": "pallidum",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Globus pallidus external.l",
+        "Globus pallidus internal.l"
+      ],
+      "center": [
+        0.1984477277696422,
+        0.0417317413410252,
+        0.13538395470408537
+      ],
+      "size": [
+        0.17523622605742828,
+        0.10766662087939136,
+        0.1615522500004276
+      ]
+    },
+    "pallidum:right": {
+      "id": "pallidum",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Globus pallidus external.r",
+        "Globus pallidus internal.r"
+      ],
+      "center": [
+        -0.19557276327675996,
+        0.041139207266021036,
+        0.13718819725207754
+      ],
+      "size": [
+        0.17907205320017022,
+        0.105912720017379,
+        0.15574817324566717
+      ]
+    },
+    "subthalamic:left": {
+      "id": "subthalamic",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Subthalamic nucleus.l"
+      ],
+      "center": [
+        0.11850395394643926,
+        -0.01721239227634056,
+        0.09083890718922513
+      ],
+      "size": [
+        0.09697421252423248,
+        0.04626390441227658,
+        0.08498192125136872
+      ]
+    },
+    "subthalamic:right": {
+      "id": "subthalamic",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Subthalamic nucleus.r"
+      ],
+      "center": [
+        -0.11635216780794139,
+        -0.01841422480505633,
+        0.0945836039912738
+      ],
+      "size": [
+        0.09784144846746935,
+        0.04167971395882971,
+        0.07910089635964242
+      ]
+    },
+    "substantia-nigra:left": {
+      "id": "substantia-nigra",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Substantia nigra.l"
+      ],
+      "center": [
+        0.10221600515242152,
+        -0.06800383510367337,
+        0.08702005556061752
+      ],
+      "size": [
+        0.10672121740741843,
+        0.07903653053923877,
+        0.09957520678394419
+      ]
+    },
+    "substantia-nigra:right": {
+      "id": "substantia-nigra",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Substantia nigra.r"
+      ],
+      "center": [
+        -0.09805677950529042,
+        -0.06954731410880619,
+        0.08552542900281185
+      ],
+      "size": [
+        0.10915985191106001,
+        0.07943656330011964,
+        0.10103766398034547
+      ]
+    },
+    "accumbens:left": {
+      "id": "accumbens",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Nucleus accumbens.l"
+      ],
+      "center": [
+        0.11327065867238226,
+        0.0021741664937469964,
+        0.24425076983676786
+      ],
+      "size": [
+        0.13250044204908068,
+        0.07488358927599006,
+        0.07635577450895811
+      ]
+    },
+    "accumbens:right": {
+      "id": "accumbens",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Nucleus accumbens.r"
+      ],
+      "center": [
+        -0.10497061341945146,
+        0.004061604303394417,
+        0.2449215798308877
+      ],
+      "size": [
+        0.13108905027025614,
+        0.07289383094802485,
+        0.07199775864755553
+      ]
+    },
+    "amygdala:left": {
+      "id": "amygdala",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Basolateral complex.l",
+        "Central nucleus.l",
+        "Corticomedial group.l"
+      ],
+      "center": [
+        0.22319020294694558,
+        -0.0710902150319146,
+        0.17981123832967144
+      ],
+      "size": [
+        0.188512701708022,
+        0.10860311375891013,
+        0.147087192545021
+      ]
+    },
+    "amygdala:right": {
+      "id": "amygdala",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Basolateral complex.r",
+        "Central nucleus.r",
+        "Corticomedial group.r"
+      ],
+      "center": [
+        -0.237091869790656,
+        -0.06926636624495054,
+        0.1781938867645932
+      ],
+      "size": [
+        0.19231087222639365,
+        0.10838459875368907,
+        0.14810498724175183
+      ]
+    },
+    "pituitary:midline": {
+      "id": "pituitary",
+      "hemisphere": "midline",
+      "sourceNames": [
+        "Adenohypophysis",
+        "Neurohypophysis"
+      ],
+      "center": [
+        -0.000005198221953731097,
+        -0.17224242957840646,
+        0.24886114108314766
+      ],
+      "size": [
+        0.11541386842209636,
+        0.12181228801632009,
+        0.08880790519276557
+      ]
+    },
+    "arcuate:left": {
+      "id": "arcuate",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Arcuate fasciculus.l"
+      ],
+      "center": [
+        0.49913005641620156,
+        0.15526647285004316,
+        -0.04747735277667002
+      ],
+      "size": [
+        0.25226672164670244,
+        0.4548129696765157,
+        0.42918930329460525
+      ]
+    },
+    "arcuate:right": {
+      "id": "arcuate",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Arcuate fasciculus.r"
+      ],
+      "center": [
+        -0.45742566558095554,
+        0.06117610831355219,
+        -0.031151629935370767
+      ],
+      "size": [
+        0.31612317952661195,
+        0.40650959188217595,
+        0.49641005403598354
+      ]
+    },
+    "corticospinal:left": {
+      "id": "corticospinal",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Corticospinal tract.l"
+      ],
+      "center": [
+        0.1630727366962933,
+        0.10280552913625957,
+        -0.0323482958559935
+      ],
+      "size": [
+        0.2609610617447955,
+        0.8786118387442766,
+        0.35776228322322795
+      ]
+    },
+    "corticospinal:right": {
+      "id": "corticospinal",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Corticospinal tract.r"
+      ],
+      "center": [
+        -0.1788700496627709,
+        0.10203089922357125,
+        -0.02266695747776612
+      ],
+      "size": [
+        0.2755079313554513,
+        0.8800246712118964,
+        0.3203068313974066
+      ]
+    },
+    "optic-radiation:left": {
+      "id": "optic-radiation",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Optic radiation.l"
+      ],
+      "center": [
+        0.21578138404126404,
+        -0.03682613728201509,
+        -0.30951284770778953
+      ],
+      "size": [
+        0.38093166172417997,
+        0.11733908931155693,
+        0.5495600353927186
+      ]
+    },
+    "optic-radiation:right": {
+      "id": "optic-radiation",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Optic radiation.r"
+      ],
+      "center": [
+        -0.22054419958211582,
+        -0.000005202738219550751,
+        -0.3037794843850366
+      ],
+      "size": [
+        0.35694400811769783,
+        0.19340196591731137,
+        0.5288788980591265
+      ]
+    },
+    "uncinate:left": {
+      "id": "uncinate",
+      "hemisphere": "left",
+      "sourceNames": [
+        "Uncinate fasciculus.l"
+      ],
+      "center": [
+        0.30976770962029443,
+        -0.024691039425929748,
+        0.3779175691465829
+      ],
+      "size": [
+        0.24442890490933183,
+        0.2205036073849654,
+        0.39794085365268006
+      ]
+    },
+    "uncinate:right": {
+      "id": "uncinate",
+      "hemisphere": "right",
+      "sourceNames": [
+        "Uncinate fasciculus.r"
+      ],
+      "center": [
+        -0.3131315779527765,
+        0.0023256239841383114,
+        0.3834764329907535
+      ],
+      "size": [
+        0.27413522139333724,
+        0.28027382021519065,
+        0.36569964749170564
+      ]
+    }
+  }
+}

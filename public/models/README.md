@@ -1,46 +1,36 @@
-# Modelo cerebral de Microrealidades
+# Superficies anatómicas de Cerebro
 
-La escena utiliza `brain.glb`, un modelo anatómico derivado de Z-Anatomy y BodyParts3D / DBCLS.
+## Procedencia verificada
 
-- Fuente: [itayinbarr/brainproject](https://github.com/itayinbarr/brainproject)
-- Asset original: `brain-atlas/models/brain.glb`
-- Licencia del asset 3D: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-- Atribución: © Z-Anatomy contributors and BodyParts3D / DBCLS
-- El código del visor de origen tiene una licencia distinta; este proyecto solo reutiliza el asset 3D con su licencia correspondiente.
+Fuente: [itayinbarr/brainproject](https://github.com/itayinbarr/brainproject), `brain-atlas/models/brain.glb`. Se comparó byte a byte (SHA-256) el recurso publicado y la copia original de este repositorio el 8 de diciembre de 2026:
 
-El archivo está en `/public/models/brain.glb` y se carga con el decoder Draco local de `/public/draco/`. Para sustituirlo en el futuro, reemplaza el GLB manteniendo esa ruta o actualiza `brainModelPath` en `components/brain/brain-data.ts`. Si el nuevo archivo no usa Draco, retira el `DRACOLoader` de `components/brain/brain-model.tsx`.
+`76a49ea4526a4880613aec7a02756bd7301b0b9d0680d7cae33e197b672c5453`
 
-## Variantes del holograma (31 de octubre de 2026)
+La [declaración del proveedor](https://github.com/itayinbarr/brainproject#attribution--licence) distingue el código Apache-2.0 de las **mallas y metadatos anatómicos CC BY-SA 4.0**, © Z-Anatomy contributors and BodyParts3D / DBCLS. Las adaptaciones de mallas y metadatos de Microrealidades se distribuyen bajo la misma [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Esto no cambia por sí solo la licencia del software del resto del proyecto.
 
-El atlas original permanece intacto. Para evitar cientos de draw calls y su descarga
-completa en teléfonos se incluyen dos adaptaciones bajo la misma licencia CC BY-SA 4.0:
+Las superficies derivan de Z-Anatomy/BodyParts3D. El proveedor aclara que subdivisiones del globo pálido, núcleos talámicos, núcleo subtalámico, sustancia negra, accumbens, grupos amigdalinos, zonas hipotalámicas y tractos fueron registrados desde atlas de imagen MNI: **aproximación declarada de unos 7 mm, para educación y no clínica**. No se ha realizado una validación clínica independiente de este recurso ni se ha atribuido precisión milimétrica al atlas.
 
-| Archivo | Tamaño | Triángulos | Primitivas |
-| --- | ---: | ---: | ---: |
-| `brain.glb` (original) | 4,650,816 bytes | 1,383,522 | 563 |
-| `brain-desktop.glb` | 1,425,420 bytes | 388,640 | 12 |
-| `brain-mobile.glb` | 841,344 bytes | 212,933 | 12 |
+## Adaptación nueva
 
-Cambios: matrices del atlas horneadas; centrado y escala uniforme; unión por región;
-simplificación con meshoptimizer; compresión Draco. Se conservan normales, UV y las
-12 capas visibles. Se omiten soportes que el visor ya ocultaba y triángulos de nervios
-extracraneales fuera del encuadre cerebral. No hay texturas que convertir a KTX2.
-Los nombres de estructuras de origen se conservan en `extras.sourceStructures`.
-Las cifras y el desglose por región se encuentran en `brain-optimization.json`.
+- `brain.glb`: fuente intacta, no se descarga como rescate silencioso en móvil.
+- `atlas-desktop.glb`: 1,155,696 bytes, 280,549 triángulos, 64 mallas por estructura y lado.
+- `atlas-mobile.glb`: 821,772 bytes, 173,527 triángulos, las mismas 64 mallas seleccionables.
+- `atlas-manifest.json`: nombres originales de cada grupo, coordenadas, presupuestos y correspondencia nominal.
+- `lib/brain-atlas/geometry.json`: centros de referencia derivados de mallas, no coordenadas funcionales.
+- `lib/brain-atlas/map.json`: contornos envolventes proyectados para el fallback 2D. No reconstruyen cortes clínicos.
 
-La variante se elige antes de descargar, en `components/brain/brain-quality.ts`.
-Si falla la variante de escritorio se intenta el original. En móvil se muestra el
-fallback estático en vez de descargar automáticamente el atlas pesado.
+Se hornearon transformaciones del GLB y se aplicó una escala uniforme, conservando los ejes originales (X positivo corresponde al lado izquierdo del archivo). Se agruparon por estructura nominal y lado, simplificaron con meshoptimizer y comprimieron con Draco. Se conservan normales y UV. No hay texturas que convertir a KTX2. Se excluyen vasos, soportes y nervios extracraneales de la escena cerebral; las vías periféricas se muestran únicamente en un esquema propio del organismo.
 
-Para reproducir la optimización, instalar herramientas **de desarrollo** en una carpeta
-externa (no son dependencias del sitio):
+Las superficies prefrontales son referencias macroscópicas basadas en giros, no áreas de Brodmann ni parcelaciones funcionales precisas. No existe una malla completa de médula espinal en la fuente. No se inventó una segmentación para sustituirla.
 
-```bash
-npm install --prefix /tmp/microrealidades-brain-tools --no-audit --no-fund \
-  @gltf-transform/core@4.3.0 @gltf-transform/extensions@4.3.0 \
-  @gltf-transform/functions@4.3.0 draco3dgltf@1.5.7 meshoptimizer@0.25.0
-BRAIN_TOOLS_ROOT=/tmp/microrealidades-brain-tools node scripts/optimize-brain.mjs
+## Reproducción
+
+Herramientas de desarrollo externas, sin dependencias adicionales de ejecución:
+
+```sh
+npm install --prefix /tmp/atlas-tools --no-audit --no-fund @gltf-transform/core@4.3.0 @gltf-transform/extensions@4.3.0 @gltf-transform/functions@4.3.0 draco3dgltf@1.5.7 meshoptimizer@0.25.0
+BRAIN_TOOLS_ROOT=/tmp/atlas-tools node scripts/build-brain-atlas.mjs
+BRAIN_TOOLS_ROOT=/tmp/atlas-tools node scripts/build-brain-atlas-map.mjs
 ```
 
-Ejecutar desde la raíz del proyecto con sus dependencias instaladas. El script nunca
-escribe en `brain.glb` y comprueba el límite de 1.5 MB de la variante móvil.
+La generación sincroniza automáticamente `geometry.json` con centros y tamaños de `atlas-manifest.json`. Revisar correspondencias y ejecutar tests y navegador tras regenerar. Los nombres anatómicos no constituyen validación del trazado de cada región.

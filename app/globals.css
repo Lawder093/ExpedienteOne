@@ -486,86 +486,10 @@ footer{min-height:670px;padding:90px 5vw 45px;position:relative;display:flex;fle
  .project-card-grid .project-card-visual{display:flex;align-items:center;justify-content:center;min-height:105px;margin:-4px -4px 13px;border-bottom:1px solid #ffffff25}
  .project-card-grid .project-card-visual svg{display:block;width:min(100%,220px);height:auto;opacity:.9;transition:.25s ease}
  .project-card-grid:hover .project-card-visual svg{transform:scale(1.04) translateY(-2px);opacity:1}
- .brain-page{overflow:hidden;background:var(--ink)}
- .brain-experience{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(190px,.72fr) minmax(420px,1.55fr) minmax(155px,.56fr);grid-template-rows:auto 1fr;column-gap:4vw;min-height:max(680px,calc(100svh - 92px));padding:43px 5vw 52px;overflow:hidden;background:radial-gradient(circle at 52% 48%,#1a2930 0%,#101114 43%,#101114 100%)}
- .brain-experience::before{content:"";position:absolute;z-index:-1;inset:-30%;background:radial-gradient(ellipse at 50% 55%,#25749c24 0%,transparent 34%),radial-gradient(ellipse at 47% 52%,#dd316d18 0%,transparent 27%);filter:blur(22px);pointer-events:none}
- .brain-experience-topline{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:#ffffff75;font:10px monospace;letter-spacing:.1em;text-transform:uppercase}
- .brain-experience-topline p{margin:0}
- .brain-experience-index{color:#ffffff55}
- .brain-experience-copy{grid-column:1;grid-row:2;align-self:center;position:relative;z-index:4;max-width:305px}
- .brain-experience-copy>.section-label{color:#ffffff65}
- .brain-experience-copy h1{margin:30px 0 29px;font-size:clamp(49px,5vw,82px);line-height:.82;letter-spacing:-.075em}
- .brain-experience-copy h1 em{color:var(--blue)}
- .brain-experience-description{max-width:280px;margin:0;color:#ffffffa6;font-size:15px;line-height:1.52}
- .brain-skip-intro{margin-top:29px;padding:0 0 7px;border:0;border-bottom:1px solid var(--yellow);background:transparent;color:#ffffffb5;font:10px monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
- .brain-skip-intro span{margin-left:14px;color:var(--yellow);font-size:15px}
- .brain-skip-intro:hover,.brain-skip-intro:focus-visible{color:var(--white)}
- .brain-stage{grid-column:2;grid-row:1/-1;position:relative;z-index:1;min-height:620px;margin:-18px 0 -18px}
- .brain-stage::before{content:"";position:absolute;z-index:0;inset:17% 7%;border-radius:50%;background:radial-gradient(ellipse,#5cc4bc20 0%,#dd316d12 37%,transparent 70%);filter:blur(22px);pointer-events:none}
- .brain-canvas{position:absolute!important;z-index:1;inset:0;width:100%!important;height:100%!important;touch-action:pan-y}
- .brain-canvas>canvas{display:block;width:100%!important;height:100%!important;outline:none;cursor:grab}
- .brain-canvas>canvas:active{cursor:grabbing}
- .brain-fallback{position:absolute;z-index:1;inset:8%;display:grid;place-items:center;pointer-events:none}
- .brain-fallback svg{display:block;width:min(100%,560px);height:auto;overflow:visible;opacity:.9}
- .brain-fallback.compact svg{max-width:285px;opacity:.48;transform:scale(.72)}
- .brain-entry-curtain{position:absolute;z-index:3;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#101114cc 0%,#101114 64%);opacity:1;transition:opacity 1.45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
- .brain-experience.is-intro-complete .brain-entry-curtain{opacity:0}
- .brain-entry-pulse{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 5px #6ec2bd12,0 0 18px 5px #6ec2bd80;animation:brain-pulse-drift 2.2s ease-in-out infinite}
- .brain-entry-pulse.pulse-one{top:40%;left:42%;animation-delay:-.7s;background:var(--pink);box-shadow:0 0 0 5px #dd316d12,0 0 18px 5px #dd316d80}
- .brain-entry-pulse.pulse-two{top:52%;left:58%;animation-delay:-1.4s;background:var(--yellow);box-shadow:0 0 0 5px #f4b82712,0 0 18px 5px #f4b82780}
- .brain-entry-pulse.pulse-three{top:62%;left:47%;animation-delay:-.15s}
- .brain-stage-readout{position:absolute;z-index:4;right:7%;bottom:8%;display:flex;align-items:center;gap:8px;color:#ffffff88;font:9px monospace;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
- .brain-live-dot{width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 4px #dd316d20,0 0 11px #dd316d85}
- .brain-stage-readout-separator{color:#ffffff3f}
- .brain-experience-aside{grid-column:3;grid-row:2;align-self:end;position:relative;z-index:4;max-width:185px;color:#ffffff9c;font-size:13px;line-height:1.55}
- .brain-experience-aside .section-label{margin:0 0 18px;color:#ffffff60}
- .brain-experience-aside p{margin:0}
- .brain-experience-aside .brain-asset-note{margin-top:24px;color:#ffffff4f;font:9px/1.5 monospace;letter-spacing:.06em;text-transform:uppercase}
- .brain-focus-panel{margin-top:26px;padding-top:18px;border-top:1px solid #ffffff1f}
- .brain-focus-panel>.section-label{margin-bottom:12px}
- .brain-focus-options{display:flex;flex-wrap:wrap;gap:5px}
- .brain-focus-options button{padding:6px 7px;border:1px solid #ffffff28;background:#ffffff08;color:#ffffff85;font:9px monospace;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:.2s ease}
- .brain-focus-options button:hover,.brain-focus-options button:focus-visible{border-color:#ffffff70;color:#fff}
- .brain-focus-options button.is-active{border-color:var(--yellow);background:#f4b8271c;color:#fff}
- .brain-anatomy-key{margin-top:28px;padding-top:18px;border-top:1px solid #ffffff1f}
- .brain-anatomy-key>.section-label{margin-bottom:13px}
- .brain-anatomy-key ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
- .brain-anatomy-key li{display:flex;align-items:flex-start;gap:8px;color:#ffffffa0;font-size:10px;line-height:1.25}
- .brain-anatomy-swatch{flex:0 0 7px;width:7px;height:7px;margin-top:2px;border-radius:50%;box-shadow:0 0 9px currentColor}
- .brain-anatomy-key li span:last-child{display:grid;gap:2px}
- .brain-anatomy-key strong{font-size:10px;font-weight:600;color:#ffffffcf}
- .brain-anatomy-key small{font-size:9px;color:#ffffff5c}
- @keyframes brain-pulse-drift{0%,100%{transform:translate3d(-8px,5px,0) scale(.7);opacity:.25}50%{transform:translate3d(10px,-9px,0) scale(1.5);opacity:1}}
 
  @media(max-width:760px){
    .project-card-grid .project-card-visual{min-height:87px;margin:-2px -2px 11px}
    .project-card-grid .project-card-visual svg{max-width:185px}
-   .brain-experience{display:block;min-height:0;padding:44px 6vw 78px;background:radial-gradient(circle at 50% 39%,#1a2930 0%,#101114 48%,#101114 100%)}
-   .brain-experience-topline{align-items:flex-start;gap:22px;line-height:1.35}
-   .brain-experience-index{max-width:105px;text-align:right}
-   .brain-experience-copy{max-width:340px;margin:57px 0 0}
-   .brain-experience-copy h1{margin:27px 0 25px;font-size:clamp(53px,15vw,78px)}
-   .brain-experience-description{max-width:310px;font-size:14px}
-   .brain-skip-intro{margin-top:25px}
-   .brain-stage{height:min(120vw,520px);min-height:400px;margin:3px -6vw 0}
-   .brain-stage::before{inset:13% 3%}
-   .brain-stage-readout{right:6%;bottom:5%;left:6%;flex-wrap:wrap;gap:6px;font-size:8px}
-   .brain-experience-aside{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:12px 0 0;max-width:none;font-size:12px}
-   .brain-experience-aside .section-label{grid-column:1/-1;margin:0}
-   .brain-experience-aside .brain-asset-note{align-self:end;margin:0}
-   .brain-focus-panel{grid-column:1/-1}
-   .brain-anatomy-key{grid-column:1/-1;margin-top:26px}
-   .brain-anatomy-key ul{grid-template-columns:repeat(2,1fr);gap:9px 16px}
- }
- @media(max-width:390px){
-   .brain-stage{height:410px;min-height:410px}
-   .brain-experience-aside{display:block}
-   .brain-experience-aside .brain-asset-note{margin-top:18px}
- }
- @media(prefers-reduced-motion:reduce){
-   .brain-entry-curtain{transition-duration:.25s}
-   .brain-entry-pulse{animation:none}
-   .brain-canvas{touch-action:pan-y}
  }
  /* Professional evaluation */
  .evaluation-page-intro{min-height:530px}
@@ -959,16 +883,6 @@ footer{min-height:670px;padding:90px 5vw 45px;position:relative;display:flex;fle
 @media(max-width:600px){.microtalento-header{display:flex}.super-battery-candidate-form{margin-top:28px}}
 
 /* Controles locales del holograma: scroll nativo hasta activar el gesto táctil. */
-.brain-canvas{touch-action:pan-y!important}
-.brain-canvas>canvas{touch-action:pan-y}
-.brain-view-controls{position:absolute;z-index:5;top:48px;left:12px;right:12px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;pointer-events:none}
-.brain-view-controls button{pointer-events:auto;min-height:44px;padding:9px 13px;border:1px solid #ffffff40;border-radius:3px;background:#101114c9;color:var(--white);font:10px monospace;cursor:pointer;backdrop-filter:blur(8px)}
-.brain-view-controls button:hover,.brain-view-controls button:focus-visible{border-color:var(--yellow);outline:2px solid transparent}
-.brain-view-controls button[aria-pressed=true]{border-color:#75c9c4;color:#a3e9df}
-.brain-view-controls span{flex-basis:100%;text-align:center;color:#ffffffa8;font:9px/1.5 monospace}
-.brain-fallback-status{position:absolute;z-index:4;left:8%;right:8%;bottom:12%;color:#ffffffa8;text-align:center;font:12px/1.5 Arial,Helvetica,sans-serif}
-@media(max-width:760px){.brain-view-controls{top:12px}.brain-stage{min-height:410px}.brain-view-controls button{font-size:10px}}
-@media(max-width:760px) and (orientation:landscape){.brain-stage{height:80svh;min-height:330px}}
 
 /* Mobile: navegación y ergonomía, conservando los tokens y la composición de escritorio. */
 .site-menu-toggle,.super-battery-mobile-progress{display:none}
@@ -1046,8 +960,6 @@ footer{min-height:670px;padding:90px 5vw 45px;position:relative;display:flex;fle
   .publication-preview-topline button{min-height:44px}
   .publication-paper-author-preview,.publication-preview-byline,.publication-preview-subtitle{overflow-wrap:anywhere}
   .publication-content-editor{scroll-margin-top:120px}
-  .brain-focus-options button{min-width:44px;min-height:44px;padding:10px 12px;font-size:11px}
-  .brain-skip-intro{min-height:44px}
   .citation-dialog-backdrop{top:var(--citation-viewport-top,0px);bottom:auto;height:var(--citation-viewport-height,100dvh);padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
   .citation-dialog{max-height:calc(var(--citation-viewport-height,100dvh) - 24px);min-width:0;padding:24px 18px 20px}
   .citation-dialog-close{flex:0 0 44px;width:44px;height:44px}
@@ -1366,3 +1278,4 @@ footer{min-height:670px;padding:90px 5vw 45px;position:relative;display:flex;fle
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.publication-browser-glass{background:var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:var(--white)}}
 @media(prefers-reduced-motion:reduce){.publication-card.publication-card--story{transition:none}}
 @media(forced-colors:active){.publication-browser-glass,.publication-card.publication-card--story{background:Canvas;color:CanvasText;border-color:CanvasText;backdrop-filter:none;-webkit-backdrop-filter:none}.publication-browser-controls input,.publication-browser-controls select{background:Field;color:FieldText;border-color:FieldText}}
+.brain-page{background:var(--ink)}

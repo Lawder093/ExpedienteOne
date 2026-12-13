@@ -1,144 +1,283 @@
 "use client";
-
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import type { BrainFocus } from "@/components/brain/brain-anatomy";
-import { BrainInteractionController } from "@/components/brain/brain-controls";
-import { BrainModel, type BrainVolume } from "@/components/brain/brain-model";
-import { NeuralActivity } from "@/components/brain/neural-activity";
-import type { BrainQuality } from "@/components/brain/brain-quality";
-import type { BrainAnimation, BrainAnimationRef } from "@/components/brain/brain-hologram-material";
-
-const BrainBloom = lazy(() => import("@/components/brain/brain-bloom").then((m) => ({ default: m.BrainBloom })));
-
-function LoadingCore({ animation, reducedMotion }: { animation: BrainAnimationRef; reducedMotion: boolean }) {
-  const core = useRef<THREE.Mesh>(null);
-  useFrame(() => { if (core.current && !reducedMotion) core.current.rotation.y = animation.current.time.value * 0.3; });
-  return <mesh ref={core}><icosahedronGeometry args={[0.16, 2]} /><meshBasicMaterial color="#6ec2bd" transparent opacity={0.25} wireframe toneMapped={false} /></mesh>;
-}
-
-type SceneProps = { introComplete: boolean; reducedMotion: boolean; focusRegion: BrainFocus; onModelReady?: () => void; onFailure: () => void; quality: BrainQuality; active: boolean; interactionEnabled: boolean; resetKey: number };
-
-function RendererLifecycle({ onFailure }: { onFailure: () => void }) {
-  const gl = useThree((state) => state.gl);
-  useEffect(() => {
-    const canvas = gl.domElement;
-    const lost = (event: Event) => { event.preventDefault(); onFailure(); };
-    canvas.addEventListener("webglcontextlost", lost);
-    return () => canvas.removeEventListener("webglcontextlost", lost);
-  }, [gl, onFailure]);
-  return null;
-}
-
-function BrainScene({ introComplete, reducedMotion, focusRegion, onModelReady, onFailure, quality, active, interactionEnabled, resetKey }: SceneProps) {
-  const { camera, gl, invalidate, size } = useThree();
+import { BrainInteractionController } from "./brain-controls";
+import { AtlasModel } from "./atlas/atlas-model";
+import { AtlasConnections } from "./atlas/atlas-connections";
+import { AtlasMicroScene } from "./atlas/atlas-micro-scene";
+import type { BrainQuality } from "./brain-quality";
+import type { BrainAnimation } from "./brain-hologram-material";
+import type { AtlasScale, AtlasView } from "@/lib/brain-atlas/state";
+export type CameraCommand = {
+  type:
+    | "reset"
+    | "left"
+    | "right"
+    | "up"
+    | "down"
+    | "in"
+    | "out"
+    | "lateral"
+    | "superior"
+    | "posterior";
+  nonce: number;
+};
+export type AtlasCanvasProps = {
+  quality: BrainQuality;
+  active: boolean;
+  reducedMotion: boolean;
+  playing: boolean;
+  autoRotate: boolean;
+  interactionEnabled: boolean;
+  selected: string;
+  view: AtlasView;
+  network: string[];
+  edges: [string, string][];
+  comparison: boolean;
+  scale: AtlasScale;
+  synapseStep: number;
+  transmitterId: string;
+  transmitterColor: string;
+  command: CameraCommand;
+  onSelect: (id: string) => void;
+  onReady: () => void;
+  onFailure: () => void;
+};
+function Scene(props: AtlasCanvasProps) {
+  const { camera, gl, invalidate, size, setDpr } = useThree();
   const controller = useRef<BrainInteractionController | null>(null);
-  const modelRadius = useRef(1.35);
-  const revealGroup = useRef<THREE.Group>(null);
-  const neuralGroup = useRef<THREE.Group>(null);
-  const [ready, setReady] = useState(false);
-  const animation = useRef<BrainAnimation>({ time: { value: 0 }, reveal: { value: 0 } });
-  const accumulator = useRef(0);
-  const metrics = useRef({ frames: 0 });
-  const debug = useRef(typeof window !== "undefined" && new URLSearchParams(window.location.search).has("brainDebug"));
-
+  const content = useRef<THREE.Group>(null),
+    transition = useRef(1);
+  const animation = useRef<BrainAnimation>({
+    time: { value: 0 },
+    reveal: { value: 1 },
+  });
+  const ticks = useRef({
+    frames: 0,
+    windowFrames: 0,
+    since: 0,
+    fps: 0,
+    dpr: props.quality.maxDpr,
+  });
   useEffect(() => {
-    const next = new BrainInteractionController(gl.domElement, camera as THREE.PerspectiveCamera, reducedMotion, invalidate, modelRadius.current);
-    controller.current = next;
-    return () => { next.dispose(); controller.current = null; };
-  }, [camera, gl, invalidate, reducedMotion]);
-  useEffect(() => { controller.current?.setEnabled(interactionEnabled && active); }, [interactionEnabled, active, reducedMotion]);
-  useEffect(() => { controller.current?.resize(size.width, size.height); controller.current?.reset(); }, [size.width, size.height, reducedMotion]);
-  useEffect(() => { controller.current?.reset(); }, [resetKey]);
-
+    transition.current = props.reducedMotion ? 1 : 0.94;
+    invalidate();
+  }, [props.scale, props.reducedMotion, invalidate]);
+  const debug =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("brainDebug");
   useEffect(() => {
-    gl.domElement.setAttribute("data-brain-active", String(active));
+    const c = new BrainInteractionController(
+      gl.domElement,
+      camera as THREE.PerspectiveCamera,
+      props.reducedMotion,
+      invalidate,
+      1.05,
+    );
+    controller.current = c;
+    c.fit(1.05, size.width, size.height);
+    const key = (e: KeyboardEvent) => {
+      const actions: Record<string, () => void> = {
+        ArrowLeft: () => c.turn(-0.16),
+        ArrowRight: () => c.turn(0.16),
+        ArrowUp: () => c.turn(0, -0.12),
+        ArrowDown: () => c.turn(0, 0.12),
+        "+": () => c.zoom(0.85),
+        "=": () => c.zoom(0.85),
+        "-": () => c.zoom(1.15),
+        Home: () => c.reset(),
+      };
+      if (actions[e.key]) {
+        e.preventDefault();
+        actions[e.key]();
+      }
+    };
+    const lost = (e: Event) => {
+      e.preventDefault();
+      props.onFailure();
+    };
+    gl.domElement.addEventListener("keydown", key);
+    gl.domElement.addEventListener("webglcontextlost", lost);
+    return () => {
+      c.dispose();
+      controller.current = null;
+      gl.domElement.removeEventListener("keydown", key);
+      gl.domElement.removeEventListener("webglcontextlost", lost);
+    };
+  }, [camera, gl, invalidate, props.reducedMotion, props.onFailure]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    controller.current?.setEnabled(props.active && props.interactionEnabled);
+  }, [props.active, props.interactionEnabled, props.reducedMotion]);
+  useEffect(() => {
+    controller.current?.fit(
+      1.05 + props.view.separation,
+      size.width,
+      size.height,
+    );
+  }, [props.view.separation, size.width, size.height, props.reducedMotion]);
+  useEffect(() => {
+    controller.current?.setAutoRotate(props.autoRotate);
+  }, [props.autoRotate, props.reducedMotion]);
+  useEffect(() => {
+    const c = controller.current;
+    if (!c) return;
+    const type = props.command.type;
+    if (type === "reset") c.reset();
+    else if (type === "in" || type === "out")
+      c.zoom(type === "in" ? 0.82 : 1.2);
+    else if (type === "left" || type === "right")
+      c.turn(type === "left" ? -0.22 : 0.22);
+    else if (type === "up" || type === "down")
+      c.turn(0, type === "up" ? -0.18 : 0.18);
+    else c.preset(type);
     invalidate();
-    // demand no significa «no animar»: en reposo móvil invalidamos a 30 Hz.
-    // Los gestos/inercia solicitan sus propios frames a la frecuencia de pantalla.
-    if (!active || reducedMotion) return;
-    const timer = window.setInterval(invalidate, 1000 / quality.idleFps);
-    return () => window.clearInterval(timer);
-  }, [active, gl, invalidate, quality.idleFps, reducedMotion]);
-
-  const handleReady = useCallback((volume: BrainVolume) => {
-    // Conservar el encuadre si cambia prefers-reduced-motion durante la visita.
-    modelRadius.current = volume.radius;
-    if (neuralGroup.current) {
-      neuralGroup.current.position.fromArray(volume.center);
-      neuralGroup.current.scale.set(volume.size[0] * 0.59, volume.size[1] * 0.46, volume.size[2] * 1.05);
-    }
-    controller.current?.fit(volume.radius, size.width, size.height);
-    setReady(true);
-    onModelReady?.();
+  }, [props.command, invalidate]);
+  useEffect(() => {
+    gl.domElement.setAttribute("data-brain-active", String(props.active));
+    ticks.current.since = performance.now();
+    ticks.current.windowFrames = 0;
     invalidate();
-  }, [invalidate, onModelReady, size.width, size.height]);
-
+    // En demand solo hay un reloj mientras la escena es visible y tiene animación.
+    if (
+      !props.active ||
+      props.reducedMotion ||
+      (!props.playing && !props.autoRotate)
+    )
+      return;
+    const timer = setInterval(invalidate, 1000 / props.quality.idleFps);
+    return () => clearInterval(timer);
+  }, [
+    props.active,
+    props.playing,
+    props.autoRotate,
+    props.reducedMotion,
+    props.quality.idleFps,
+    gl,
+    invalidate,
+  ]);
   useFrame((_, delta) => {
-    if (!active) return;
-    const safeDelta = Math.min(delta, 0.05);
-    accumulator.current += safeDelta;
-    if (accumulator.current >= 1 / quality.shaderFps) {
-      if (!reducedMotion) animation.current.time.value += accumulator.current;
-      accumulator.current = 0;
+    if (!props.active) return;
+    const dt = Math.min(delta, 0.05);
+    if (content.current) {
+      transition.current = props.reducedMotion
+        ? 1
+        : THREE.MathUtils.damp(transition.current, 1, 8, dt);
+      content.current.scale.setScalar(transition.current);
+      if (Math.abs(transition.current - 1) > 0.001) invalidate();
     }
-    if (ready) {
-      const target = introComplete ? 1 : 0.22;
-      animation.current.reveal.value = reducedMotion ? 1 : THREE.MathUtils.damp(animation.current.reveal.value, target, 2.4, safeDelta);
-      if (Math.abs(animation.current.reveal.value - target) > 0.002) invalidate();
-    }
-    controller.current?.update(safeDelta);
+    if (props.playing && !props.reducedMotion)
+      animation.current.time.value += dt;
+    controller.current?.update(dt);
     if (controller.current?.needsFrame) invalidate();
-    if (revealGroup.current) {
-      const target = introComplete || reducedMotion ? 1 : 0.93;
-      const scale = THREE.MathUtils.damp(revealGroup.current.scale.x, target, 3, safeDelta);
-      revealGroup.current.scale.setScalar(scale); // Uniforme: no deformar hemisferios.
-      if (Math.abs(scale - target) > 0.001) invalidate();
+    const m = ticks.current;
+    m.frames++;
+    m.windowFrames++;
+    const elapsed = performance.now() - m.since;
+    if (elapsed > 1500) {
+      m.fps = (m.windowFrames * 1000) / elapsed;
+      // Se reduce resolución solo ante carga sostenida. No se confunde reposo demand con bajo FPS.
+      if (
+        props.playing &&
+        !props.reducedMotion &&
+        m.windowFrames > 20 &&
+        m.fps < props.quality.idleFps * 0.7 &&
+        gl.getPixelRatio() > 1
+      ) {
+        m.dpr = Math.max(1, gl.getPixelRatio() - 0.25);
+        setDpr(m.dpr);
+      }
+      m.since = performance.now();
+      m.windowFrames = 0;
     }
-    metrics.current.frames += 1;
-    if (debug.current) {
-      gl.domElement.setAttribute("data-brain-camera", camera.position.toArray().map((value) => value.toFixed(5)).join(","));
-      gl.domElement.setAttribute("data-brain-frames", String(metrics.current.frames));
-      gl.domElement.setAttribute("data-brain-calls", String(gl.info.render.calls));
-      gl.domElement.setAttribute("data-brain-triangles", String(gl.info.render.triangles));
-      gl.domElement.setAttribute("data-brain-geometries", String(gl.info.memory.geometries));
+    if (debug) {
+      Object.assign(gl.domElement.dataset, {
+        brainFrames: String(m.frames),
+        brainFps: m.fps.toFixed(1),
+        brainCamera: camera.position
+          .toArray()
+          .map((n) => n.toFixed(4))
+          .join(","),
+        brainGeometries: String(gl.info.memory.geometries),
+        brainCalls: String(gl.info.render.calls),
+        brainTriangles: String(gl.info.render.triangles),
+        brainDpr: String(gl.getPixelRatio()),
+      });
     }
-    gl.info.reset();
-  }, -10);
-
-  return <>
-    <group ref={revealGroup} scale={0.93}>
-      {!ready && <LoadingCore animation={animation} reducedMotion={reducedMotion} />}
-      <BrainModel onReady={handleReady} onFailure={onFailure} focusRegion={focusRegion} quality={quality} animation={animation} reducedMotion={reducedMotion} />
-      <group ref={neuralGroup} visible={ready}><NeuralActivity animation={animation} reducedMotion={reducedMotion} /></group>
+  });
+  return (
+    <group ref={content}>
+      {props.scale === "brain" ? (
+        <>
+          <AtlasModel
+            quality={props.quality}
+            animation={animation}
+            reducedMotion={props.reducedMotion}
+            selected={props.selected}
+            view={props.view}
+            network={props.network}
+            comparison={props.comparison}
+            onSelect={props.onSelect}
+            onReady={props.onReady}
+            onFailure={props.onFailure}
+          />
+          <AtlasConnections
+            edges={props.edges}
+            separation={props.view.separation}
+            animation={animation}
+            playing={props.playing}
+            reducedMotion={props.reducedMotion}
+          />
+        </>
+      ) : (
+        <AtlasMicroScene
+          scale={props.scale}
+          step={props.synapseStep}
+          color={props.transmitterColor}
+          transmitterId={props.transmitterId}
+          animation={animation}
+          playing={props.playing}
+          reducedMotion={props.reducedMotion}
+        />
+      )}
     </group>
-    {quality.bloom && gl.capabilities.maxTextureSize >= 4096 && gl.extensions.has("EXT_color_buffer_float") && <Suspense fallback={null}><BrainBloom /></Suspense>}
-  </>;
+  );
 }
-
-export function BrainCanvas(props: SceneProps) {
-  const { quality, onFailure } = props;
-  return <Canvas className="brain-canvas" frameloop="demand" dpr={[1, quality.maxDpr]}
-    camera={{ position: [2.7, 1.2, 4.7], fov: 35, near: 0.05, far: 60 }}
-    gl={{ antialias: quality.tier !== "low", alpha: false, powerPreference: "high-performance" }}
-    onCreated={({ gl }) => {
-      gl.setClearColor(0x101114, 1);
-      gl.outputColorSpace = THREE.SRGBColorSpace;
-      gl.toneMapping = THREE.ACESFilmicToneMapping;
-      gl.toneMappingExposure = 1;
-      gl.info.autoReset = false;
-      gl.domElement.dataset.brainTier = quality.tier;
-      gl.domElement.dataset.brainModel = quality.modelPath;
-      gl.domElement.setAttribute("aria-label", "Cerebro tridimensional: arrastra para girar y acerca con rueda o pinza");
-      gl.debug.onShaderError = () => onFailure();
-    }}>
-    <color attach="background" args={["#101114"]} />
-    <hemisphereLight args={["#dbe8ff", "#07171d", 0.65]} />
-    <directionalLight position={[3.5, 4.5, 5.5]} intensity={1.7} color="#d3f0ed" />
-    <directionalLight position={[-4, 1.5, 2]} intensity={0.6} color="#8fc8e0" />
-    <directionalLight position={[-2.5, 2, -5]} intensity={1.15} color="#6ec2bd" />
-    <RendererLifecycle onFailure={onFailure} />
-    <BrainScene {...props} />
-  </Canvas>;
+export function BrainCanvas(props: AtlasCanvasProps) {
+  return (
+    <Canvas
+      frameloop="demand"
+      dpr={[1, props.quality.maxDpr]}
+      camera={{ position: [3.7, 1.3, 4.4], fov: 35, near: 0.05, far: 60 }}
+      gl={{
+        antialias: props.quality.tier !== "low",
+        alpha: false,
+        powerPreference: "high-performance",
+      }}
+      onCreated={({ gl }) => {
+        gl.setClearColor("#101114");
+        gl.outputColorSpace = THREE.SRGBColorSpace;
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.localClippingEnabled = true;
+        gl.domElement.tabIndex = 0;
+        gl.domElement.setAttribute("role", "img");
+        gl.domElement.setAttribute(
+          "aria-label",
+          "Atlas cerebral 3D. Flechas: girar; más y menos: ampliar; Inicio: restablecer. Selección accesible en la lista de estructuras.",
+        );
+        gl.domElement.dataset.brainTier = props.quality.tier;
+        gl.domElement.dataset.brainModel = props.quality.modelPath;
+        gl.debug.onShaderError = () => props.onFailure();
+      }}
+    >
+      <hemisphereLight args={["#b8e3ef", "#17202c", 1.05]} />
+      <directionalLight position={[4, 5, 4]} intensity={1.3} color="#d4e6ed" />
+      <directionalLight
+        position={[-4, 1, -3]}
+        intensity={0.8}
+        color="#82c7cb"
+      />
+      <Scene {...props} />
+    </Canvas>
+  );
 }

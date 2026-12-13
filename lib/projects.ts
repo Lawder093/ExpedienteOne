@@ -49,12 +49,12 @@ export const microrealidadesProject: Project = {
   number: "04",
   slug: "cerebro",
   href: "/proyectos/cerebro",
-  title: "Microrealidades",
-  text: "Una experiencia para observar el pensamiento en movimiento, entre anatomía, percepción y tecnología.",
-  description: "Una experiencia visual para observar el pensamiento en movimiento desde una mirada humana, científica e introspectiva.",
+  title: "Cerebro",
+  text: "Atlas neurocientífico 3D para explorar anatomía, conexiones y procesos psicológicos.",
+  description: "Atlas educativo de neuroanatomía, neurotransmisión y organismo, con superficies 3D y esquemas explicativos. No diagnóstico.",
   color: "blue",
   status: "Explorar",
-  area: "Psicología · Experiencia",
+  area: "Neurociencia · Educación",
   visual: "brain",
 };
 

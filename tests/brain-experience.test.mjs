@@ -1,83 +1,212 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
-import fs from 'node:fs';
-import path from 'node:path';
-import {createRequire} from 'node:module';
-import {fileURLToPath} from 'node:url';
-import * as THREE from 'three';
-const require=createRequire(import.meta.url);
-const ts=require('typescript');
-const root=fileURLToPath(new URL('..',import.meta.url));
-const modules=new Map();
-function load(relative){
- const file=path.resolve(root,relative);if(modules.has(file))return modules.get(file).exports;
- const compiled={exports:{}};modules.set(file,compiled);
- const result=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
- new Function('require','module','exports',result.outputText)((name)=>name==='three'?THREE:name.startsWith('@/')?load(name.slice(2)+'.ts'):require(name),compiled,compiled.exports);
- return compiled.exports;
+import assert from "node:assert/strict";
+import test from "node:test";
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import * as THREE from "three";
+const require = createRequire(import.meta.url),
+  ts = require("typescript"),
+  root = fileURLToPath(new URL("..", import.meta.url)),
+  modules = new Map();
+function load(relative) {
+  const file = path.resolve(root, relative);
+  if (modules.has(file)) return modules.get(file).exports;
+  const mod = { exports: {} };
+  modules.set(file, mod);
+  if (file.endsWith(".json"))
+    return (mod.exports = JSON.parse(fs.readFileSync(file, "utf8")));
+  const output = ts.transpileModule(fs.readFileSync(file, "utf8"), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      esModuleInterop: true,
+    },
+  }).outputText;
+  const local = (name) =>
+    name === "three"
+      ? THREE
+      : name.startsWith(".")
+        ? load(
+            path.relative(
+              root,
+              path.resolve(
+                path.dirname(file),
+                name + (path.extname(name) ? "" : ".ts"),
+              ),
+            ),
+          )
+        : name.startsWith("@/")
+          ? load(name.slice(2) + (path.extname(name) ? "" : ".ts"))
+          : require(name);
+  new Function("require", "module", "exports", output)(local, mod, mod.exports);
+  return mod.exports;
 }
-const anatomy=load('components/brain/brain-anatomy.ts');
-const resources=load('components/brain/brain-resources.ts');
-const {chooseBrainQuality}=load('components/brain/brain-quality.ts');
-const {applyBrainHologram}=load('components/brain/brain-hologram-material.ts');
-
-function glb(name){const buffer=fs.readFileSync(path.join(root,'public/models',name));assert.equal(buffer.readUInt32LE(0),0x46546c67);return {buffer,json:JSON.parse(buffer.subarray(20,20+buffer.readUInt32LE(12)).toString())};}
-
-test('mobile atlas stays below 1.5 MB, compressed and selectable by all anatomical regions',()=>{
- for(const [file,budget]of [['brain-mobile.glb',1500000],['brain-desktop.glb',1800000]]){
-  const {buffer,json}=glb(file);assert.ok(buffer.length<budget);
-  assert.ok(json.extensionsRequired.includes('KHR_draco_mesh_compression'));
-  const primitives=json.meshes.flatMap(mesh=>mesh.primitives);assert.ok(primitives.length<=12);
-  const regions=json.nodes.filter(node=>node.mesh!==undefined).map(node=>node.extras.brainRegion);
-  for(const region of anatomy.brainRegionNames.filter(region=>region!=='support'))assert.ok(regions.includes(region),region);
-  assert.ok(primitives.every(primitive=>primitive.attributes.NORMAL!==undefined));
-  assert.ok(primitives.every(primitive=>primitive.attributes.TEXCOORD_0!==undefined));
-  const triangles=primitives.reduce((sum,primitive)=>sum+json.accessors[primitive.indices].count/3,0);
-  assert.ok(triangles<(file.includes('mobile')?230000:420000));
- }
+const { STRUCTURES, structureIds } = load("lib/brain-atlas/structures.ts"),
+  {
+    validateAtlasIntegrity,
+    viewSchema,
+    DEFAULT_VIEW,
+    SLICE_NORMALS,
+    shiftedCenter,
+    searchStructures,
+  } = load("lib/brain-atlas/state.ts");
+const { SCENARIOS } = load("lib/brain-atlas/scenarios.ts"),
+  { TRANSMITTERS } = load("lib/brain-atlas/transmitters.ts"),
+  { CONDITIONS } = load("lib/brain-atlas/conditions.ts");
+const { classifyAtlasNode } = load("lib/brain-atlas/segmentation.ts");
+function glb(name) {
+  const b = fs.readFileSync(path.join(root, "public/models", name));
+  return {
+    b,
+    json: JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()),
+  };
+}
+test("all atlas content, scenario steps, routes, bibliography and mesh identifiers resolve", () => {
+  assert.deepEqual(validateAtlasIntegrity(), []);
+  assert.ok(STRUCTURES.length >= 30);
+  assert.equal(SCENARIOS.length, 13);
+  assert.equal(TRANSMITTERS.length, 7);
+  assert.equal(CONDITIONS.length, 8);
+});
+test("LOD preserves independent hemisphere structure IDs, normals and compression under budget", () => {
+  for (const tier of ["mobile", "desktop"]) {
+    const { b, json } = glb(`atlas-${tier}.glb`);
+    assert.ok(b.length < 1500000);
+    assert.ok(json.extensionsRequired.includes("KHR_draco_mesh_compression"));
+    const nodes = json.nodes.filter((n) => n.mesh !== undefined);
+    assert.ok(nodes.length >= 50 && nodes.length <= 80);
+    for (const id of [
+      "hippocampus",
+      "amygdala",
+      "insula",
+      "accumbens",
+      "motor",
+      "somatosensory",
+    ])
+      for (const side of ["left", "right"])
+        assert.ok(
+          nodes.some(
+            (n) => n.extras.structureId === id && n.extras.hemisphere === side,
+          ),
+          id + ":" + side,
+        );
+    for (const mesh of json.meshes)
+      for (const p of mesh.primitives)
+        assert.ok(p.attributes.NORMAL !== undefined);
+  }
+});
+test("nominal classification avoids insula/temporal, basal/thalamic and motor/frontal conflation", () => {
+  for (const [name, id] of [
+    ["Insula (Subcentral gyrus and ant. and post. sulci*).l", "insula"],
+    ["Precentral gyrus.r", "motor"],
+    ["Postcentral gyrus.l", "somatosensory"],
+    ["Basolateral complex.l", "amygdala"],
+    ["Caudate nucleus.r", "caudate"],
+    ["Anterior nuclei of thalamus.l", "thalamus"],
+    ["Subthalamic nucleus.l", "subthalamic"],
+    ["Orbital gyri.r", "pfc-orbitofrontal"],
+  ])
+    assert.equal(classifyAtlasNode(name), id);
+  assert.equal(classifyAtlasNode("Vagus nerve (X).l"), null);
+  assert.ok(structureIds("frontal").includes("motor"));
+});
+test("slice normals match original glTF anatomy and separated left remains positive X", () => {
+  assert.deepEqual(SLICE_NORMALS, {
+    sagittal: [1, 0, 0],
+    coronal: [0, 0, 1],
+    axial: [0, 1, 0],
+  });
+  assert.deepEqual(
+    shiftedCenter([0.2, 0.3, 0.4], "left", 0.5),
+    [0.7, 0.3, 0.4],
+  );
+  assert.deepEqual(
+    shiftedCenter([-0.2, 0.3, 0.4], "right", 0.5),
+    [-0.7, 0.3, 0.4],
+  );
+  assert.deepEqual(shiftedCenter([0, 0.3, 0.4], "midline", 0.5), [0, 0.3, 0.4]);
+  assert.ok(viewSchema.safeParse(DEFAULT_VIEW).success);
+  assert.equal(
+    viewSchema.safeParse({ ...DEFAULT_VIEW, opacity: 3 }).success,
+    false,
+  );
+  const plane = new THREE.Plane(
+    new THREE.Vector3(...SLICE_NORMALS.sagittal),
+    -0.2,
+  );
+  assert.ok(plane.distanceToPoint(new THREE.Vector3(0.4, 0, 0)) > 0);
+  assert.ok(plane.distanceToPoint(new THREE.Vector3(0, 0, 0)) < 0);
+});
+test("search handles accents, categories and absent data without changing content", () => {
+  assert.ok(searchStructures("insula").some((s) => s.id === "insula"));
+  assert.ok(searchStructures("hipocampo", "deep").length);
+  assert.equal(searchStructures("hipocampo", "cortex").length, 0);
+  assert.equal(searchStructures("no-existe-123").length, 0);
+});
+test("dopamine has four named routes and clearance distinguishes ACh and peptides", () => {
+  const d = TRANSMITTERS.find((t) => t.id === "dopamine");
+  assert.equal(d.routes.length, 4);
+  assert.ok(
+    d.routes.some(
+      (r) => r.id === "tuberoinfundibular" && /portal/.test(r.detail),
+    ),
+  );
+  assert.match(
+    TRANSMITTERS.find((t) => t.id === "acetylcholine").clearance,
+    /Hidrólisis/,
+  );
+  assert.match(
+    TRANSMITTERS.find((t) => t.id === "endorphins").clearance,
+    /peptidasas/,
+  );
+  assert.ok(
+    STRUCTURES.find((s) => s.id === "spinal-cord").geometry === "schematic",
+  );
+});
+test("reduced mobile tiers choose compact segmented model and do not request bloom", () => {
+  const { chooseBrainQuality } = load("components/brain/brain-quality.ts");
+  assert.equal(
+    chooseBrainQuality(true, 4).modelPath,
+    "/models/atlas-mobile.glb",
+  );
+  assert.equal(chooseBrainQuality(true).maxDpr, 1);
+  assert.equal(chooseBrainQuality(true, 8).maxDpr, 1.5);
+  assert.equal(chooseBrainQuality(false, 8).bloom, false);
+});
+test("holographic shader preserves geometry by disabling glitch and motion when requested", () => {
+  const { applyBrainHologram, hologramSettings } = load(
+    "components/brain/brain-hologram-material.ts",
+  );
+  assert.equal(hologramSettings.glitchIntensity, 0);
+  const material = new THREE.MeshPhysicalMaterial();
+  applyBrainHologram(
+    material,
+    { time: { value: 0 }, reveal: { value: 1 } },
+    true,
+  );
+  const u = material.userData.hologramUniforms;
+  assert.equal(u.uScanlineSpeed.value, 0);
+  assert.equal(u.uGlitchIntensity.value, 0);
+  material.dispose();
 });
 
-test('mobile quality never selects the full atlas, even when CPU information is absent',()=>{
- assert.equal(chooseBrainQuality(true).modelPath,'/models/brain-mobile.glb');
- assert.equal(chooseBrainQuality(true).maxDpr,1);
- assert.equal(chooseBrainQuality(true,8).maxDpr,1.5);
- assert.equal(chooseBrainQuality(true,8).bloom,false);
- assert.equal(chooseBrainQuality(false,8).maxDpr,2);
-});
-
-test('normalization centers an offset atlas without changing its proportions or source transform',()=>{
- const source=new THREE.Group();const geometry=new THREE.BoxGeometry(.15,.18,.21);geometry.translate(0,1.6,0);
- const mesh=new THREE.Mesh(geometry,new THREE.MeshPhysicalMaterial());mesh.name='Frontal cortex';source.add(mesh);
- const mats=Object.fromEntries(anatomy.brainRegionNames.filter(r=>r!=='support').map(r=>[r,new THREE.MeshPhysicalMaterial()]));
- const first=resources.normalizeBrainScene(source,mats);const second=resources.normalizeBrainScene(source,mats);
- for(const result of [first,second]){
-  const box=new THREE.Box3().setFromObject(result.scene);assert.ok(box.getCenter(new THREE.Vector3()).length()<1e-5);
-  const size=box.getSize(new THREE.Vector3());assert.ok(Math.abs(size.x/size.y-.15/.18)<1e-5);
-  assert.ok(result.volume.radius>0);assert.ok(result.volume.radius<=1.35001);
- }
- assert.deepEqual(source.position.toArray(),[0,0,0]);assert.equal(source.parent,null);
- geometry.dispose();mesh.material.dispose();Object.values(mats).forEach(m=>m.dispose());
-});
-
-test('disposal releases shared geometry, material and texture once per owned asset',()=>{
- const source=new THREE.Group();const geometry=new THREE.BoxGeometry();const texture=new THREE.Texture();
- const a=new THREE.MeshPhysicalMaterial({map:texture});const b=new THREE.MeshPhysicalMaterial({map:texture});
- source.add(new THREE.Mesh(geometry,a),new THREE.Mesh(geometry,b));
- const counts={geometry:0,texture:0,a:0,b:0};
- geometry.addEventListener('dispose',()=>counts.geometry++);texture.addEventListener('dispose',()=>counts.texture++);
- a.addEventListener('dispose',()=>counts.a++);b.addEventListener('dispose',()=>counts.b++);
- resources.disposeBrainSource(source,new Set([a,b]));assert.deepEqual(counts,{geometry:1,texture:1,a:1,b:1});
-});
-
-test('hologram extends the physical shader and reduced motion disables both scan motion and glitch',()=>{
- const material=new THREE.MeshPhysicalMaterial();const animation={time:{value:0},reveal:{value:1}};
- applyBrainHologram(material,animation,true);
- const shader={uniforms:{},vertexShader:THREE.ShaderLib.physical.vertexShader,fragmentShader:THREE.ShaderLib.physical.fragmentShader};
- material.onBeforeCompile(shader,null);
- assert.equal(shader.uniforms.uTime,animation.time);assert.equal(shader.uniforms.uGlitchIntensity.value,0);
- assert.equal(shader.uniforms.uScanlineSpeed.value,0);assert.ok(shader.fragmentShader.includes('fwidth(phase)'));
- applyBrainHologram(material,animation,false);assert.ok(shader.uniforms.uScanlineSpeed.value>0);assert.ok(shader.uniforms.uGlitchIntensity.value>0);
- applyBrainHologram(material,animation,true);assert.equal(shader.uniforms.uScanlineSpeed.value,0);assert.equal(shader.uniforms.uGlitchIntensity.value,0);
- assert.ok(shader.fragmentShader.includes('totalEmissiveRadiance +='));assert.ok(shader.vertexShader.includes('vHologramWorld'));
- material.dispose();
+test("owned GPU resources are disposed once even across shared meshes", () => {
+  const { disposeAtlas } = load("lib/brain-atlas/resources.ts");
+  const scene = new THREE.Group(),
+    geometry = new THREE.BoxGeometry(),
+    texture = new THREE.Texture(),
+    a = new THREE.MeshBasicMaterial({ map: texture }),
+    b = new THREE.MeshBasicMaterial({ map: texture });
+  const disposed = { geometry: 0, texture: 0, a: 0, b: 0 };
+  for (const [item, key] of [
+    [geometry, "geometry"],
+    [texture, "texture"],
+    [a, "a"],
+    [b, "b"],
+  ])
+    item.addEventListener("dispose", () => disposed[key]++);
+  scene.add(new THREE.Mesh(geometry, a), new THREE.Mesh(geometry, b));
+  disposeAtlas(scene);
+  assert.deepEqual(disposed, { geometry: 1, texture: 1, a: 1, b: 1 });
 });

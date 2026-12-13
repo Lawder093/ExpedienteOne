@@ -3,8 +3,9 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata = {
-  title: "Microrealidades — Cerebro",
-  description: "Una experiencia 3D para observar el pensamiento en movimiento.",
+  title: "Cerebro — Atlas neurocientífico | Microrealidades",
+  description:
+    "Atlas educativo de neuroanatomía, redes cerebrales, neurotransmisión y sistema nervioso. Superficies 3D y esquemas explicativos; no diagnóstico.",
 };
 
 export default function BrainProjectPage() {
