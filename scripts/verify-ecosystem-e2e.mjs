@@ -318,7 +318,7 @@ try {
   const share = page.getByLabel("Liga para el candidato", { exact: true });
   await share.waitFor();
   const link = await share.inputValue();
-  assert.match(link, /\/evaluacion\/IB-\d+\?t=[a-f0-9-]+$/);
+  assert.match(link, /\/evaluacion\/IB-\d+\/acceso\/[a-f0-9-]+$/);
   await page.screenshot({
     path: `${output}/microtalento-desktop.png`,
     fullPage: true,

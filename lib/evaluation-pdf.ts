@@ -190,14 +190,14 @@ function scoreColor(score: number | null, kind: EvaluationPdfTest["kind"]): PdfC
   return PINK;
 }
 
-function scoreBar(ops: string[], label: string, score: number | null, x: number, y: number, width: number, kind: EvaluationPdfTest["kind"], detail = "") {
+function scoreBar(ops: string[], label: string, score: number | null, x: number, y: number, width: number, kind: EvaluationPdfTest["kind"], detail = "", rowHeight = 27) {
   ops.push(textCommand(label, x, y, 9, DARK, true));
   if (detail) ops.push(textCommand(detail, x + width - 145, y, 8, MUTED));
   ops.push(textCommand(score === null ? "Sin datos" : `${Math.round(score)}%`, x + width - 48, y, 9, DARK, true));
-  const barY = y - 12;
+  const barY = y - (rowHeight < 27 ? 10 : 12);
   ops.push(rectCommand(x, barY, width, 5, PALE));
   if (score !== null) ops.push(rectCommand(x, barY, width * Math.max(0, Math.min(100, score)) / 100, 5, scoreColor(score, kind)));
-  return y - 27;
+  return y - rowHeight;
 }
 
 function addHeader(ops: string[], title: string, pageNumber: number, pageCount: number) {
@@ -269,7 +269,7 @@ function makeSummaryPage(report: EvaluationPdfReport, tests: EvaluationPdfTest[]
   if (tests.length) {
     for (const test of tests) {
       if (y < 82) break;
-      y = scoreBar(ops, labelFor(test.id), test.score, LEFT, y, CONTENT_WIDTH, test.kind, `${test.answered}/${test.total} respuestas`);
+      y = scoreBar(ops, labelFor(test.id), test.score, LEFT, y, CONTENT_WIDTH, test.kind, `${test.answered}/${test.total} respuestas`, tests.length > 7 ? 22 : 27);
     }
   } else {
     for (const dimension of report.dimensions ?? []) {

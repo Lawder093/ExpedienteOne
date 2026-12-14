@@ -250,7 +250,7 @@ try {
   const link = await page
     .getByLabel("Liga para el candidato", { exact: true })
     .inputValue();
-  assert.match(link, /\/evaluacion\/IB-\d+\?t=/);
+  assert.match(link, /\/evaluacion\/IB-\d+\/acceso\/[\w-]+$/);
   check(
     "Nuevo puesto: selección explícita, batería persistida y liga única real",
   );

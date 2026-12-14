@@ -42,7 +42,7 @@ try {
   const row = page.locator(".super-battery-list article").filter({ has: page.getByText("Liderazgo · Coordinación de Sucursal", { exact: true }) });
   await row.getByRole("button", { name: /Generar liga para candidato/ }).click();
   const link = await page.getByLabel("Liga para el candidato", { exact: true }).inputValue();
-  assert.match(link, /\/evaluacion\/IB-\d+\?t=[\w-]+/);
+  assert.match(link, /\/evaluacion\/IB-\d+\/acceso\/[\w-]+$/);
   await page.getByRole("button", { name: /Copiar liga del candidato/ }).click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), link);
   await page.screenshot({ path: out + "/reclutador-desktop.png", fullPage: true });
@@ -53,9 +53,9 @@ try {
   const candidateContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
   const screen = await candidateContext.newPage(); debug = screen; screen.on("pageerror", (e) => errors.push(e.message));
   const invalid = await candidateContext.newPage();
-  for (const broken of [link.split("?")[0], link.replace(new URL(link).searchParams.get("t"), "token-incorrecto")]) {
+  for (const broken of [link.split("/acceso/")[0], link.replace(link.split("/acceso/")[1], "0".repeat(36))]) {
     await invalid.goto(broken);
-    await invalid.getByRole("alert").filter({ hasText: "Abre el enlace completo" }).waitFor();
+    await invalid.getByRole("alert").filter({ hasText: /acceso privado|clave de esta liga/ }).waitFor();
     assert.equal(await invalid.getByRole("button", { name: /Comenzar evaluación/ }).isEnabled(), false);
   }
   assert.equal((await gateway.db.query("select estado from sesiones_evaluacion")).rows[0].estado, "creado");

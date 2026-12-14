@@ -9,7 +9,7 @@ import type { Respuesta } from "@/lib/evaluacion/motor";
 import { likertLabels, type EvaluationItem } from "@/lib/evaluation-items";
 import { assignmentTestId, batteryPresets, batteryTestCatalog, defaultBattery, getBatteryItems, type BatteryAssignment } from "@/lib/psychometric-battery-public";
 import { candidateEvaluationLink } from "@/lib/evaluation-links";
-import { candidateAccessFromLocation } from "@/lib/candidate-access";
+import { candidateAccessFromLocation, candidatePrivatePathFromInput } from "@/lib/candidate-access";
 import { LIDERAZGO_COORDINACION_ID } from "@/lib/evaluacion/items/liderazgo-coordinacion";
 
 export type RecruiterView = "all" | "configure" | "batteries" | "sessions" | "results";
@@ -64,6 +64,8 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
   const [candidateError, setCandidateError] = useState("");
   const [accessCheck, setAccessCheck] = useState<{ code: string; token: string; status: "checking" | "ready" | "error"; message: string } | null>(null);
   const [accessCheckAttempt, setAccessCheckAttempt] = useState(0);
+  const [privateLinkInput, setPrivateLinkInput] = useState("");
+  const [linkRecoveryError, setLinkRecoveryError] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(defaultBattery.totalMinutes * 60);
   const [recruiterError, setRecruiterError] = useState("");
   const [batteryName, setBatteryName] = useState(defaultBattery.name);
@@ -93,6 +95,17 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
   const checkingAccess = hasSupabase && mode === "candidate" && candidateStage === "access" && Boolean(resolvedCandidateCode)
     && (!accessCheck || accessCheck.code !== candidateCode || accessCheck.token !== candidateAccessToken || accessCheck.status === "checking");
   const accessCheckFailed = accessCheck?.code === candidateCode && accessCheck.token === candidateAccessToken && accessCheck.status === "error";
+
+  function recoverPrivateAccess() {
+    try {
+      const path = candidatePrivatePathFromInput(privateLinkInput, window.location.origin, candidateCode);
+      // Cambiar únicamente la dirección conserva los datos del formulario; la verificación sigue siendo del servidor.
+      window.history.replaceState(null, "", path);
+      setLinkRecoveryError("");
+      setAccessCheck(null);
+      setAccessCheckAttempt((attempt) => attempt + 1);
+    } catch (error) { setLinkRecoveryError(error instanceof Error ? error.message : "No se pudo recuperar el acceso con esta liga."); }
+  }
 
   useEffect(() => {
     if (!hasSupabase || mode !== "candidate" || candidateStage !== "access" || !resolvedCandidateCode) return;
@@ -509,6 +522,7 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
               </div>
               {resolvedCandidateCode && hasSupabase && <p className={accessCheckFailed ? "super-battery-error" : "super-battery-feedback"} role={accessCheckFailed ? "alert" : "status"}>{checkingAccess ? "Verificando el acceso privado de tu evaluación…" : accessCheck?.message}</p>}
               {accessCheckFailed && <button className="super-battery-small-action" type="button" onClick={() => { setAccessCheck(null); setAccessCheckAttempt((attempt) => attempt + 1); }}>Reintentar acceso</button>}
+              {accessCheckFailed && <div className="super-battery-share"><label>Liga privada completa<input type="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={privateLinkInput} onChange={(event) => setPrivateLinkInput(event.target.value)} placeholder="Pega aquí la liga que te compartieron" /></label><button className="super-battery-small-action" type="button" onClick={recoverPrivateAccess}>Usar liga privada</button>{linkRecoveryError && <p className="super-battery-error" role="alert">{linkRecoveryError}</p>}</div>}
               <label>Código de aplicación<input autoCapitalize="characters" autoCorrect="off" spellCheck={false} enterKeyHint="next" value={candidateCode} readOnly={Boolean(resolvedCandidateCode)} onChange={(event) => setCandidateCode(event.target.value.toUpperCase())} placeholder="IB-0001" maxLength={32} required /></label>
               <label>Nombre<input autoComplete="name" enterKeyHint="next" value={candidateName} onChange={(event) => setCandidateName(event.target.value)} required /></label>
               <label>Edad<input type="number" inputMode="numeric" enterKeyHint="next" min="14" max="100" value={candidateAge} onChange={(event) => setCandidateAge(event.target.value)} required /></label>

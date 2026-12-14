@@ -6,7 +6,7 @@ Banco original experimental v1.0, incorporado el 14 de diciembre de 2026. No es 
 
 1. Ingresar con Micro ID y abrir **MicroHub → Talento → Preparar batería**.
 2. Elegir **Liderazgo · Coordinación de Sucursal** en **Preset auditable**. Ajustar el nombre a la convocatoria.
-3. Crear la batería. En **Ligas para candidatos**, generar y copiar la liga completa, incluido `?t=…`. Una liga y un código corresponden a una aplicación de toda la batería.
+3. Crear la batería. En **Ligas para candidatos**, generar y copiar la liga completa con el formato `/evaluacion/CODIGO/acceso/CLAVE_PRIVADA`. Una liga y un código corresponden a una aplicación de toda la batería. Las ligas anteriores con `?t=…` siguen admitidas y se convierten en el servidor.
 4. La persona candidata abre el enlace sin crear una cuenta, captura sus datos y responde cuatro pruebas consecutivas con tres pausas intermedias. El límite total incluye las pausas.
 5. Consultar **Resultados y PDF**. El servidor valida las respuestas, aplica las claves y guarda el PDF privado antes de marcar la aplicación como completada.
 

@@ -44,8 +44,8 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       assert.equal(link.status, 200, await link.clone().text());
       created = await link.json();
       const url = new URL(created.sharePath, "https://example.invalid");
-      assert.equal(url.searchParams.get("t"), created.session.access_token);
-      assert.equal(url.pathname, `/evaluacion/${created.session.codigo}`);
+      assert.equal(url.search, "");
+      assert.equal(url.pathname, `/evaluacion/${created.session.codigo}/acceso/${created.session.access_token}`);
       assert.equal(created.session.baterias.pruebas.length, 4);
     });
     const startBody = () => ({ action: "start", code: created.session.codigo, accessToken: created.session.access_token, name: "Candidatura sintética", age: 32, company: "Institución ficticia" });
@@ -55,11 +55,21 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       for (let i = 0; i < 3; i++) {
         const response = await candidate.POST(request({ action: "check", code: created.session.codigo, accessToken: created.session.access_token }));
         assert.equal(response.status, 200);
-        assert.equal(response.headers.get("set-cookie"), null);
+        assert.match(response.headers.get("set-cookie"), /^mt_access_/);
+        assert.match(response.headers.get("set-cookie"), /HttpOnly/);
         assert.equal(response.headers.get("cache-control"), "no-store");
         assert.deepEqual(await response.json(), { ok: true, code: created.session.codigo, status: "creado" });
       }
       assert.deepEqual((await gateway.db.query("select * from sesiones_evaluacion where id=$1", [created.session.id])).rows[0], before);
+    });
+    await t.test("la cookie privada permite continuar sin query y no admite claves incorrectas ni otro código", async () => {
+      const response = await candidate.POST(request({ action: "check", code: created.session.codigo, accessToken: created.session.access_token }));
+      const accessCookie = response.headers.get("set-cookie").split(";")[0];
+      assert.equal((await candidate.POST(request({ action: "check", code: created.session.codigo }, null, null, accessCookie))).status, 200);
+      assert.equal((await candidate.POST(request({ action: "check", code: created.session.codigo, accessToken: "incorrecto" }, null, null, accessCookie))).status, 403);
+      assert.equal((await candidate.POST(request({ action: "check", code: created.session.codigo }, null, null, accessCookie.replace("mt_access_", "otro_access_")))).status, 403);
+      assert.equal((await candidate.POST(request(null))).status, 400);
+      assert.equal((await candidate.POST(request({ action: "check", code: created.session.codigo, accessToken: {} }))).status, 400);
     });
     await t.test("protege la liga y permite retomar solo en el navegador autorizado", async () => {
       for (const accessToken of [undefined, "incorrecto"]) assert.equal((await candidate.POST(request({ ...startBody(), accessToken }))).status, 403);
@@ -140,6 +150,25 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       assert.equal((await response.json()).results.clinicalResult.resultadosPorPrueba.length, 7);
       const pdf = Buffer.from(await (await get(session.id, token, org.workspace_id)).arrayBuffer());
       assert.equal((pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length, 9);
+    });
+    for (const [id, bank] of Object.entries(CATALOGO)) await t.test(`aplicación individual completa: ${id}`, async () => {
+      const { battery } = await (await postRecruiter({ action: "create-battery", name: "Individual sintética " + id, totalMinutes: 30, tests: [{ prueba_id: "clinical-" + id }] })).json();
+      const { session } = await (await postRecruiter({ action: "create-session", batteryId: battery.id })).json();
+      const initial = await candidate.POST(request({ action: "start", code: session.codigo, accessToken: session.access_token, name: "Individual ficticio", age: 32 }));
+      const resume = initial.headers.getSetCookie().map((v) => v.split(";")[0]).join("; ");
+      const values = Object.fromEntries(bank.items.map((item) => [item.id, CLAVES_RESPUESTAS[id]?.[item.id] ?? (item.tipo === "forced_choice" ? "C" : 3)]));
+      // Tras conceder acceso, el servidor puede recibir solo las cookies de primera parte.
+      const response = await candidate.POST(request({ action: "complete", code: session.codigo, sessionId: session.id, responses: values }, null, null, resume));
+      assert.equal(response.status, 200, await response.clone().text());
+      const { results } = await response.json();
+      assert.equal(results.total, bank.items.length);
+      assert.equal(results.answered, bank.items.length);
+      assert.equal(results.clinicalResult.resultadosPorPrueba.length, 1);
+      assert.equal(results.dimensions[0].score, CLAVES_RESPUESTAS[id] ? 100 : 50);
+      assert.ok(Object.values(results.clinicalResult.resultadosPorPrueba[0].puntuaciones).every((v) => Number.isFinite(v)));
+      const pdf = Buffer.from(await (await get(session.id, token, org.workspace_id)).arrayBuffer());
+      assert.equal((pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length, 3);
+      assert.ok(pdf.toString("latin1").includes(Buffer.from("INTERPRETACIÓN", "latin1").toString("hex")));
     });
     await t.test("el PDF exige sesión y permisos y bloquea servicios suspendidos", async () => {
       assert.equal((await get(started.sessionId)).status, 401);

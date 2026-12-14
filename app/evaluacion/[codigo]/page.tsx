@@ -1,14 +1,8 @@
-import { Suspense } from "react";
-import { SuperBattery01 } from "@/components/super-battery-01";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { redirect } from "next/navigation";
+import { CandidateEvaluationShell, candidatePageMetadata } from "@/components/candidate-evaluation-shell";
+import { candidateEvaluationPath } from "@/lib/evaluation-links";
 
-export const metadata = {
-  title: "Evaluación — Microtalento",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer" as const,
-  description: "Aplicación privada de una batería psicométrica de Microrealidades.",
-};
+export const metadata = candidatePageMetadata;
 
 export const dynamic = "force-dynamic";
 
@@ -16,11 +10,7 @@ export default async function CandidateEvaluationPage({ params, searchParams }: 
   const { codigo } = await params;
   const query = await searchParams;
   const accessToken = typeof query.t === "string" ? query.t : "";
-  return (
-    <main className="inner-page psychometric-page">
-      <SiteHeader compact />
-      <Suspense fallback={<p aria-busy="true">Preparando Microtalento…</p>}><SuperBattery01 key={codigo} initialCandidateCode={codigo} initialCandidateAccessToken={accessToken} /></Suspense>
-      <SiteFooter />
-    </main>
-  );
+  // Convertir las ligas ya compartidas en el servidor, antes de hidratar o leer parámetros en el navegador.
+  if (/^[A-Z0-9][A-Z0-9_-]{0,31}$/i.test(codigo) && /^[A-Za-z0-9_-]{16,256}$/.test(accessToken)) redirect(candidateEvaluationPath(codigo, accessToken));
+  return <CandidateEvaluationShell code={codigo} accessToken={accessToken} />;
 }

@@ -105,11 +105,25 @@ test("las ligas usan el mismo código y token y rechazan enlaces incompletos o m
   const token = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
   const path = candidateEvaluationPath(" ib-0001 ", token);
   const url = new URL(candidateEvaluationLink("https://microrealidades-4iw3.vercel.app", "IB-0001", token));
-  assert.equal(url.pathname, "/evaluacion/IB-0001");
-  assert.equal(url.searchParams.get("t"), token);
+  assert.equal(url.pathname, `/evaluacion/IB-0001/acceso/${token}`);
+  assert.equal(url.search, "");
   assert.equal(url.pathname + url.search, path);
   assert.equal(candidateEvaluationLink("http://127.0.0.1:4892", "IB-0001", token), "http://127.0.0.1:4892" + path);
   for (const secret of [undefined, null, "", "undefined", "abc"]) assert.throws(() => candidateEvaluationPath("IB-0001", secret));
   for (const code of ["../otro", "IB-1?x=1", "IB-1/otra", ""]) assert.throws(() => candidateEvaluationPath(code, token));
   assert.throws(() => candidateEvaluationLink("javascript:alert(1)", "IB-0001", token));
+});
+
+test("el PDF de ocho pruebas incluye la octava en el resumen y las ocho interpretaciones", () => {
+  const order = [id, "personalidad_trabajo", "etica_profesionalismo", "relacion_terapeutica", "conocimientos_autismo", "habilidades_conocimientos", "dieciseis_factores", "cleaver_disc"];
+  const answers = {};
+  for (const test of order) for (const item of CATALOGO[test].items) answers[item.id] = CLAVES_RESPUESTAS[test]?.[item.id] ?? (item.tipo === "forced_choice" ? "C" : 3);
+  const result = calculateConfiguredBatteryResult(order.map((test) => "clinical-" + test), answers);
+  const pdfTests = buildEvaluationPdfTests(result.clinicalResult.resultadosPorPrueba, answers, Object.fromEntries(order.map((test) => [test, 5])));
+  const pdf = Buffer.from(createEvaluationPdf({ code: "IB-QA-8", candidateName: "Muestra ficticia", candidateAge: 32, candidateCompany: "QA", completedAt: "2026-12-14", tests: pdfTests, executiveSummary: result.clinicalResult.resumenEjecutivo, globalScore: result.globalScore })).toString("latin1");
+  const summary = pdf.split("stream\n")[1].split("endstream")[0];
+  assert.ok(summary.includes(Buffer.from("Cleaver-DISC", "latin1").toString("hex")));
+  assert.ok(summary.includes(Buffer.from("24/24 respuestas", "latin1").toString("hex")));
+  assert.equal(pdf.split(Buffer.from("INTERPRETACIÓN", "latin1").toString("hex")).length - 1, 8);
+  assert.equal((pdf.match(/\/Type \/Page\b/g) ?? []).length, 10);
 });

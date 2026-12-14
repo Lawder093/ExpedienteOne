@@ -4,6 +4,7 @@ import type { Respuesta } from "@/lib/evaluacion/motor";
 import { supabaseConfigurationError, supabaseIsConfigured, supabaseRest, supabaseStorageUpload } from "@/lib/supabase-rest";
 import { createEvaluationPdf } from "@/lib/evaluation-pdf";
 import { buildEvaluationPdfTests, createEvaluationFolioHash } from "@/lib/evaluation-pdf-data";
+import { candidateAccessCookieName } from "@/lib/candidate-access";
 
 type SecurityEventType = "refresh" | "tab_change" | "copy" | "paste" | "blur" | "right_click";
 type SessionRow = {
@@ -106,13 +107,20 @@ export async function POST(request: Request) {
   } catch {
     return jsonError("La solicitud no contiene JSON válido.");
   }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return jsonError("Solicitud inválida.");
+  if (body.accessToken !== undefined && typeof body.accessToken !== "string") return jsonError("Formato de acceso inválido.");
   const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
   if (!code) return jsonError("Código requerido.");
 
   try {
     const { session, hasResumeColumn } = await getSessionByCode(code);
     if (!session) return jsonError("Código no encontrado.", 404);
-    if (session.access_token && session.access_token !== body.accessToken) return jsonError("Abre el enlace completo enviado por tu reclutador.",403);
+    const accessCookieName = candidateAccessCookieName(code);
+    const accessToken = body.accessToken || readCookie(request, accessCookieName);
+    if (session.access_token && session.access_token !== accessToken) return Response.json({
+      error: accessToken ? "La clave de esta liga no corresponde a la aplicación. Abre la liga privada que te compartió tu reclutador." : "Esta página no recibió el acceso privado. Abre la liga completa o pégala aquí para continuar.",
+      errorCode: accessToken ? "PRIVATE_LINK_INVALID" : "PRIVATE_LINK_MISSING",
+    }, { status: 403, headers: { "Cache-Control": "no-store" } });
     const activeService = await supabaseRest<boolean>("rpc/micro_service_active",{method:"POST",body:JSON.stringify({p_org:session.organization_id,p_module:"microtalento",p_workspace:session.workspace_id})});
     if (!activeService) return jsonError("La institución necesita reactivar este servicio para continuar.",403);
     const cookieName = resumeCookieName(code);
@@ -120,11 +128,13 @@ export async function POST(request: Request) {
     if (session.estado === "bloqueado") return jsonError("Esta sesión está bloqueada.", 423);
 
     if (body.action === "check") {
-      // Verificación sin registrar datos, iniciar el reloj ni consumir la aplicación.
+      // No escribe datos ni inicia el reloj. Conserva la credencial válida en una cookie HttpOnly de primera parte.
       if (session.estado === "completado") return jsonError("Esta aplicación ya fue recibida. No necesitas enviarla de nuevo.", 409);
       if (session.estado === "en_progreso" && session.reanudacion_token && cookieToken !== session.reanudacion_token) return jsonError("Esta evaluación ya está activa en otro navegador. Retómala desde el navegador donde la comenzaste.", 409);
       if (session.estado !== "creado" && session.estado !== "en_progreso") return jsonError("La sesión no está disponible.", 409);
-      return Response.json({ ok: true, code: session.codigo, status: session.estado }, { headers: { "Cache-Control": "no-store" } });
+      const headers = new Headers({ "Cache-Control": "no-store" });
+      if (session.access_token) headers.append("Set-Cookie", resumeCookie(accessCookieName, session.access_token));
+      return Response.json({ ok: true, code: session.codigo, status: session.estado }, { headers });
     }
 
     if (body.action === "security-event") {
@@ -238,8 +248,10 @@ export async function POST(request: Request) {
       }),
     });
     if (!claimed?.[0]) return jsonError("Esta sesión acaba de ser tomada por otra solicitud. Vuelve a abrir la liga.", 409);
-    const headers = hasResumeColumn ? { "Set-Cookie": resumeCookie(cookieName, newResumeToken) } : undefined;
-    return Response.json({ sessionId: session.id, status: "en_progreso", startedAt, battery: session.baterias }, headers ? { headers } : undefined);
+    const headers = new Headers({ "Cache-Control": "no-store" });
+    if (hasResumeColumn) headers.append("Set-Cookie", resumeCookie(cookieName, newResumeToken));
+    if (session.access_token) headers.append("Set-Cookie", resumeCookie(accessCookieName, session.access_token));
+    return Response.json({ sessionId: session.id, status: "en_progreso", startedAt, battery: session.baterias }, { headers });
   } catch (error) {
     return jsonError(error instanceof Error ? error.message : "No se pudo procesar la sesión.", 500);
   }
