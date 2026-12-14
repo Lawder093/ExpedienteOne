@@ -38,6 +38,7 @@ export async function applyFullTestBattery(page, link, { name, check = () => {},
   await page.goto(bare);
   await page.getByText(`Acceso privado verificado · ${code}`, { exact: true }).waitFor();
   const enter = async () => {
+    await page.getByText(`Acceso privado verificado · ${code}`, { exact: true }).waitFor();
     await page.getByLabel("Nombre", { exact: true }).fill(name);
     await page.getByLabel("Edad", { exact: true }).fill("32");
     await page.getByLabel("Empresa a la que aplicas").fill("QA sintética");

@@ -54,7 +54,7 @@ export async function launchFirefoxWebDriver({ executablePath, firefoxBinary = "
         while (Date.now() < deadline) { if (await evalSpec(spec, "return !!nodes[0]&&nodes[0].getBoundingClientRect().height>0;")) { await updateUrl(); return; } await new Promise((r) => setTimeout(r, 100)); }
         throw new Error("Firefox: elemento no disponible " + JSON.stringify(spec));
       },
-      click: async () => { const element = await evalSpec(spec, "return nodes[0];"); const key = element?.["element-6066-11e4-a52e-4f735466cecf"]; if (!key) throw new Error("Firefox: elemento no encontrado"); await call("/element/" + key + "/click", {}); await updateUrl(); },
+      click: async () => { await locator(spec).waitFor(); const element = await evalSpec(spec, "return nodes[0];"); const key = element?.["element-6066-11e4-a52e-4f735466cecf"]; if (!key) throw new Error("Firefox: elemento no encontrado"); await call("/element/" + key + "/click", {}); await updateUrl(); },
       fill: async (text) => { const element = await evalSpec(spec, "return nodes[0];"), key = element?.["element-6066-11e4-a52e-4f735466cecf"]; if (!key) throw new Error("Firefox: campo no encontrado"); await call("/element/" + key + "/clear", {}); await call("/element/" + key + "/value", { text }); },
     });
     const page = {

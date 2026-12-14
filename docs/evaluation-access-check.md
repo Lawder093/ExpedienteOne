@@ -40,3 +40,9 @@ Se probó la misma configuración de ocho instrumentos, 234 reactivos y 90 minut
 Resultados locales: 83 pruebas automatizadas aprobadas, compilaciones Next y vinext aprobadas, ESLint sin errores. Los recorridos completos se realizaron en Chrome y Edge de escritorio, Chrome y Edge con viewport táctil, Firefox estable 161 mediante WebDriver oficial y WebKit móvil mediante Playwright. Las pruebas HTTPS locales conservan Secure/HttpOnly; un certificado temporal se usa solo en QA. No se probó un equipo Windows o un teléfono físico; la emulación móvil no equivale a esas pruebas.
 
 La distribución temporal de Firefox de Playwright no pudo arrancar en este equipo; se utilizó Firefox instalado con un perfil temporal separado y [geckodriver oficial de Mozilla](https://github.com/mozilla/geckodriver/releases). No se cambiaron las aplicaciones instaladas, sus perfiles habituales ni la seguridad de producción.
+
+## Verificación publicada
+
+El commit de aplicación `58e571c` pasó el despliegue de Vercel. En producción, con Supabase Auth, base de datos, RLS y Storage reales, se completó la misma batería de ocho pruebas en Chrome, Microsoft Edge, Firefox estable y WebKit. Cada navegador entregó 234 respuestas, siete pausas, reanudación tras recargar y reintento de envío; el servidor devolvió las calificaciones esperadas y un PDF privado de diez páginas con ocho interpretaciones. No se detectaron errores de aplicación en esos recorridos.
+
+Todos los participantes, cuentas, instituciones, sesiones y PDF de esa verificación eran ficticios y propios de QA. Los catorce pasos de limpieza finalizaron correctamente. La aplicación reportada por el usuario solo se verificó sin iniciar, consumir ni alterar sus datos. Los reportes completos se conservan como artefactos locales de QA; no se incorporaron credenciales ni datos personales al repositorio.
