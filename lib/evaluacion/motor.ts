@@ -97,6 +97,17 @@ function resultadoForzado(prueba: Prueba, respuestas: Record<string, Respuesta>)
 function resultadoCorrecto(prueba: Prueba, respuestas: Record<string, Respuesta>): ResultadoPrueba {
   const base = calificarConCorrectas(prueba, respuestas);
   const porcentajeTotal = porcentaje(base.aciertos, base.total);
+  if (prueba.tipo === "juicio_profesional") {
+    const contestados = prueba.items.filter((item) => respuestas[item.id] !== undefined).length;
+    const puntuaciones = Object.fromEntries(Object.entries(base.porSubarea)
+      .filter(([subarea]) => prueba.items.filter((item) => (item.tipo === "opcion_multiple" || item.tipo === "escenario_clinico") && item.subarea === subarea).every((item) => respuestas[item.id] !== undefined))
+      .map(([subarea, value]) => [subarea, porcentaje(value.aciertos, value.total)]));
+    const completo = contestados === base.total;
+    const interpretacion = completo
+      ? interpretarPrueba(prueba.id, { porcentaje: porcentajeTotal, puntuaciones })
+      : `Se recibieron ${contestados} de ${base.total} respuestas de liderazgo. El cuestionario está incompleto: no se emite un porcentaje global ni una interpretación de liderazgo. Las competencias con respuestas completas se describen por separado; las omisiones no demuestran falta de capacidad.`;
+    return { pruebaId: prueba.id, puntuaciones, aciertos: base.aciertos, total: base.total, porcentaje: completo ? porcentajeTotal : undefined, interpretacion, interpretacionTecnica: interpretacion };
+  }
   const banda = bandaDesdePorcentaje(porcentajeTotal);
   const bandaPorSubarea = Object.fromEntries(Object.entries(base.porSubarea).map(([subarea, value]) => [subarea, bandaDesdePorcentaje(porcentaje(value.aciertos, value.total))]));
   const puntuaciones = Object.fromEntries(Object.entries(base.porSubarea).map(([subarea, value]) => [subarea, porcentaje(value.aciertos, value.total)]));
@@ -141,11 +152,19 @@ export function calificarPrueba(pruebaId: string, respuestas: Record<string, Res
 
 export function calificarSesion(pruebasIds: string[], respuestas: RespuestasSesion): ResultadoFinal {
   const resultadosPorPrueba = pruebasIds.map((pruebaId) => calificarPrueba(pruebaId, respuestas[pruebaId] ?? {}));
-  const porcentajes = resultadosPorPrueba.map((resultado) => resultado.porcentaje).filter((value): value is number => typeof value === "number");
+  const tieneSituacional = pruebasIds.some((id) => CATALOGO[id]?.tipo === "juicio_profesional");
+  const resultadosResumen = tieneSituacional
+    ? resultadosPorPrueba.filter((resultado) => CATALOGO[resultado.pruebaId]?.items.some((item) => item.tipo === "opcion_multiple" || item.tipo === "escenario_clinico") && CATALOGO[resultado.pruebaId].items.every((item) => respuestas[resultado.pruebaId]?.[item.id] !== undefined))
+    : resultadosPorPrueba;
+  const porcentajes = resultadosResumen.map((resultado) => resultado.porcentaje).filter((value): value is number => typeof value === "number");
   const promedio = porcentajes.length ? Math.round(porcentajes.reduce((sum, value) => sum + value, 0) / porcentajes.length) : 0;
-  const ajusteGlobal = promedio < BANDA_REFERENCIAL.aceptable ? "bajo" : promedio < BANDA_REFERENCIAL.solido ? "medio" : "alto";
+  const ajusteGlobal = tieneSituacional ? "no_aplica" : promedio < BANDA_REFERENCIAL.aceptable ? "bajo" : promedio < BANDA_REFERENCIAL.solido ? "medio" : "alto";
   const nombresActivos = resultadosPorPrueba.map((resultado) => CATALOGO[resultado.pruebaId]?.nombre ?? resultado.pruebaId).join(", ");
-  const resumenEjecutivo = `Se observaron ${resultadosPorPrueba.length} pruebas: ${nombresActivos || "ninguna"}. El promedio descriptivo fue ${promedio}/100; requiere revisión profesional y no debe usarse como decisión automática.`;
+  const resumenEjecutivo = tieneSituacional
+    ? porcentajes.length
+      ? `Se aplicaron ${resultadosPorPrueba.length} pruebas. El promedio de coincidencias con las rúbricas de las ${porcentajes.length} pruebas de escenarios completas fue ${promedio}/100.${pruebasIds.includes(PERSONALIDAD_TRABAJO.id) ? " El autoinforme de personalidad se presenta por separado." : ""} No se calcula aptitud para el puesto ni recomendación de contratación; contrastar las competencias con entrevista, experiencia y una tarea práctica de coordinación.`
+      : "No hay pruebas de escenarios completas para calcular el promedio de la batería de liderazgo. Revisar la finalización y las respuestas disponibles; las omisiones no se interpretan como falta de capacidad ni se genera una recomendación de contratación."
+    : `Se observaron ${resultadosPorPrueba.length} pruebas: ${nombresActivos || "ninguna"}. El promedio descriptivo fue ${promedio}/100; requiere revisión profesional y no debe usarse como decisión automática.`;
   return { resultadosPorPrueba, ajusteGlobal, resumenEjecutivo, completadoEn: new Date().toISOString() };
 }
 

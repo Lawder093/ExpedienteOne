@@ -8,6 +8,8 @@ import { useSearchParams } from "next/navigation";
 import type { Respuesta } from "@/lib/evaluacion/motor";
 import { likertLabels, type EvaluationItem } from "@/lib/evaluation-items";
 import { assignmentTestId, batteryPresets, batteryTestCatalog, defaultBattery, getBatteryItems, type BatteryAssignment } from "@/lib/psychometric-battery-public";
+import { candidateEvaluationLink } from "@/lib/evaluation-links";
+import { LIDERAZGO_COORDINACION_ID } from "@/lib/evaluacion/items/liderazgo-coordinacion";
 
 export type RecruiterView = "all" | "configure" | "batteries" | "sessions" | "results";
 type SuperBatteryMode = "recruiter" | "candidate";
@@ -113,8 +115,8 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
     setBatteries(data.batteries ?? []);
     const nextSessions = data.sessions ?? [];
     setSessions(nextSessions);
-    const pendingSession = nextSessions.find((session) => !session.read_only && session.estado !== "completado" && session.estado !== "bloqueado");
-    setShareLink(pendingSession ? `${window.location.origin}/evaluacion/${encodeURIComponent(pendingSession.codigo)}${pendingSession.access_token ? `?t=${pendingSession.access_token}` : ""}` : "");
+    const pendingSession = nextSessions.find((session) => !session.read_only && session.access_token && session.estado !== "completado" && session.estado !== "bloqueado");
+    setShareLink(pendingSession ? candidateEvaluationLink(window.location.origin, pendingSession.codigo, pendingSession.access_token) : "");
     setDemoCode(pendingSession?.codigo ?? "");
     setRecruiterError("");
     }finally{setDashboardLoading(false);}
@@ -179,6 +181,12 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
     setSelectedTestIds(preset.tests.map((test) => test.testId));
   }
 
+  function configuredTimeLimit(testId: string) {
+    const preset = batteryPresets.find((entry) => entry.id === selectedPresetId);
+    return preset?.tests.find((entry) => entry.testId === testId)?.timeLimitSeconds
+      ?? (testId === `clinical-${LIDERAZGO_COORDINACION_ID}` ? 1200 : batteryClassification === "PSIC-CLIN-INF" ? 900 : 360);
+  }
+
   async function createBattery() {
     if (isCreatingBattery) return;
     setMessage("");
@@ -189,7 +197,7 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
     }
     if (hasSupabase && !recruiterToken) { setRecruiterError("Inicia sesión para continuar."); setIsGeneratingLink(false); return; }
     if (!hasSupabase) {
-      const demoAssignments: BatteryAssignment[] = selectedTestIds.map((testId, index) => ({ prueba_id: testId, orden: index + 1, tiempo_limite_seg: 900 }));
+      const demoAssignments: BatteryAssignment[] = selectedTestIds.map((testId, index) => ({ prueba_id: testId, orden: index + 1, tiempo_limite_seg: configuredTimeLimit(testId) }));
       const demoBattery: DashboardBattery = { id: `demo-${Date.now()}`, nombre: batteryName.trim() || defaultBattery.name, clasificacion_puesto: batteryClassification, tiempo_total_min: Number(batteryMinutes) || defaultBattery.totalMinutes, activa: true, pruebas: demoAssignments };
       setBatteries((current) => [demoBattery, ...current]);
       setMessage("Batería creada en modo demo.");
@@ -197,7 +205,7 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
     }
     setIsCreatingBattery(true);
     try {
-      const response = await authFetch("/api/evaluaciones/recruiter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "create-battery", name: batteryName, classification: batteryClassification, totalMinutes: Number(batteryMinutes), tests: selectedTestIds.map((testId, index) => ({ prueba_id: testId, orden: index + 1, tiempo_limite_seg: batteryClassification === "PSIC-CLIN-INF" ? 900 : 360 })) }) });
+      const response = await authFetch("/api/evaluaciones/recruiter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "create-battery", name: batteryName, classification: batteryClassification, totalMinutes: Number(batteryMinutes), tests: selectedTestIds.map((testId, index) => ({ prueba_id: testId, orden: index + 1, tiempo_limite_seg: configuredTimeLimit(testId) })) }) });
       const data = await response.json() as { battery?: DashboardBattery; error?: string };
       if (data.battery) {
         setBatteries((current) => [data.battery as DashboardBattery, ...current]);
@@ -236,7 +244,7 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
         const createdSession = data.session as DashboardSession;
         setSessions((current) => [createdSession, ...current]);
         const code = createdSession.codigo;
-        const link = `${window.location.origin}${data.sharePath ?? `/evaluacion/${encodeURIComponent(code)}`}`;
+        const link = candidateEvaluationLink(window.location.origin, code, createdSession.access_token);
         setShareLink(link);
         setBatteries((current) => current.map((battery) => battery.id === batteryId ? { ...battery, pruebas: createdSession.baterias?.pruebas } : battery));
         setDemoCode(code);
@@ -246,9 +254,10 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
         setRecruiterError(errorMessage);
         setMessage(errorMessage);
       }
-    } catch {
-      setRecruiterError("No se pudo conectar con el servidor para generar la liga.");
-      setMessage("No se pudo generar la liga. Revisa la conexión e inténtalo nuevamente.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "No se pudo generar la liga. Revisa la conexión e inténtalo nuevamente.";
+      setRecruiterError(message);
+      setMessage(message);
     } finally {
       setIsGeneratingLink(false);
     }
@@ -275,9 +284,13 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
   }
 
   async function copyShareLinkForCode(code: string, accessToken?: string | null) {
-    const link = `${window.location.origin}/evaluacion/${encodeURIComponent(code)}${accessToken ? `?t=${accessToken}` : ""}`;
-    setShareLink(link);
-    await copyLink(link);
+    try {
+      const link = candidateEvaluationLink(window.location.origin, code, accessToken);
+      setShareLink(link);
+      await copyLink(link);
+    } catch (error) {
+      setRecruiterError(error instanceof Error ? error.message : "No se pudo preparar la liga privada.");
+    }
   }
 
   async function downloadPdf(sessionId: string) {
@@ -401,6 +414,8 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
       }
       setMessage("Aplicación de prueba recibida. Los resultados se calculan únicamente en el servidor cuando Supabase está conectado.");
       setCandidateStage("thanks");
+    } catch {
+      setCandidateError("No pudimos confirmar el envío. Tus respuestas siguen en esta pantalla; revisa la conexión y vuelve a enviar.");
     } finally {
       setIsSubmitting(false);
     }
@@ -449,6 +464,7 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
       {!embedded && <div className="super-battery-header microtalento-header"><div><p className="section-label">Microrealidades · evaluación profesional</p><h1 id="super-battery-title">Micro<em>talento.</em></h1></div><Link prefetch={false} className="super-battery-small-action microtalento-recruiter-access" href={mode === "recruiter" ? "/microhub" : "/microhub/evaluaciones"}>{mode === "recruiter" ? "Volver a Microhub" : "Acceso reclutadores ↗"}</Link></div>}
 {mode === "recruiter" && <div className="super-battery-panel">{!recruiterToken ? <p>Inicia sesión desde Microhub para entrar al espacio de reclutamiento.</p> : <div className="super-battery-dashboard" aria-busy={dashboardLoading}>
   {recruiterError && <p className="super-battery-error" role="alert">{recruiterError}</p>}
+  {(recruiterView === "configure" || recruiterView === "all") && selectedPresetId === "liderazgo-coordinacion-sucursal" && <p>Enfoque en coordinación, supervisión y comunicación con familias. El banco de liderazgo es original y exploratorio; contrasta los resultados con entrevista y una tarea práctica.</p>}
   {recruiterView !== "configure" && recruiterView !== "all" && <p role="status">{message}</p>}
   <div className="super-battery-dashboard-head"><div><p className="section-label">Microtalento · Tu espacio</p><h3 id="talent-recruiter-heading">{recruiterView === "batteries" ? "Baterías y ligas" : recruiterView === "sessions" ? "Seguimiento de aplicaciones" : recruiterView === "results" ? "Resultados y reportes" : <>Configurar una <em>batería.</em></>}</h3><small>{recruiterView === "configure" || recruiterView === "all" ? "Selecciona las pruebas para el puesto y genera una aplicación por candidato." : "Consulta los registros autorizados de tu espacio, incluido el histórico recuperado."}</small></div>{!embedded && <button className="super-battery-back" type="button" onClick={() => void signOut()}>Cerrar sesión</button>}</div>
   {(recruiterView === "all" || recruiterView === "configure") && <div className="super-battery-admin-grid"><section><p className="section-label">Nueva batería</p><label>Preset auditable<select value={selectedPresetId} onChange={(event) => selectPreset(event.target.value)}>{batteryPresets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label><label>Nombre<input value={batteryName} maxLength={200} placeholder="Ej. Coordinación educativa · Convocatoria 2026" onChange={(event) => setBatteryName(event.target.value)} /></label><p>Identifica aquí el puesto o la convocatoria. La batería se guarda sin cambiar las aplicaciones anteriores.</p><label>Clasificación de puesto<select value={batteryClassification} onChange={(event) => setBatteryClassification(event.target.value)}>{["1-A", "1-B", "2-A", "2-B", "3-A", "3-B", "3-C", "3-D", "PSIC-CLIN-INF", "custom"].map((value) => <option key={value} value={value}>{value === "custom" ? "Personalizada · Nuevo puesto" : value}</option>)}</select></label><label>Tiempo total (minutos)<input type="number" inputMode="numeric" min="1" max="240" value={batteryMinutes} onChange={(event) => setBatteryMinutes(event.target.value)} /></label><button className="super-battery-action" type="button" disabled={isCreatingBattery || selectedTestIds.length === 0} onClick={() => void createBattery()}>{isCreatingBattery ? "Creando…" : "Crear batería ↗"}</button><p className="super-battery-feedback" role="status">{message}</p>{shareLink && <div className="super-battery-share"><p className="super-battery-share-note">Código único de aplicación (batería completa): <strong>{demoCode}</strong>. Comparte una sola liga para responder todos sus tests.</p><label>Liga para el candidato<input readOnly value={shareLink} onFocus={(event) => event.currentTarget.select()} /></label><button className="super-battery-small-action" type="button" onClick={copyShareLink}>Copiar liga del candidato ↗</button></div>}</section><section><p className="section-label">Banco configurable</p><h4>{selectedTestIds.length} pruebas · {getBatteryItems(selectedTestIds).length} ítems</h4><p>Selecciona las pruebas pertinentes para el puesto. Los resultados son descriptivos y requieren revisión profesional.</p><ul>{batteryTestCatalog.map((test) => <li key={test.id}><label className="super-battery-test-toggle"><input type="checkbox" checked={selectedTestIds.includes(test.id)} onChange={() => setSelectedTestIds((current) => current.includes(test.id) ? current.filter((id) => id !== test.id) : [...current, test.id])} /><span>{test.name}</span><small>{test.itemIds.length} ítems</small></label></li>)}</ul></section></div>}
@@ -489,6 +505,7 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
               <section className="super-battery-dimension">
                 <p className="section-label">Prueba {candidateTestIndex + 1} de {candidateTestIds.length}</p>
                 <h4>{currentTest?.name ?? "Prueba asignada"}</h4>
+                {currentTest?.clinicalTestId === LIDERAZGO_COORDINACION_ID && <p>{currentTest.description}</p>}
                 {currentTestItems.map((item, index) => (
                   <article key={item.id}>
                     <small>{String(index + 1).padStart(2, "0")} · {item.type}</small>

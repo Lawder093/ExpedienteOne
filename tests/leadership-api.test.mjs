@@ -1,0 +1,142 @@
+// Rutas reales y PostgreSQL con RLS real; solo Auth y almacenamiento son transportes locales.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createHash } from "node:crypto";
+import { evaluationGateway, QA_PUBLIC_KEY, QA_SERVICE_KEY } from "./ecosystem-gateway.mjs";
+import { asUser, ids } from "./ecosystem-db.mjs";
+import { createTsLoader } from "./load-typescript.mjs";
+
+test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de punta a punta", async (t) => {
+  const gateway = await evaluationGateway(0);
+  // El puerto cero permite ejecutar la prueba sin colisionar con el navegador de QA.
+  const origin = gateway.origin;
+  Object.assign(process.env, { SUPABASE_URL: origin, NEXT_PUBLIC_SUPABASE_URL: origin, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: QA_PUBLIC_KEY, SUPABASE_SECRET_KEY: QA_SERVICE_KEY });
+  const load = createTsLoader();
+  const recruiter = load("app/api/evaluaciones/recruiter/route.ts");
+  const candidate = load("app/api/evaluaciones/sesion/route.ts");
+  const pdfRoute = load("app/api/evaluaciones/pdf/route.ts");
+  const { batteryPresets, getClinicalTestIds } = load("lib/psychometric-battery-public.ts");
+  const { CATALOGO } = load("lib/evaluacion/motor.ts");
+  const { CLAVES_RESPUESTAS } = load("lib/evaluacion/claves-respuesta.ts");
+  const token = (await gateway.session(ids.professional)).access_token;
+  const otherToken = (await gateway.session(ids.other)).access_token;
+  const command = async (action, data) => (await asUser(gateway.db, ids.root, (tx) => tx.query("select micro_admin_command($1,$2) as result", [action, JSON.stringify(data)]))).rows[0].result;
+  const request = (body, auth, workspace, cookie) => new Request("http://qa.invalid/api", { method: "POST", headers: { "content-type": "application/json", ...(auth ? { authorization: `Bearer ${auth}` } : {}), ...(workspace ? { "x-microhub-workspace": workspace } : {}), ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
+  const get = (sessionId, auth, workspace) => pdfRoute.GET(new Request(`http://qa.invalid/api/evaluaciones/pdf?sessionId=${sessionId}`, { headers: { ...(auth ? { authorization: `Bearer ${auth}` } : {}), ...(workspace ? { "x-microhub-workspace": workspace } : {}) } }));
+  const org = await command("organization.create", { name: "Liderazgo sintético QA" });
+  await command("membership.set", { organization_id: org.id, workspace_id: org.workspace_id, email: "professional@example.invalid", role: "professional" });
+  const contract = await command("contract.create", { organization_id: org.id, kind: "trial", modules: ["microtalento"] });
+  const postRecruiter = (body, auth = token) => recruiter.POST(request(body, auth, org.workspace_id));
+  let created, started, cookie, answers;
+  try {
+    await t.test("rechaza bancos desconocidos, duplicados y tiempos inválidos", async () => {
+      for (const tests of [[{ prueba_id: "inventado" }], [{ prueba_id: "clinical-liderazgo_coordinacion_v1" }, { prueba_id: "clinical-liderazgo_coordinacion_v1" }], [{ prueba_id: "clinical-liderazgo_coordinacion_v1", tiempo_limite_seg: 0 }]]) assert.equal((await postRecruiter({ action: "create-battery", tests })).status, 400);
+      assert.equal((await postRecruiter({ action: "create-battery", tests: [{ prueba_id: "clinical-liderazgo_coordinacion_v1" }] }, otherToken)).status, 403);
+    });
+    await t.test("guarda las cuatro secciones y crea una única liga con token", async () => {
+      const preset = batteryPresets.find((p) => p.id === "liderazgo-coordinacion-sucursal");
+      const response = await postRecruiter({ action: "create-battery", name: "Coordinación ficticia", classification: "custom", totalMinutes: preset.totalMinutes, tests: preset.tests });
+      assert.equal(response.status, 200, await response.clone().text());
+      const { battery } = await response.json();
+      assert.equal(battery.pruebas.length, 4);
+      assert.equal(battery.pruebas[0].tiempo_limite_seg, 1200);
+      const link = await postRecruiter({ action: "create-session", batteryId: battery.id });
+      assert.equal(link.status, 200, await link.clone().text());
+      created = await link.json();
+      const url = new URL(created.sharePath, "https://example.invalid");
+      assert.equal(url.searchParams.get("t"), created.session.access_token);
+      assert.equal(url.pathname, `/evaluacion/${created.session.codigo}`);
+      assert.equal(created.session.baterias.pruebas.length, 4);
+    });
+    const startBody = () => ({ action: "start", code: created.session.codigo, accessToken: created.session.access_token, name: "Candidatura sintética", age: 32, company: "Institución ficticia" });
+    await t.test("protege la liga y permite retomar solo en el navegador autorizado", async () => {
+      for (const accessToken of [undefined, "incorrecto"]) assert.equal((await candidate.POST(request({ ...startBody(), accessToken }))).status, 403);
+      const response = await candidate.POST(request(startBody()));
+      assert.equal(response.status, 200, await response.clone().text());
+      started = await response.json();
+      cookie = response.headers.get("set-cookie").split(";")[0];
+      assert.equal(started.battery.pruebas.length, 4);
+      assert.equal((await candidate.POST(request(startBody()))).status, 409);
+      assert.equal((await candidate.POST(request(startBody(), null, null, cookie))).status, 200);
+      assert.equal((await get(started.sessionId, token, org.workspace_id)).status, 409);
+    });
+    const complete = (values, extras = {}) => candidate.POST(request({ action: "complete", code: created.session.codigo, accessToken: created.session.access_token, sessionId: started.sessionId, responses: values, ...extras }, null, null, cookie));
+    await t.test("rechaza omisiones, valores fuera de rango, ítems extra y timeout falso", async () => {
+      answers = {};
+      for (const id of getClinicalTestIds(started.battery.pruebas.map((a) => a.prueba_id))) {
+        for (const item of CATALOGO[id].items) answers[item.id] = CLAVES_RESPUESTAS[id]?.[item.id] ?? 3;
+      }
+      assert.equal(Object.keys(answers).length, 120);
+      const missing = { ...answers }; delete missing.lc01;
+      for (const [values, extras] of [[missing, {}], [missing, { timedOut: true }], [{ ...answers, lc01: "X" }, {}], [{ ...answers, pt01: 6 }, {}], [{ ...answers, extra: "B" }, {}]]) assert.equal((await complete(values, extras)).status, 400);
+      assert.equal(gateway.objects.size, 0);
+    });
+    await t.test("fallar el almacenamiento conserva la aplicación y permite reintentar", async () => {
+      const fetchOriginal = globalThis.fetch;
+      try {
+        globalThis.fetch = (url, init) => String(url).includes("/storage/v1/object/") && init?.method === "POST" ? Promise.resolve(new Response("{}", { status: 503 })) : fetchOriginal(url, init);
+        assert.equal((await complete(answers)).status, 503);
+      } finally { globalThis.fetch = fetchOriginal; }
+      assert.equal((await gateway.db.query("select estado from sesiones_evaluacion where id=$1", [started.sessionId])).rows[0].estado, "en_progreso");
+    });
+    await t.test("califica en servidor, conserva respuestas y almacena un PDF íntegro de seis páginas", async () => {
+      const response = await complete(answers, { globalScore: 1, testDurationsSeconds: Object.fromEntries(started.battery.pruebas.map((a) => [a.prueba_id, 600])) });
+      assert.equal(response.status, 200, await response.clone().text());
+      const result = await response.json();
+      assert.equal(result.results.globalScore, 100);
+      assert.equal(result.results.clinicalResult.ajusteGlobal, "no_aplica");
+      const row = (await gateway.db.query("select estado,respuestas,resultados,pdf_path,pdf_hash from sesiones_evaluacion where id=$1", [started.sessionId])).rows[0];
+      assert.deepEqual(row.respuestas, answers);
+      assert.equal(row.estado, "completado");
+      assert.equal(row.resultados.testDurationsSeconds.liderazgo_coordinacion_v1, 600);
+      const pdf = gateway.objects.get(row.pdf_path).bytes;
+      assert.equal(createHash("sha256").update(pdf).digest("hex"), row.pdf_hash);
+      assert.equal((pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length, 6);
+      const download = await get(started.sessionId, token, org.workspace_id);
+      assert.equal(download.status, 200);
+      assert.deepEqual(Buffer.from(await download.arrayBuffer()), pdf);
+      assert.equal((await complete({ ...answers, lc01: "A" })).status, 409);
+      assert.equal((await candidate.POST(request(startBody(), null, null, cookie))).status, 409);
+      assert.deepEqual((await gateway.db.query("select respuestas from sesiones_evaluacion where id=$1", [started.sessionId])).rows[0].respuestas, answers);
+    });
+    await t.test("una aplicación vencida acepta datos parciales sin inventar un puntaje de liderazgo", async () => {
+      const batteryResponse = await postRecruiter({ action: "create-battery", name: "Vencimiento sintético", totalMinutes: 1, tests: [{ prueba_id: "clinical-liderazgo_coordinacion_v1" }] });
+      const { battery } = await batteryResponse.json();
+      const { session } = await (await postRecruiter({ action: "create-session", batteryId: battery.id })).json();
+      const initial = await candidate.POST(request({ action: "start", code: session.codigo, accessToken: session.access_token, name: "Parcial ficticio", age: 32 }));
+      const partialCookie = initial.headers.get("set-cookie").split(";")[0];
+      await gateway.db.query("update sesiones_evaluacion set iniciado_en=now()-interval '2 minutes' where id=$1", [session.id]);
+      const response = await candidate.POST(request({ action: "complete", code: session.codigo, accessToken: session.access_token, sessionId: session.id, responses: { lc01: "B" } }, null, null, partialCookie));
+      assert.equal(response.status, 200, await response.clone().text());
+      const { results } = await response.json();
+      assert.equal(results.timedOut, true);
+      assert.equal(results.globalScore, null);
+      assert.equal(results.clinicalResult.resultadosPorPrueba[0].porcentaje, undefined);
+      assert.match(results.clinicalResult.resultadosPorPrueba[0].interpretacion, /incompleto/);
+    });
+    await t.test("la batería normal de siete pruebas conserva su aplicación y genera nueve páginas", async () => {
+      const preset = batteryPresets[0];
+      const { battery } = await (await postRecruiter({ action: "create-battery", name: "Regresión normal ficticia", totalMinutes: preset.totalMinutes, tests: preset.tests })).json();
+      const { session } = await (await postRecruiter({ action: "create-session", batteryId: battery.id })).json();
+      const initial = await candidate.POST(request({ action: "start", code: session.codigo, accessToken: session.access_token, name: "Regresión ficticia", age: 32 }));
+      const legacyCookie = initial.headers.get("set-cookie").split(";")[0];
+      const values = {};
+      for (const id of getClinicalTestIds(preset.tests.map((a) => a.testId))) for (const item of CATALOGO[id].items) values[item.id] = CLAVES_RESPUESTAS[id]?.[item.id] ?? item.opciones?.[0]?.valor ?? 3;
+      assert.equal(Object.keys(values).length, 204);
+      const response = await candidate.POST(request({ action: "complete", code: session.codigo, accessToken: session.access_token, sessionId: session.id, responses: values }, null, null, legacyCookie));
+      assert.equal(response.status, 200, await response.clone().text());
+      assert.equal((await response.json()).results.clinicalResult.resultadosPorPrueba.length, 7);
+      const pdf = Buffer.from(await (await get(session.id, token, org.workspace_id)).arrayBuffer());
+      assert.equal((pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length, 9);
+    });
+    await t.test("el PDF exige sesión y permisos y bloquea servicios suspendidos", async () => {
+      assert.equal((await get(started.sessionId)).status, 401);
+      assert.equal((await get(started.sessionId, otherToken, org.workspace_id)).status, 403);
+      await command("contract.update", { id: contract.id, status: "suspended" });
+      assert.equal((await get(started.sessionId, token, org.workspace_id)).status, 403);
+      assert.equal((await candidate.POST(request(startBody(), null, null, cookie))).status, 403);
+      await command("contract.update", { id: contract.id, status: "active" });
+      assert.equal((await get(started.sessionId, token, org.workspace_id)).status, 200);
+    });
+  } finally { await gateway.close(); }
+});

@@ -30,7 +30,7 @@ export function buildEvaluationPdfTests(
   return (results ?? []).flatMap((result): EvaluationPdfTest[] => {
     const test = CATALOGO[result.pruebaId];
     if (!test) return [];
-    const kind = test.items.some((item) => item.tipo === "likert_5")
+    const kind = test.tipo === "juicio_profesional" ? "situational" : test.items.some((item) => item.tipo === "likert_5")
       ? "likert"
       : test.items.some((item) => item.tipo === "opcion_multiple" || item.tipo === "escenario_clinico")
         ? "knowledge"
@@ -40,7 +40,7 @@ export function buildEvaluationPdfTests(
         ? item.factor === subarea
         : item.subarea === subarea);
       const score = result.puntuaciones[subarea] ?? null;
-      if (kind !== "knowledge") return { label: subarea, score };
+      if (kind !== "knowledge" && kind !== "situational") return { label: subarea, score };
       const scoredItems = items.filter((item) => item.tipo === "opcion_multiple" || item.tipo === "escenario_clinico");
       const total = scoredItems.length;
       const correct = scoredItems.filter((item) => (item.tipo === "opcion_multiple" || item.tipo === "escenario_clinico")

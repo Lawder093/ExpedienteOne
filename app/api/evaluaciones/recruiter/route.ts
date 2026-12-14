@@ -5,6 +5,7 @@ import {
   type BatteryAssignment,
 } from "@/lib/psychometric-battery";
 import { workspaceAccess } from "@/lib/ecosystem-server";
+import { candidateEvaluationPath } from "@/lib/evaluation-links";
 import {
   accessFailure,
   identityRest,
@@ -262,7 +263,7 @@ export async function POST(request: Request) {
               ...session[0],
               baterias: { nombre: ownedBattery.nombre, pruebas: assignments },
             },
-            sharePath: `/evaluacion/${encodeURIComponent(code)}?t=${session[0].access_token}`,
+            sharePath: candidateEvaluationPath(code, typeof session[0].access_token === "string" ? session[0].access_token : undefined),
           });
         } catch (error) {
           if (attempt === 2) throw error;

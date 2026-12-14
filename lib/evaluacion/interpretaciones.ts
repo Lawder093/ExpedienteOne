@@ -7,6 +7,7 @@
  */
 
 import type { BandaDescriptiva } from "@/types/evaluacion";
+import { COMPETENCIAS_LIDERAZGO, LIDERAZGO_COORDINACION_ID } from "@/lib/evaluacion/items/liderazgo-coordinacion";
 
 export type InterpretationInput = {
   porcentaje?: number;
@@ -83,6 +84,15 @@ export function obtenerInterpretacionPrueba(
   banda: string,
   dimensiones?: Record<string, number>,
 ): string {
+  if (pruebaId === LIDERAZGO_COORDINACION_ID) {
+    if (porcentaje === undefined || !Number.isFinite(porcentaje)) return "No hay información suficiente para describir las respuestas de liderazgo y coordinación.";
+    const ordenadas = Object.entries(dimensiones ?? {}).filter(([, valor]) => Number.isFinite(valor)).sort((a, b) => a[1] - b[1]);
+    const revisar = ordenadas.filter(([, valor]) => valor < 100).slice(0, 2).map(([id]) => COMPETENCIAS_LIDERAZGO[id] ?? id.replaceAll("_", " "));
+    const foco = revisar.length
+      ? `Conviene explorar con casos en entrevista: ${revisar.join(" y ").toLowerCase()}. Pide ejemplos de decisiones, acuerdos y seguimiento verificable.`
+      : "Todas las respuestas coinciden con la rúbrica; pide ejemplos verificables y una tarea práctica para contrastar cómo se aplican estos criterios.";
+    return `En los escenarios de coordinación, ${Math.round(porcentaje)}% de las respuestas coincide con la rúbrica original del proyecto. ${foco} Este resultado describe elecciones ante casos: no mide por sí solo el liderazgo real ni predice el desempeño y no establece una decisión de contratación.`;
+  }
   if (pruebaId === "personalidad_trabajo" && dimensiones) {
     const entries = Object.entries(dimensiones).filter(([, value]) => Number.isFinite(value));
     if (!entries.length) return "No hay dimensiones completas suficientes para generar una lectura. Revisar las respuestas disponibles junto con entrevista y evidencia profesional.";

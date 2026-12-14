@@ -7,7 +7,7 @@
  */
 
 export type TipoItem = "forced_choice" | "likert_5" | "opcion_multiple" | "escenario_clinico";
-export type TipoPrueba = "comportamiento" | "personalidad" | "conocimiento_tecnico" | "juicio_etico" | "juicio_clinico";
+export type TipoPrueba = "comportamiento" | "personalidad" | "conocimiento_tecnico" | "juicio_etico" | "juicio_clinico" | "juicio_profesional";
 export type ValorOpcion = "A" | "B" | "C" | "D";
 export type BandaDescriptiva = "insuficiente" | "aceptable" | "solido";
 
@@ -60,7 +60,7 @@ export interface ResultadoPrueba {
 
 export interface ResultadoFinal {
   resultadosPorPrueba: ResultadoPrueba[];
-  ajusteGlobal: "bajo" | "medio" | "alto";
+  ajusteGlobal: "bajo" | "medio" | "alto" | "no_aplica";
   resumenEjecutivo: string;
   completadoEn: string;
 }

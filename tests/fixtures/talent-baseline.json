@@ -1,0 +1,14 @@
+{
+  "commit": "c85e02814a2914fa4f3aca43fa47ed9fb8019ab9",
+  "defaultBattery": "9ee81295e2d9474d888fcb8ffa2fde7997f14472ff8b2103da3d3cb220673a5b",
+  "originalPresets": "9690b9a80bbae54396d42bbd25fd6ccbb46b0856daf0b7056036143a31b29fa3",
+  "banks": {
+    "cleaver_disc": "f3df8146f240321fae731bd4c56f4fb0f9d438212d0f8c2ba00c4e8abff7ef03",
+    "dieciseis_factores": "0f9257612174d98c6d7ee2dc7d3f71da8d0a027110d0f0bdfb3a09a9f0404d0e",
+    "personalidad_trabajo": "738a03c1159413bb49c3d39eed8026733f43aaa39c2934f87824e524a43e5bfd",
+    "etica_profesionalismo": "ddf6c9211b63cdb918434928bfb705debe11d6dc48acbad1364f83a42cec0ce2",
+    "habilidades_conocimientos": "790f1024c1772b41a7102dc2109040c7c1227fb7eeccd297011e02b360886e72",
+    "relacion_terapeutica": "4f40535cbb2649b8241271a71fc64803f304b00ec139b496502173258c540066",
+    "conocimientos_autismo": "1e84808cc17e0892f242aec172fcc8b5a1bb9f13365b3482058d6d10b2079678"
+  }
+}

@@ -29,7 +29,8 @@ export function calculateConfiguredBatteryResult(testIds: string[], responses: R
   // El índice global resume solo pruebas objetivas. Los perfiles y
   // autoinformes se muestran por separado y no se mezclan con aciertos.
   const objectiveScores = clinicalDimensions
-    .filter((dimension) => CATALOGO[dimension.dimension]?.items.some((item) => item.tipo === "opcion_multiple" || item.tipo === "escenario_clinico"))
+    .filter((dimension) => CATALOGO[dimension.dimension]?.items.some((item) => item.tipo === "opcion_multiple" || item.tipo === "escenario_clinico")
+      && (!clinicalIds.some((id) => CATALOGO[id]?.tipo === "juicio_profesional") || dimension.answered === dimension.total))
     .map((dimension) => dimension.score)
     .filter((score): score is number => score !== null);
   const globalScore = objectiveScores.length ? Math.round(objectiveScores.reduce((sum, score) => sum + score, 0) / objectiveScores.length) : null;

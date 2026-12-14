@@ -20,7 +20,7 @@ export type EvaluationPdfSubarea = {
 export type EvaluationPdfTest = {
   id: string;
   title: string;
-  kind: "likert" | "knowledge" | "profile";
+  kind: "likert" | "knowledge" | "profile" | "situational";
   score: number | null;
   answered: number;
   total: number;
@@ -106,6 +106,13 @@ function labelFor(value: string) {
     habilidades_conocimientos: "Habilidades y conocimientos",
     relacion_terapeutica: "Relación terapéutica",
     conocimientos_autismo: "Conocimientos en autismo",
+    liderazgo_coordinacion_v1: "Liderazgo y coordinación de equipos",
+    prioridades_agenda: "Organización y prioridades",
+    supervision_desarrollo: "Supervisión y desarrollo",
+    comunicacion_familias: "Comunicación con familias",
+    conflictos_colaboracion: "Conflictos y colaboración",
+    seguridad_limites: "Seguridad y límites",
+    indicadores_mejora: "Seguimiento y mejora",
     estabilidad_emocional: "Estabilidad emocional",
     empatia_calidez: "Empatía y calidez",
     organizacion_metodo: "Organización y método",
@@ -177,6 +184,7 @@ function displayBand(band: string | null | undefined) {
 
 function scoreColor(score: number | null, kind: EvaluationPdfTest["kind"]): PdfColor {
   if (score === null) return MUTED;
+  if (kind === "situational") return [0.15, 0.45, 0.61];
   if (kind === "knowledge") return score < 70 ? RED : score < 85 ? YELLOW : GREEN;
   if (kind === "likert") return score >= 71 ? GREEN : score >= 40 ? YELLOW : RED;
   return PINK;
@@ -221,16 +229,17 @@ function makeSummaryPage(report: EvaluationPdfReport, tests: EvaluationPdfTest[]
   if (report.folioHash) ops.push(textCommand(`Folio SHA-256 · datos de evaluación: ${report.folioHash}`, metaLeft, cardY + 10, 7, MUTED));
 
   const scoreY = 486;
-  const objectiveScores = tests.filter((test) => test.kind === "knowledge" && test.score !== null).map((test) => test.score as number);
+  const hasSituational = tests.some((test) => test.kind === "situational");
+  const objectiveScores = tests.filter((test) => (test.kind === "knowledge" || test.kind === "situational") && test.score !== null && (!hasSituational || test.answered === test.total)).map((test) => test.score as number);
   const globalScore = objectiveScores.length
     ? Math.round(objectiveScores.reduce((sum, score) => sum + score, 0) / objectiveScores.length)
     : report.globalScore;
-  const scoreLabel = objectiveScores.length ? `PROMEDIO DE PRUEBAS OBJETIVAS (${objectiveScores.length})` : "PUNTAJE GLOBAL DESCRIPTIVO";
+  const scoreLabel = objectiveScores.length ? hasSituational ? `PROMEDIO DE PRUEBAS CON RÚBRICA (${objectiveScores.length})` : `PROMEDIO DE PRUEBAS OBJETIVAS (${objectiveScores.length})` : "PUNTAJE GLOBAL DESCRIPTIVO";
   ops.push(textCommand(scoreLabel, LEFT, scoreY, 8, MUTED, true));
   ops.push(textCommand(globalScore == null ? "—" : `${Math.round(globalScore)}`, LEFT, scoreY - 41, 31, DARK, true));
   ops.push(textCommand(globalScore == null ? "Sin datos" : "/100", LEFT + 57, scoreY - 39, 12, MUTED));
-  ops.push(textCommand(objectiveScores.length ? "Media de las pruebas objetivas contestadas; referencia descriptiva." : "Promedio descriptivo de las pruebas incluidas.", LEFT + 136, scoreY - 22, 9, MUTED));
-  if (objectiveScores.length && globalScore !== null && globalScore !== undefined) {
+  ops.push(textCommand(hasSituational ? "Coincidencias con rúbricas; no es una medida de aptitud para el puesto." : objectiveScores.length ? "Media de las pruebas objetivas contestadas; referencia descriptiva." : "Promedio descriptivo de las pruebas incluidas.", LEFT + 136, scoreY - 22, 9, MUTED));
+  if (!hasSituational && objectiveScores.length && globalScore !== null && globalScore !== undefined) {
     const globalBand = displayBand(globalScore < 70 ? "insuficiente" : globalScore < 85 ? "aceptable" : "solido");
     if (globalBand) {
       ops.push(rectCommand(LEFT + 136, scoreY - 54, 139, 22, globalBand.color));
@@ -246,7 +255,9 @@ function makeSummaryPage(report: EvaluationPdfReport, tests: EvaluationPdfTest[]
   let y = 395;
   ops.push(textCommand("RESUMEN EJECUTIVO", LEFT, y, 8, MUTED, true));
   if (validityAlertCount) ops.push(textCommand(`${validityAlertCount} señal(es) descriptiva(s) · ver páginas por prueba`, PAGE_WIDTH - LEFT - 190, y, 7, RED));
-  const summary = objectiveScores.length
+  const summary = hasSituational
+    ? report.executiveSummary || "Los escenarios describen coincidencias con una rúbrica original. El autoinforme se presenta por separado. Contrastar con entrevista y una tarea práctica; no se emite una recomendación automática de contratación."
+    : objectiveScores.length
     ? `El promedio de las ${objectiveScores.length} pruebas objetivas incluidas es ${globalScore}/100. Es un resumen descriptivo de respuestas correctas; requiere revisión profesional y contraste con entrevista y contexto del puesto.`
     : report.executiveSummary || "Los resultados describen las respuestas observadas y deben revisarse junto con entrevista, antecedentes relevantes y criterio profesional.";
   y = drawParagraph(ops, summary, LEFT, y - 19, CONTENT_WIDTH, 10, 15);
@@ -278,15 +289,17 @@ function makeTestPage(test: EvaluationPdfTest, index: number, pageNumber: number
   const scoreY = 625;
   ops.push(rectCommand(LEFT, scoreY - 20, CONTENT_WIDTH, 66, PALE));
   ops.push(textCommand(test.score === null ? "—" : `${Math.round(test.score)}%`, LEFT + 15, scoreY + 2, 23, DARK, true));
-  ops.push(textCommand(test.kind === "knowledge" && test.correct != null && test.correctTotal != null
-    ? `${test.correct}/${test.correctTotal} aciertos`
+  ops.push(textCommand((test.kind === "knowledge" || test.kind === "situational") && test.correct != null && test.correctTotal != null
+    ? `${test.correct}/${test.correctTotal} ${test.kind === "situational" ? "coincidencias" : "aciertos"}`
     : "Puntaje descriptivo", LEFT + 94, scoreY + 1, 9, MUTED));
   const band = test.kind === "knowledge" ? displayBand(test.band) : null;
   if (band) {
     ops.push(rectCommand(LEFT + CONTENT_WIDTH - 153, scoreY - 5, 139, 25, band.color));
     ops.push(textCommand(band.label, LEFT + CONTENT_WIDTH - 147, scoreY + 3, 8, [1, 1, 1], true));
   }
-  const scoreNote = test.kind === "knowledge"
+  const scoreNote = test.kind === "situational"
+    ? "Rúbrica original v1.0; sin baremos ni puntos de corte de liderazgo validados."
+    : test.kind === "knowledge"
     ? "Rangos descriptivos del proyecto; no son baremos ni evidencia de validación."
     : test.kind === "likert"
       ? "Conversión descriptiva de respuestas; no es un baremo poblacional."
@@ -303,10 +316,10 @@ function makeTestPage(test: EvaluationPdfTest, index: number, pageNumber: number
     y -= 2;
   }
   if (test.subareas.length) {
-    ops.push(textCommand(test.kind === "likert" ? "DIMENSIONES" : test.kind === "profile" ? "FACTORES DEL PERFIL" : "ACIERTOS POR SUBÁREA", LEFT, y, 8, MUTED, true));
+    ops.push(textCommand(test.kind === "situational" ? "COINCIDENCIAS POR COMPETENCIA" : test.kind === "likert" ? "DIMENSIONES" : test.kind === "profile" ? "FACTORES DEL PERFIL" : "ACIERTOS POR SUBÁREA", LEFT, y, 8, MUTED, true));
     y -= 22;
     for (const subarea of test.subareas) {
-      if (test.kind === "knowledge" && subarea.correct != null && subarea.total != null) {
+      if ((test.kind === "knowledge" || test.kind === "situational") && subarea.correct != null && subarea.total != null) {
         const count = `${subarea.correct}/${subarea.total}`;
         ops.push(textCommand(labelFor(subarea.label), LEFT, y, 9, DARK, true));
         ops.push(textCommand(count, LEFT + 285, y, 9, MUTED));
@@ -314,7 +327,7 @@ function makeTestPage(test: EvaluationPdfTest, index: number, pageNumber: number
         const barX = LEFT + 390;
         const barWidth = CONTENT_WIDTH - 390;
         ops.push(rectCommand(barX, y - 3, barWidth, 5, PALE));
-        if (subarea.score !== null) ops.push(rectCommand(barX, y - 3, barWidth * Math.max(0, Math.min(100, subarea.score)) / 100, 5, scoreColor(subarea.score, "knowledge")));
+        if (subarea.score !== null) ops.push(rectCommand(barX, y - 3, barWidth * Math.max(0, Math.min(100, subarea.score)) / 100, 5, scoreColor(subarea.score, test.kind)));
         y -= 26;
       } else {
         const level = test.kind === "likert" && subarea.score !== null
@@ -353,7 +366,7 @@ function makeTestPage(test: EvaluationPdfTest, index: number, pageNumber: number
   return ops;
 }
 
-function makeMethodPage(pageNumber: number, pageCount: number) {
+function makeMethodPage(pageNumber: number, pageCount: number, tests: EvaluationPdfTest[] = []) {
   const ops: string[] = [];
   addHeader(ops, "Alcance y notas metodológicas", pageNumber, pageCount);
   let y = 664;
@@ -364,6 +377,8 @@ function makeMethodPage(pageNumber: number, pageCount: number) {
     "Las señales de tiempo y patrón uniforme son indicadores de revisión, no evidencia de respuesta al azar ni de fraude. El tiempo se reporta desde el navegador y no es una medida independiente. Algunas pruebas tienen claves concentradas en una opción, lo que puede producir falsos positivos. No se calculó una escala de consistencia personal validada.",
     "Confidencialidad: este documento contiene información de candidatura. Compártase únicamente con personas autorizadas y consérvese de acuerdo con las políticas de privacidad aplicables.",
   ];
+  if (tests.some((test) => test.kind === "situational")) paragraphs.splice(2, 0,
+    "Liderazgo y coordinación de equipos v1.0 es un banco original de 30 escenarios sobre seis competencias. Se informa coincidencia con una rúbrica de actuación, sin bandas de aptitud, percentiles ni predicción de desempeño. La referencia conceptual de trabajo en equipo es AHRQ TeamSTEPPS; esta referencia no valida el banco ni equivale a aplicar un instrumento de AHRQ. https://www.ahrq.gov/teamstepps-program/curriculum/team/overview/index.html");
   for (const paragraph of paragraphs) {
     y = drawParagraph(ops, paragraph, LEFT, y, CONTENT_WIDTH, 10, 16, DARK) - 19;
   }
@@ -391,7 +406,7 @@ export function createEvaluationPdf(report: EvaluationPdfReport) {
   const pageCount = 1 + tests.length + 1;
   const pages = [makeSummaryPage(report, tests, 1, pageCount)];
   tests.forEach((test, index) => pages.push(makeTestPage(test, index + 1, index + 2, pageCount)));
-  pages.push(makeMethodPage(pageCount, pageCount));
+  pages.push(makeMethodPage(pageCount, pageCount, tests));
 
   const pageObjectIds = pages.map((_, index) => 5 + index * 2);
   const contentObjectIds = pages.map((_, index) => 6 + index * 2);

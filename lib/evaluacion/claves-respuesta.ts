@@ -2,6 +2,15 @@
 import type { ValorOpcion } from '@/types/evaluacion';
 
 export const CLAVES_RESPUESTAS: Record<string, Record<string, ValorOpcion>> = {
+  // Rúbrica original v1 de coordinación. No modificar esta clave para aplicaciones ya emitidas.
+  "liderazgo_coordinacion_v1": {
+    lc01: "B", lc02: "D", lc03: "A", lc04: "C", lc05: "B",
+    lc06: "A", lc07: "C", lc08: "D", lc09: "B", lc10: "A",
+    lc11: "D", lc12: "C", lc13: "A", lc14: "B", lc15: "D",
+    lc16: "C", lc17: "B", lc18: "A", lc19: "D", lc20: "C",
+    lc21: "B", lc22: "A", lc23: "D", lc24: "C", lc25: "A",
+    lc26: "B", lc27: "D", lc28: "C", lc29: "A", lc30: "B",
+  },
   "etica_profesionalismo": {
     "et01": "B",
     "et02": "B",

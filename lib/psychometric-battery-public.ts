@@ -1,6 +1,7 @@
 import type { EvaluationItem } from "@/lib/evaluation-items";
 import { CATALOGO_ITEMS } from "@/lib/evaluacion/catalogo-items";
 import type { Prueba } from "@/types/evaluacion";
+import { LIDERAZGO_COORDINACION_ID } from "@/lib/evaluacion/items/liderazgo-coordinacion";
 
 export type PsychometricTest = {
   id: string;
@@ -39,11 +40,15 @@ export const clinicalPsychometricTests: PsychometricTest[] = Object.values(CATAL
 
 export const batteryTestCatalog = clinicalPsychometricTests;
 
+// Congelar las baterías existentes: ampliar el catálogo no añade pruebas a una plantilla anterior.
+const originalTestIds = ["cleaver_disc", "dieciseis_factores", "personalidad_trabajo", "etica_profesionalismo", "habilidades_conocimientos", "relacion_terapeutica", "conocimientos_autismo"];
+const originalTests = originalTestIds.map((id) => clinicalPsychometricTests.find((test) => test.clinicalTestId === id)!);
+
 export const defaultBattery = {
   id: "base-super-bateria-01",
   name: "Microtalento",
   classification: "custom" as BatteryClassification,
-  tests: clinicalPsychometricTests.map((test, index) => ({ testId: test.id, order: index + 1, timeLimitSeconds: 900 })),
+  tests: originalTests.map((test, index) => ({ testId: test.id, order: index + 1, timeLimitSeconds: 900 })),
   totalMinutes: 150,
 };
 
@@ -54,13 +59,27 @@ export const batteryPresets = [
     id: "psic-clin-inf",
     name: "Psic-Clin-Inf · Clínica infantil / Autismo",
     classification: "PSIC-CLIN-INF" as BatteryClassification,
-    tests: clinicalPsychometricTests.map((test, index) => ({ testId: test.id, order: index + 1, timeLimitSeconds: 900 })),
+    tests: originalTests.map((test, index) => ({ testId: test.id, order: index + 1, timeLimitSeconds: 900 })),
+    totalMinutes: 75,
+  },
+  {
+    id: "liderazgo-coordinacion-sucursal",
+    name: "Liderazgo · Coordinación de Sucursal",
+    classification: "custom" as BatteryClassification,
+    tests: [LIDERAZGO_COORDINACION_ID, "personalidad_trabajo", "etica_profesionalismo", "relacion_terapeutica"].map((id, index) => ({ testId: `clinical-${id}`, order: index + 1, timeLimitSeconds: id === LIDERAZGO_COORDINACION_ID ? 1200 : 900 })),
     totalMinutes: 75,
   },
 ];
 
+function selectedTests(testIds: string[]) {
+  return [...new Set(testIds)].flatMap((id) => {
+    const test = batteryTestCatalog.find((entry) => entry.id === id && entry.source === "clinical");
+    return test ? [test] : [];
+  });
+}
+
 export function getClinicalTestIds(testIds: string[]) {
-  return batteryTestCatalog.filter((test) => test.source === "clinical" && testIds.includes(test.id)).map((test) => test.clinicalTestId as string);
+  return selectedTests(testIds).map((test) => test.clinicalTestId as string);
 }
 
 function clinicalItemToEvaluationItem(test: Prueba, item: Prueba["items"][number]): EvaluationItem {
@@ -83,7 +102,7 @@ function clinicalItemToEvaluationItem(test: Prueba, item: Prueba["items"][number
 
 /** Reactivos sin claves ni puntuaciones de corrección para la aplicación de candidato. */
 export function getBatteryItems(testIds: string[]) {
-  return batteryTestCatalog.filter((test) => test.source === "clinical" && testIds.includes(test.id)).flatMap((test) => {
+  return selectedTests(testIds).flatMap((test) => {
     const clinicalTest = test.clinicalTestId ? CATALOGO_ITEMS[test.clinicalTestId] : undefined;
     return clinicalTest ? clinicalTest.items.map((item) => clinicalItemToEvaluationItem(clinicalTest, item)) : [];
   });
@@ -91,7 +110,7 @@ export function getBatteryItems(testIds: string[]) {
 
 /** Datos locales para el módulo exploratorio de Evaluación Profesional, fuera del flujo oficial de aplicación. */
 export function getBatteryItemsForDraftEvaluation(testIds: string[]) {
-  return batteryTestCatalog.filter((test) => test.source === "clinical" && testIds.includes(test.id)).flatMap((test) => {
+  return selectedTests(testIds).flatMap((test) => {
     const clinicalTest = test.clinicalTestId ? CATALOGO_ITEMS[test.clinicalTestId] : undefined;
     return clinicalTest ? clinicalTest.items.map((item) => {
       const mapped = clinicalItemToEvaluationItem(clinicalTest, item);

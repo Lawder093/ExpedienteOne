@@ -9,6 +9,7 @@ import { RELACION_TERAPEUTICA } from "@/lib/evaluacion/items/relacion-terapeutic
 import { CONOCIMIENTOS_AUTISMO } from "@/lib/evaluacion/items/conocimientos-autismo";
 import { CLEAVER_DISC } from "@/lib/evaluacion/items/cleaver-disc";
 import { DIECISEIS_FACTORES } from "@/lib/evaluacion/items/dieciseis-factores";
+import { LIDERAZGO_COORDINACION } from "@/lib/evaluacion/items/liderazgo-coordinacion";
 import type { Prueba } from "@/types/evaluacion";
 
 export { PERSONALIDAD_TRABAJO } from "@/lib/evaluacion/items/personalidad-trabajo";
@@ -27,4 +28,5 @@ export const CATALOGO_ITEMS: Record<string, Prueba> = {
   habilidades_conocimientos: HABILIDADES_CONOCIMIENTOS,
   relacion_terapeutica: RELACION_TERAPEUTICA,
   conocimientos_autismo: CONOCIMIENTOS_AUTISMO,
+  [LIDERAZGO_COORDINACION.id]: LIDERAZGO_COORDINACION,
 };
