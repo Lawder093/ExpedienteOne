@@ -14,8 +14,8 @@ const navigation = [
 
 export function SiteHeader({ compact = false }: { compact?: boolean }) {
   const pathname = usePathname();
-  const { session, loading } = useMicrohubAuth();
-  const links = [...navigation, ...(session ? [] : [{ label: "Ingresar", href: "/ingresar" }])];
+  const { loading } = useMicrohubAuth();
+  const links = [...navigation, { label: "Ingresar", href: "/ingresar" }];
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -59,7 +59,7 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
         </svg>
       </button>
       <nav id="site-navigation" aria-label="Navegación principal" aria-busy={loading}>
-        {/* El acceso cambia con la sesión: evitar precargas que sobrevivan al cambio de cuenta. */}
+        {/* El acceso permanece visible; la vista unificada reconoce las sesiones abiertas. */}
         {links.map((item) => {
           const active = pathname === item.href || (item.href !== "/" && pathname?.startsWith(`${item.href}/`)) || (item.href === "/microhub" && (pathname === "/evaluaciones" || pathname?.startsWith("/evaluacion/")));
           return <Link prefetch={false} key={item.href} href={item.href} className={item.href === "/ingresar" ? "access-entry-button" : undefined} aria-current={active ? "page" : undefined} onClick={() => setMenuOpen(false)}>{item.label}</Link>;
