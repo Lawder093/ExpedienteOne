@@ -52,7 +52,29 @@ try {
   check("Reclutador: navegación a 320px sin desbordamiento");
   const candidateContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
   const screen = await candidateContext.newPage(); debug = screen; screen.on("pageerror", (e) => errors.push(e.message));
+  const invalid = await candidateContext.newPage();
+  for (const broken of [link.split("?")[0], link.replace(new URL(link).searchParams.get("t"), "token-incorrecto")]) {
+    await invalid.goto(broken);
+    await invalid.getByRole("alert").filter({ hasText: "Abre el enlace completo" }).waitFor();
+    assert.equal(await invalid.getByRole("button", { name: /Comenzar evaluación/ }).isEnabled(), false);
+  }
+  assert.equal((await gateway.db.query("select estado from sesiones_evaluacion")).rows[0].estado, "creado");
+  await invalid.close();
+  check("Liga incompleta o incorrecta: se detecta antes de comenzar y no consume la aplicación");
+  let failCheck = true;
+  await screen.route("**/api/evaluaciones/sesion", async (route) => {
+    if (route.request().postDataJSON().action === "check" && failCheck) { failCheck = false; return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Conexión temporal de QA" }) }); }
+    return route.continue();
+  });
   await screen.goto(link);
+  await screen.getByRole("alert").filter({ hasText: "Conexión temporal de QA" }).waitFor();
+  await screen.getByLabel("Nombre", { exact: true }).fill("Datos conservados");
+  await screen.getByRole("button", { name: "Reintentar acceso", exact: true }).click();
+  await screen.getByText(/Acceso privado verificado/).waitFor();
+  assert.equal(await screen.getByLabel("Nombre", { exact: true }).inputValue(), "Datos conservados");
+  assert.equal(await screen.getByLabel("Código de aplicación").getAttribute("readonly"), "");
+  await screen.unroute("**/api/evaluaciones/sesion");
+  check("Reintentar verifica la liga sin recargar ni perder los datos del formulario");
   const enter = async () => { await screen.getByLabel("Nombre", { exact: true }).fill("Candidatura sintética QA"); await screen.getByLabel("Edad", { exact: true }).fill("32"); await screen.getByLabel("Empresa a la que aplicas").fill("Institución ficticia"); await screen.getByRole("button", { name: /Comenzar evaluación/ }).click(); await screen.locator(".super-battery-dimension article").first().waitFor(); };
   await enter();
   await screen.getByRole("button", { name: /Terminar prueba y descansar/ }).click();
@@ -106,6 +128,20 @@ try {
   assert.equal(await tab.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await tab.screenshot({ path: out + "/reclutador-webkit-390.png", fullPage: true });
   check("WebKit móvil: inicio de sesión y nueva batería disponibles sin desbordamiento");
+  const freshToken = (await gateway.session(ids.professional)).access_token;
+  const batteryId = (await gateway.db.query("select id from baterias limit 1")).rows[0].id;
+  const freshLink = await fetch(app + "/api/evaluaciones/recruiter", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${freshToken}`, "x-microhub-workspace": org.workspace_id }, body: JSON.stringify({ action: "create-session", batteryId }) });
+  assert.equal(freshLink.status, 200);
+  const fresh = await freshLink.json();
+  await tab.goto(app + fresh.sharePath);
+  await tab.getByText(/Acceso privado verificado/).waitFor();
+  assert.equal((await gateway.db.query("select estado from sesiones_evaluacion where id=$1", [fresh.session.id])).rows[0].estado, "creado");
+  await tab.getByLabel("Nombre", { exact: true }).fill("WebKit ficticio");
+  await tab.getByLabel("Edad", { exact: true }).fill("32");
+  await tab.getByRole("button", { name: /Comenzar evaluación/ }).click();
+  await tab.locator(".super-battery-dimension article").first().waitFor();
+  assert.equal(await tab.locator(".super-battery-dimension article").count(), 30);
+  check("WebKit móvil: liga verificada sin consumirla e inicio correcto con la clave recibida");
   report.profiles.push({ engine: "WebKit", width: 390 });
   await safari.close();
 } catch (error) { report.failure = error.message; if (debug) { await debug.screenshot({ path: out + "/failure.png", fullPage: true }).catch(() => {}); await writeFile(out + "/failure.txt", await debug.locator("body").innerText().catch(() => "")); } throw error;

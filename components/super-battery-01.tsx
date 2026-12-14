@@ -9,6 +9,7 @@ import type { Respuesta } from "@/lib/evaluacion/motor";
 import { likertLabels, type EvaluationItem } from "@/lib/evaluation-items";
 import { assignmentTestId, batteryPresets, batteryTestCatalog, defaultBattery, getBatteryItems, type BatteryAssignment } from "@/lib/psychometric-battery-public";
 import { candidateEvaluationLink } from "@/lib/evaluation-links";
+import { candidateAccessFromLocation } from "@/lib/candidate-access";
 import { LIDERAZGO_COORDINACION_ID } from "@/lib/evaluacion/items/liderazgo-coordinacion";
 
 export type RecruiterView = "all" | "configure" | "batteries" | "sessions" | "results";
@@ -42,12 +43,12 @@ function ResultDetails({ session, onClose }: { session: DashboardSession; onClos
   return <section className="super-battery-results" aria-live="polite"><div className="super-battery-results-head"><div><p className="section-label">Resultado individual</p><h4>{session.candidato_nombre ?? "Candidatura sin nombre"}</h4><small>{session.codigo} · {session.baterias?.nombre ?? "Batería"}</small></div><button className="super-battery-small-action" type="button" onClick={onClose}>Cerrar ↗</button></div><div className="super-battery-results-score"><span>Índice descriptivo global</span><strong>{result?.globalScore ?? "—"}<small>{result?.globalScore == null ? "Sin datos" : "/100"}</small></strong><p>{result?.timedOut ? "La aplicación terminó por tiempo; interpreta estos resultados como parciales." : "Resultado descriptivo para revisión profesional; no automatiza decisiones."}</p></div><div className="super-battery-result-dimensions">{result?.dimensions?.map((dimension) => <article key={dimension.dimension}><span>{dimension.dimension}</span><strong>{dimension.score ?? "—"}<small>/100 · {dimension.answered}/{dimension.total}</small></strong></article>)}</div>{result?.clinicalResult?.resultadosPorPrueba?.map((interpretation) => <article className="super-battery-interpretation" key={interpretation.pruebaId}><p className="section-label">{interpretation.pruebaId}</p><p>{interpretation.interpretacionTecnica || interpretation.interpretacion || "Sin interpretación disponible."}</p></article>)}</section>;
 }
 
-export function SuperBattery01({ initialCandidateCode, initialMode = "candidate", embedded = false, recruiterView = "all" }: { initialCandidateCode?: string; initialMode?: SuperBatteryMode; embedded?: boolean; recruiterView?: RecruiterView } = {}) {
+export function SuperBattery01({ initialCandidateCode, initialCandidateAccessToken, initialMode = "candidate", embedded = false, recruiterView = "all" }: { initialCandidateCode?: string; initialCandidateAccessToken?: string; initialMode?: SuperBatteryMode; embedded?: boolean; recruiterView?: RecruiterView } = {}) {
   const { workspaceFetch: authFetch } = useEcosystem();
   const { session: authSession, signOut } = useMicrohubAuth();
   const recruiterToken = authSession?.access_token ?? "";
   const searchParams = useSearchParams();
-  const candidateAccessToken = searchParams.get("t") ?? "";
+  const candidateAccessToken = initialCandidateAccessToken || searchParams.get("t") || "";
   const resolvedCandidateCode = initialCandidateCode?.trim().toUpperCase() ?? searchParams.get("codigo")?.trim().toUpperCase() ?? "";
   const mode = initialMode;
   const [candidateStage, setCandidateStage] = useState<CandidateStage>("access");
@@ -61,6 +62,8 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
   const [candidateTestIndex, setCandidateTestIndex] = useState(0);
   const [candidateBatteryName, setCandidateBatteryName] = useState(defaultBattery.name);
   const [candidateError, setCandidateError] = useState("");
+  const [accessCheck, setAccessCheck] = useState<{ code: string; token: string; status: "checking" | "ready" | "error"; message: string } | null>(null);
+  const [accessCheckAttempt, setAccessCheckAttempt] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(defaultBattery.totalMinutes * 60);
   const [recruiterError, setRecruiterError] = useState("");
   const [batteryName, setBatteryName] = useState(defaultBattery.name);
@@ -85,6 +88,30 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
   const candidatePanel = useRef<HTMLDivElement>(null);
   const testDurationsRef = useRef<Record<string, number>>({});
   const activeTestStartedAtRef = useRef<number | null>(null);
+
+  const currentCandidateAccess = useCallback(() => candidateAccessFromLocation(window.location.href, candidateCode, candidateAccessToken), [candidateCode, candidateAccessToken]);
+  const checkingAccess = hasSupabase && mode === "candidate" && candidateStage === "access" && Boolean(resolvedCandidateCode)
+    && (!accessCheck || accessCheck.code !== candidateCode || accessCheck.token !== candidateAccessToken || accessCheck.status === "checking");
+  const accessCheckFailed = accessCheck?.code === candidateCode && accessCheck.token === candidateAccessToken && accessCheck.status === "error";
+
+  useEffect(() => {
+    if (!hasSupabase || mode !== "candidate" || candidateStage !== "access" || !resolvedCandidateCode) return;
+    const abort = new AbortController();
+    const timer = window.setTimeout(() => abort.abort(), 15000);
+    let active = true;
+    async function check() {
+      try {
+        const access = currentCandidateAccess();
+        const response = await fetch("/api/evaluaciones/sesion", { method: "POST", signal: abort.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "check", ...access }) });
+        const data = await response.json() as { ok?: boolean; error?: string };
+        if (active) setAccessCheck({ code: candidateCode, token: candidateAccessToken, status: response.ok && data.ok ? "ready" : "error", message: response.ok && data.ok ? `Acceso privado verificado · ${candidateCode}` : data.error || "No se pudo verificar esta liga. Vuelve a abrir el enlace completo enviado por tu reclutador." });
+      } catch {
+        if (active) setAccessCheck({ code: candidateCode, token: candidateAccessToken, status: "error", message: "No pudimos verificar la liga en este momento. Revisa tu conexión y pulsa Reintentar acceso." });
+      } finally { window.clearTimeout(timer); }
+    }
+    void check();
+    return () => { active = false; abort.abort(); window.clearTimeout(timer); };
+  }, [accessCheckAttempt, candidateCode, candidateAccessToken, candidateStage, currentCandidateAccess, mode, resolvedCandidateCode]);
 
   const recordCurrentTestDuration = useCallback((testId: string) => {
     const startedAt = activeTestStartedAtRef.current;
@@ -142,7 +169,7 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
     if (candidateStage !== "quiz" || !hasSupabase || !candidateSessionId) return undefined;
     const sendSecurityEvent = (type: "tab_change" | "copy" | "paste" | "blur" | "right_click", detail: Record<string, unknown>) => {
       // Safari puede descargar el documento antes de entregar el evento auxiliar.
-      void fetch("/api/evaluaciones/sesion", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "security-event", code: candidateCode, accessToken: candidateAccessToken, sessionId: candidateSessionId, type, detail }) }).catch(() => {
+      void fetch("/api/evaluaciones/sesion", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "security-event", ...currentCandidateAccess(), sessionId: candidateSessionId, type, detail }) }).catch(() => {
         // Un cierre o una desconexión no deben producir un rechazo sin manejar.
       });
     };
@@ -163,7 +190,7 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
       document.removeEventListener("paste", onPaste);
       document.removeEventListener("contextmenu", onContextMenu);
     };
-  }, [candidateAccessToken, candidateCode, candidateSessionId, candidateStage]);
+  }, [candidateAccessToken, candidateCode, candidateSessionId, candidateStage, currentCandidateAccess]);
 
   useEffect(() => {
     if (mode !== "recruiter" || !recruiterToken) return undefined;
@@ -326,7 +353,7 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
     let activeTestIds = defaultBattery.tests.map((test) => test.testId);
     if (hasSupabase) {
       try {
-        const response = await fetch("/api/evaluaciones/sesion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "start", code: candidateCode, accessToken: candidateAccessToken, name: candidateName, age: Number(candidateAge), company: candidateCompany }) });
+        const response = await fetch("/api/evaluaciones/sesion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "start", ...currentCandidateAccess(), name: candidateName, age: Number(candidateAge), company: candidateCompany }) });
         const data = await response.json() as { sessionId?: string; startedAt?: string; error?: string; battery?: { nombre?: string; pruebas?: Array<{ testId?: string; prueba_id?: string }>; tiempo_total_min?: number } };
         if (!response.ok || !data.sessionId) {
           setCandidateError(data.error ?? "No se pudo iniciar la sesión.");
@@ -398,7 +425,7 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
     setCandidateError("");
     try {
       if (hasSupabase && candidateSessionId) {
-        const response = await fetch("/api/evaluaciones/sesion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "complete", code: candidateCode, accessToken: candidateAccessToken, sessionId: candidateSessionId, responses: candidateResponses, testDurationsSeconds: testDurationsRef.current, timedOut }) });
+        const response = await fetch("/api/evaluaciones/sesion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "complete", ...currentCandidateAccess(), sessionId: candidateSessionId, responses: candidateResponses, testDurationsSeconds: testDurationsRef.current, timedOut }) });
         const data = await response.json() as { error?: string };
         if (!response.ok) {
           setCandidateError(data.error ?? "No se pudo guardar la aplicación. El código no se consumió; intenta de nuevo.");
@@ -419,7 +446,7 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
     } finally {
       setIsSubmitting(false);
     }
-  }, [candidateAccessToken, answered, candidateCode, candidateItems, candidateResponses, candidateSessionId, candidateTestIds, candidateTestIndex, isSubmitting, recordCurrentTestDuration]);
+  }, [answered, candidateCode, candidateItems, candidateResponses, candidateSessionId, candidateTestIds, candidateTestIndex, currentCandidateAccess, isSubmitting, recordCurrentTestDuration]);
 
   useEffect(() => {
     if (candidateStage !== "quiz" && candidateStage !== "break") {
@@ -480,11 +507,13 @@ export function SuperBattery01({ initialCandidateCode, initialMode = "candidate"
                 <h3>Tu camino <em>empieza aquí.</em></h3>
                 <p>Esta evaluación fue preparada especialmente para ti por tu reclutador. Completa tus datos e introduce el código de aplicación para comenzar.</p>
               </div>
-              <label>Código de aplicación<input autoCapitalize="characters" autoCorrect="off" spellCheck={false} enterKeyHint="next" value={candidateCode} onChange={(event) => setCandidateCode(event.target.value.toUpperCase())} placeholder="IB-0001" maxLength={32} required /></label>
+              {resolvedCandidateCode && hasSupabase && <p className={accessCheckFailed ? "super-battery-error" : "super-battery-feedback"} role={accessCheckFailed ? "alert" : "status"}>{checkingAccess ? "Verificando el acceso privado de tu evaluación…" : accessCheck?.message}</p>}
+              {accessCheckFailed && <button className="super-battery-small-action" type="button" onClick={() => { setAccessCheck(null); setAccessCheckAttempt((attempt) => attempt + 1); }}>Reintentar acceso</button>}
+              <label>Código de aplicación<input autoCapitalize="characters" autoCorrect="off" spellCheck={false} enterKeyHint="next" value={candidateCode} readOnly={Boolean(resolvedCandidateCode)} onChange={(event) => setCandidateCode(event.target.value.toUpperCase())} placeholder="IB-0001" maxLength={32} required /></label>
               <label>Nombre<input autoComplete="name" enterKeyHint="next" value={candidateName} onChange={(event) => setCandidateName(event.target.value)} required /></label>
               <label>Edad<input type="number" inputMode="numeric" enterKeyHint="next" min="14" max="100" value={candidateAge} onChange={(event) => setCandidateAge(event.target.value)} required /></label>
               <label>Empresa a la que aplicas<input autoComplete="organization" enterKeyHint="go" value={candidateCompany} onChange={(event) => setCandidateCompany(event.target.value)} /></label>
-              <button className="super-battery-action" type="submit">Comenzar evaluación ↗</button>
+              <button className="super-battery-action" type="submit" disabled={checkingAccess || accessCheckFailed}>{checkingAccess ? "Verificando acceso…" : "Comenzar evaluación ↗"}</button>
               {candidateError && <p className="super-battery-error">{candidateError}</p>}
             </form>
           )}

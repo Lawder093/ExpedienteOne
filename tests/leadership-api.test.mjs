@@ -49,6 +49,18 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       assert.equal(created.session.baterias.pruebas.length, 4);
     });
     const startBody = () => ({ action: "start", code: created.session.codigo, accessToken: created.session.access_token, name: "Candidatura sintética", age: 32, company: "Institución ficticia" });
+    await t.test("verifica la liga antes de capturar datos sin iniciar, consumir ni alterar la sesión", async () => {
+      const before = (await gateway.db.query("select * from sesiones_evaluacion where id=$1", [created.session.id])).rows[0];
+      for (const accessToken of [undefined, "incorrecto"]) assert.equal((await candidate.POST(request({ action: "check", code: created.session.codigo, accessToken }))).status, 403);
+      for (let i = 0; i < 3; i++) {
+        const response = await candidate.POST(request({ action: "check", code: created.session.codigo, accessToken: created.session.access_token }));
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get("set-cookie"), null);
+        assert.equal(response.headers.get("cache-control"), "no-store");
+        assert.deepEqual(await response.json(), { ok: true, code: created.session.codigo, status: "creado" });
+      }
+      assert.deepEqual((await gateway.db.query("select * from sesiones_evaluacion where id=$1", [created.session.id])).rows[0], before);
+    });
     await t.test("protege la liga y permite retomar solo en el navegador autorizado", async () => {
       for (const accessToken of [undefined, "incorrecto"]) assert.equal((await candidate.POST(request({ ...startBody(), accessToken }))).status, 403);
       const response = await candidate.POST(request(startBody()));

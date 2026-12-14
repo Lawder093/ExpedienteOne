@@ -89,7 +89,7 @@ export async function POST(request: Request) {
   if (!supabaseIsConfigured()) return jsonError(supabaseConfigurationError() ?? "La conexión segura de Supabase aún no está configurada.", 503);
   let body: {
     accessToken?: string;
-    action?: "start" | "complete" | "security-event";
+    action?: "check" | "start" | "complete" | "security-event";
     code?: string;
     sessionId?: string;
     name?: string;
@@ -118,6 +118,14 @@ export async function POST(request: Request) {
     const cookieName = resumeCookieName(code);
     const cookieToken = readCookie(request, cookieName);
     if (session.estado === "bloqueado") return jsonError("Esta sesión está bloqueada.", 423);
+
+    if (body.action === "check") {
+      // Verificación sin registrar datos, iniciar el reloj ni consumir la aplicación.
+      if (session.estado === "completado") return jsonError("Esta aplicación ya fue recibida. No necesitas enviarla de nuevo.", 409);
+      if (session.estado === "en_progreso" && session.reanudacion_token && cookieToken !== session.reanudacion_token) return jsonError("Esta evaluación ya está activa en otro navegador. Retómala desde el navegador donde la comenzaste.", 409);
+      if (session.estado !== "creado" && session.estado !== "en_progreso") return jsonError("La sesión no está disponible.", 409);
+      return Response.json({ ok: true, code: session.codigo, status: session.estado }, { headers: { "Cache-Control": "no-store" } });
+    }
 
     if (body.action === "security-event") {
       if (!body.sessionId || body.sessionId !== session.id || !body.type || !securityEventTypes.includes(body.type)) return jsonError("Evento de seguridad inválido.");
