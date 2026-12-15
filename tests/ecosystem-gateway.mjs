@@ -156,12 +156,25 @@ export async function evaluationGateway(port = 4881, clientOrigin = "http://127.
         }
         return send({ error: "Unsupported QA auth operation" }, 400);
       }
+      if (url.pathname.startsWith("/storage/v1/bucket/")) {
+        if (req.headers.authorization !== `Bearer ${QA_SERVICE_KEY}`) return send({error:"Forbidden"},403);
+        const id = url.pathname.slice("/storage/v1/bucket/".length);
+        const row = (await db.query("select * from storage.buckets where id=$1",[id])).rows[0];
+        return row ? send(row) : send({error:"Not found"},404);
+      }
+      if (url.pathname.startsWith("/storage/v1/object/list/")) {
+        if (req.headers.authorization !== `Bearer ${QA_SERVICE_KEY}`) return send({error:"Forbidden"},403);
+        const bucket = url.pathname.slice("/storage/v1/object/list/".length);
+        const all = [...objects.entries()].filter(([name])=>name.startsWith(bucket+'/')).reverse();
+        return send(all.slice(input.offset ?? 0,(input.offset ?? 0)+(input.limit ?? 100)).map(([path,object])=>({name:path.slice(bucket.length+1),created_at:object.createdAt ?? new Date().toISOString(),metadata:{size:object.bytes.length}})));
+      }
       if (url.pathname.startsWith("/storage/v1/object/")) {
         if (req.headers.authorization !== `Bearer ${QA_SERVICE_KEY}`)
           return send({ error: "Forbidden" }, 403);
         const path = decodeURIComponent(url.pathname.slice(19));
         if (req.method === "POST") {
-          objects.set(path, { bytes, type: req.headers["content-type"] });
+          if(objects.has(path)&&req.headers["x-upsert"]==="false")return send({error:"Already exists"},409);
+          objects.set(path, { bytes, type: req.headers["content-type"], createdAt:new Date().toISOString() });
           const [bucket, ...parts] = path.split("/");
           await db.query(
             "insert into storage.objects(bucket_id,name)select $1,$2 where not exists(select 1 from storage.objects where bucket_id=$1 and name=$2)",

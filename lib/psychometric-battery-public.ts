@@ -2,6 +2,7 @@ import type { EvaluationItem } from "@/lib/evaluation-items";
 import { CATALOGO_ITEMS } from "@/lib/evaluacion/catalogo-items";
 import type { Prueba } from "@/types/evaluacion";
 import { LIDERAZGO_COORDINACION_ID } from "@/lib/evaluacion/items/liderazgo-coordinacion";
+import { currentAssignmentId, isCurrentTest } from "@/lib/evaluacion/revisiones";
 
 export type PsychometricTest = {
   id: string;
@@ -44,6 +45,8 @@ export const batteryTestCatalog = clinicalPsychometricTests;
 const originalTestIds = ["cleaver_disc", "dieciseis_factores", "personalidad_trabajo", "etica_profesionalismo", "habilidades_conocimientos", "relacion_terapeutica", "conocimientos_autismo"];
 const originalTests = originalTestIds.map((id) => clinicalPsychometricTests.find((test) => test.clinicalTestId === id)!);
 
+export const currentBatteryTestCatalog = batteryTestCatalog.filter(test => isCurrentTest(test.id));
+
 export const defaultBattery = {
   id: "base-super-bateria-01",
   name: "Microtalento",
@@ -71,6 +74,13 @@ export const batteryPresets = [
   },
 ];
 
+// Plantillas nuevas, independientes de las exportaciones históricas y de las baterías persistidas.
+export const currentBatteryPresets = batteryPresets.map(preset => ({
+  ...preset, id: `${preset.id}-v2`,
+  tests: preset.tests.map(test => ({ ...test, testId: currentAssignmentId(test.testId) })),
+}));
+export const currentDefaultBattery = currentBatteryPresets[0];
+
 function selectedTests(testIds: string[]) {
   return [...new Set(testIds)].flatMap((id) => {
     const test = batteryTestCatalog.find((entry) => entry.id === id && entry.source === "clinical");
@@ -83,7 +93,8 @@ export function getClinicalTestIds(testIds: string[]) {
 }
 
 function clinicalItemToEvaluationItem(test: Prueba, item: Prueba["items"][number]): EvaluationItem {
-  const dimension = test.id === "personalidad_trabajo" || test.id === "dieciseis_factores" || test.id === "cleaver_disc" ? "personality" : test.id === "relacion_terapeutica" ? "therapeutic" : test.id === "etica_profesionalismo" ? "ethics" : test.id === "habilidades_conocimientos" ? "skills" : "judgment";
+  const base = test.id.replace(/_v2$/, "");
+  const dimension = base === "personalidad_trabajo" || base === "dieciseis_factores" || base === "cleaver_disc" ? "personality" : base === "relacion_terapeutica" ? "therapeutic" : base === "etica_profesionalismo" ? "ethics" : base === "habilidades_conocimientos" ? "skills" : "judgment";
   if (item.tipo === "likert_5") {
     return { id: item.id, dimension, type: "likert", prompt: item.enunciado, active: true, sourceTestId: test.id, subarea: item.factor };
   }

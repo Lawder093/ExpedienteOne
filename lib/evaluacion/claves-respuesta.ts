@@ -1,7 +1,9 @@
 /** Claves de corrección. Este módulo solo debe importarse desde código de servidor. */
 import type { ValorOpcion } from '@/types/evaluacion';
+import { CLAVES_REVISION_V2, cargarClavesRevisadas } from '@/lib/evaluacion/claves-privadas';
 
 export const CLAVES_RESPUESTAS: Record<string, Record<string, ValorOpcion>> = {
+  ...CLAVES_REVISION_V2,
   // Rúbrica original v1 de coordinación. No modificar esta clave para aplicaciones ya emitidas.
   "liderazgo_coordinacion_v1": {
     lc01: "B", lc02: "D", lc03: "A", lc04: "C", lc05: "B",
@@ -140,3 +142,7 @@ export const CLAVES_RESPUESTAS: Record<string, Record<string, ValorOpcion>> = {
     "hc30": "B"
   }
 };
+
+export async function prepararClavesRevisadas(): Promise<void> {
+  Object.assign(CLAVES_RESPUESTAS, await cargarClavesRevisadas());
+}

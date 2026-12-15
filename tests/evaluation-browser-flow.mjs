@@ -6,7 +6,7 @@ const { CATALOGO } = load("lib/evaluacion/motor.ts");
 const { CLAVES_RESPUESTAS } = load("lib/evaluacion/claves-respuesta.ts");
 export const fullTestOrder = ["liderazgo_coordinacion_v1", "personalidad_trabajo", "etica_profesionalismo", "relacion_terapeutica", "conocimientos_autismo", "habilidades_conocimientos", "dieciseis_factores", "cleaver_disc"];
 
-export async function applyFullTestBattery(page, link, { name, check = () => {}, screenshot } = {}) {
+export async function applyFullTestBattery(page, link, { name, check = () => {}, screenshot, order = fullTestOrder } = {}) {
   const url = new URL(link), code = url.pathname.split("/")[2], token = url.pathname.split("/acceso/")[1];
   assert.ok(token, "El enlace de QA debe usar la ruta privada");
   const bare = `${url.origin}/evaluacion/${code}`;
@@ -47,14 +47,18 @@ export async function applyFullTestBattery(page, link, { name, check = () => {},
   };
   await enter();
   check("liga anterior convertida y comienzo sin query mediante acceso de primera parte");
-  for (let section = 0; section < fullTestOrder.length; section++) {
-    const bank = CATALOGO[fullTestOrder[section]], questions = page.locator(".super-battery-dimension article");
+  for (let section = 0; section < order.length; section++) {
+    const bank = CATALOGO[order[section]], questions = page.locator(".super-battery-dimension article");
     await page.getByRole("heading", { name: bank.nombre, exact: true }).waitFor();
     assert.equal(await questions.count(), bank.items.length);
-    const indices = bank.items.map((item) => {
+    const displayed = await questions.evaluateAll(nodes => nodes.map(node => ({ prompt: node.querySelector('h5').textContent, labels: [...node.querySelectorAll('label')].map(label => label.textContent.replace(/\s+/g,' ').trim()) })));
+    const indices = displayed.map((display) => {
+      const item = bank.items.find(item => item.enunciado === display.prompt);
+      assert.ok(item, "El reactivo mostrado pertenece al banco asignado");
       const value = CLAVES_RESPUESTAS[bank.id]?.[item.id] ?? (item.tipo === "forced_choice" ? "C" : 3);
       answers[item.id] = value;
-      return item.opciones ? item.opciones.findIndex((o) => o.valor === value) : Number(value) - 1;
+      const text = item.opciones?.find(option => option.valor === value)?.etiqueta.replace(/\s+/g,' ').trim();
+      return item.opciones ? display.labels.indexOf(text) : Number(value) - 1;
     });
     assert.ok(indices.every((i) => i >= 0));
     await questions.first().locator("label").nth(indices[0]).click();
@@ -62,6 +66,7 @@ export async function applyFullTestBattery(page, link, { name, check = () => {},
       for (let i = 1; i < 5; i++) await questions.nth(i).locator("label").nth(indices[i]).click();
       await page.reload(); await enter();
       assert.equal(await page.locator(".super-battery-dimension input:checked").count(), 5);
+      assert.deepEqual(await questions.evaluateAll(nodes => nodes.map(node => ({prompt:node.querySelector('h5').textContent,labels:[...node.querySelectorAll('label')].map(label=>label.textContent.replace(/\s+/g,' ').trim())}))), displayed);
     }
     // Activaciones DOM nativas para el tramo repetitivo; primer y último reactivo usan clics con desplazamiento real.
     await questions.evaluateAll((nodes, choices) => {
@@ -72,7 +77,7 @@ export async function applyFullTestBattery(page, link, { name, check = () => {},
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     check(`${bank.id}: ${bank.items.length} respuestas`);
     if (section === 0 && screenshot) { await page.locator(".super-battery-quiz-head").scrollIntoViewIfNeeded(); await page.screenshot({ path: screenshot }); }
-    if (section < fullTestOrder.length - 1) {
+    if (section < order.length - 1) {
       await page.getByRole("button", { name: /Terminar prueba y descansar/ }).click();
       await page.getByRole("heading", { name: /Toma un descanso/ }).waitFor();
       await page.getByRole("button", { name: /Continuar/ }).click();

@@ -105,7 +105,7 @@ function resultadoCorrecto(prueba: Prueba, respuestas: Record<string, Respuesta>
     const completo = contestados === base.total;
     const interpretacion = completo
       ? interpretarPrueba(prueba.id, { porcentaje: porcentajeTotal, puntuaciones })
-      : `Se recibieron ${contestados} de ${base.total} respuestas de liderazgo. El cuestionario está incompleto: no se emite un porcentaje global ni una interpretación de liderazgo. Las competencias con respuestas completas se describen por separado; las omisiones no demuestran falta de capacidad.`;
+      : `Se recibieron ${contestados} de ${base.total} respuestas de ${prueba.nombre}. El cuestionario está incompleto: no se emite un porcentaje global ni una interpretación completa. Las competencias con respuestas completas se describen por separado; las omisiones no demuestran falta de capacidad.`;
     return { pruebaId: prueba.id, puntuaciones, aciertos: base.aciertos, total: base.total, porcentaje: completo ? porcentajeTotal : undefined, interpretacion, interpretacionTecnica: interpretacion };
   }
   const banda = bandaDesdePorcentaje(porcentajeTotal);
@@ -147,6 +147,7 @@ function resultadoPersonalidad(respuestas: Record<string, Respuesta>): Resultado
 export function calificarPrueba(pruebaId: string, respuestas: Record<string, Respuesta>): ResultadoPrueba {
   const prueba = CATALOGO[pruebaId];
   if (!prueba) throw new Error(`Motor no implementado para ${pruebaId}`);
+  if (pruebaId.endsWith("_v2") && !CLAVES_RESPUESTAS[pruebaId]) throw new Error("La rúbrica de esta versión no está disponible. No se calificó la evaluación.");
   return pruebaId === PERSONALIDAD_TRABAJO.id ? resultadoPersonalidad(respuestas) : prueba.items.some((item) => item.tipo === "likert_5") ? resultadoLikert(prueba, respuestas) : prueba.items.some((item) => item.tipo === "forced_choice") ? resultadoForzado(prueba, respuestas) : resultadoCorrecto(prueba, respuestas);
 }
 

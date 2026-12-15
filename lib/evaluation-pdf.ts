@@ -298,7 +298,7 @@ function makeTestPage(test: EvaluationPdfTest, index: number, pageNumber: number
     ops.push(textCommand(band.label, LEFT + CONTENT_WIDTH - 147, scoreY + 3, 8, [1, 1, 1], true));
   }
   const scoreNote = test.kind === "situational"
-    ? "Rúbrica original v1.0; sin baremos ni puntos de corte de liderazgo validados."
+    ? test.id.endsWith("_v2") ? "Rúbrica editorial v2; sin baremos ni puntos de corte validados." : "Rúbrica original v1.0; sin baremos ni puntos de corte de liderazgo validados."
     : test.kind === "knowledge"
     ? "Rangos descriptivos del proyecto; no son baremos ni evidencia de validación."
     : test.kind === "likert"
@@ -377,8 +377,10 @@ function makeMethodPage(pageNumber: number, pageCount: number, tests: Evaluation
     "Las señales de tiempo y patrón uniforme son indicadores de revisión, no evidencia de respuesta al azar ni de fraude. El tiempo se reporta desde el navegador y no es una medida independiente. Algunas pruebas tienen claves concentradas en una opción, lo que puede producir falsos positivos. No se calculó una escala de consistencia personal validada.",
     "Confidencialidad: este documento contiene información de candidatura. Compártase únicamente con personas autorizadas y consérvese de acuerdo con las políticas de privacidad aplicables.",
   ];
-  if (tests.some((test) => test.kind === "situational")) paragraphs.splice(2, 0,
+  if (tests.some((test) => test.id === "liderazgo_coordinacion_v1")) paragraphs.splice(2, 0,
     "Liderazgo y coordinación de equipos v1.0 es un banco original de 30 escenarios sobre seis competencias. Se informa coincidencia con una rúbrica de actuación, sin bandas de aptitud, percentiles ni predicción de desempeño. La referencia conceptual de trabajo en equipo es AHRQ TeamSTEPPS; esta referencia no valida el banco ni equivale a aplicar un instrumento de AHRQ. https://www.ahrq.gov/teamstepps-program/curriculum/team/overview/index.html");
+  if (tests.some((test) => test.id.endsWith("_v2"))) paragraphs.splice(2, 0,
+    "Los bancos identificados como v2 contienen reactivos originales revisados y una rúbrica editorial independiente de las versiones anteriores. Las preguntas y alternativas se presentan en distinto orden por aplicación; las escalas Likert conservan su orientación. Se informan coincidencias por área, sin puntos de corte de aptitud ni decisiones automáticas. La revisión del formato y la aleatorización no establecen fiabilidad, validez predictiva ni equivalencia psicométrica entre presentaciones.");
   for (const paragraph of paragraphs) {
     y = drawParagraph(ops, paragraph, LEFT, y, CONTENT_WIDTH, 10, 16, DARK) - 19;
   }

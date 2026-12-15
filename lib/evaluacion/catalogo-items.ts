@@ -11,6 +11,7 @@ import { CLEAVER_DISC } from "@/lib/evaluacion/items/cleaver-disc";
 import { DIECISEIS_FACTORES } from "@/lib/evaluacion/items/dieciseis-factores";
 import { LIDERAZGO_COORDINACION } from "@/lib/evaluacion/items/liderazgo-coordinacion";
 import type { Prueba } from "@/types/evaluacion";
+import revisionV2 from "@/lib/evaluacion/items/revision-v2.json";
 
 export { PERSONALIDAD_TRABAJO } from "@/lib/evaluacion/items/personalidad-trabajo";
 export { ETICA_PROFESIONALISMO } from "@/lib/evaluacion/items/etica-profesionalismo";
@@ -29,4 +30,5 @@ export const CATALOGO_ITEMS: Record<string, Prueba> = {
   relacion_terapeutica: RELACION_TERAPEUTICA,
   conocimientos_autismo: CONOCIMIENTOS_AUTISMO,
   [LIDERAZGO_COORDINACION.id]: LIDERAZGO_COORDINACION,
+  ...revisionV2 as Record<string, Prueba>,
 };

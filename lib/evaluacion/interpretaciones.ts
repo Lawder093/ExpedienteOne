@@ -84,6 +84,10 @@ export function obtenerInterpretacionPrueba(
   banda: string,
   dimensiones?: Record<string, number>,
 ): string {
+  if (pruebaId.endsWith("_v2")) {
+    if (porcentaje === undefined || !Number.isFinite(porcentaje)) return "El cuestionario está incompleto. Solo se describen áreas con respuestas completas; no se emite una conclusión global.";
+    return `El ${Math.round(porcentaje)}% de las elecciones coincide con la rúbrica editorial de la versión v2. Las áreas se describen como puntos de conversación y deben contrastarse mediante entrevista y tareas pertinentes al puesto. Esta revisión corrige pistas de formato, pero no aporta por sí misma fiabilidad psicométrica, certificación profesional ni predicción validada del desempeño. No establece puntos de corte ni una decisión de contratación.`;
+  }
   if (pruebaId === LIDERAZGO_COORDINACION_ID) {
     if (porcentaje === undefined || !Number.isFinite(porcentaje)) return "No hay información suficiente para describir las respuestas de liderazgo y coordinación.";
     const ordenadas = Object.entries(dimensiones ?? {}).filter(([, valor]) => Number.isFinite(valor)).sort((a, b) => a[1] - b[1]);

@@ -26,6 +26,7 @@ export function buildEvaluationPdfTests(
   results: ResultadoPrueba[] | undefined,
   answers: Record<string, Respuesta>,
   testDurationsSeconds: Record<string, number> = {},
+  presentationPatternCounts?: Record<string, number[]>,
 ) {
   return (results ?? []).flatMap((result): EvaluationPdfTest[] => {
     const test = CATALOGO[result.pruebaId];
@@ -58,7 +59,12 @@ export function buildEvaluationPdfTests(
       if (answer !== undefined) responseCounts.set(String(answer), (responseCounts.get(String(answer)) ?? 0) + 1);
     }
     const mostCommonResponseCount = Math.max(0, ...responseCounts.values());
-    if (test.items.length > 0 && mostCommonResponseCount / test.items.length > 0.8) {
+    const positions = presentationPatternCounts?.[result.pruebaId];
+    if (positions && Math.max(0, ...positions) / test.items.length > 0.8) {
+      validityAlerts.push("Más del 80% de los reactivos se respondió en la misma posición presentada. Es una señal descriptiva para revisar con contexto; no demuestra respuesta al azar ni invalida automáticamente el resultado.");
+    }
+    // Con opciones permutadas, repetir una letra canónica no equivale a repetir una posición visible.
+    if (!positions && test.items.length > 0 && mostCommonResponseCount / test.items.length > 0.8) {
       const keyValues = Object.values(CLAVES_RESPUESTAS[result.pruebaId] ?? {});
       const mostCommonKeyCount = Math.max(0, ...Object.values(keyValues.reduce<Record<string, number>>((counts, value) => {
         counts[value] = (counts[value] ?? 0) + 1;

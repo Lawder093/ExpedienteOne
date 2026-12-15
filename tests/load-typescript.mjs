@@ -3,9 +3,11 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { configureScoringFixture } from "./scoring-fixture.mjs";
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
-export function createTsLoader(root = fileURLToPath(new URL("..", import.meta.url))) {
+export function createTsLoader(root = fileURLToPath(new URL("..", import.meta.url)), { scoringFixture = true } = {}) {
+  if (scoringFixture) configureScoringFixture(root);
   const cache = new Map();
   function load(relative) {
     const file = path.resolve(root, relative);

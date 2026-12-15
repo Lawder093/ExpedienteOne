@@ -1,0 +1,3687 @@
+{
+  "habilidades_conocimientos_v2": {
+    "id": "habilidades_conocimientos_v2",
+    "nombre": "Habilidades y Conocimientos · v2",
+    "tipo": "juicio_profesional",
+    "instrucciones": "Lee cada caso y elige la actuación más adecuada con la información disponible. Banco original revisado v2, exploratorio y pendiente de validación psicométrica; no certifica competencias ni decide contrataciones.",
+    "subareas": [
+      "evaluacion_situada",
+      "documentacion",
+      "comunicacion",
+      "supervision",
+      "intervencion_respetuosa"
+    ],
+    "items": [
+      {
+        "id": "hc01_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "evaluacion_situada",
+        "enunciado": "Un tamizaje indica una posible dificultad, pero la entrevista aporta datos distintos. ¿Qué sigue?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Elegir la entrevista."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Confirmar la dificultad con el puntaje inicial y abrir intervención."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Integrar fuentes y ampliar la evaluación antes de concluir."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Repetir el tamizaje hasta obtener un resultado concordante."
+          }
+        ]
+      },
+      {
+        "id": "hc02_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "documentacion",
+        "enunciado": "Al escribir una nota, observaste una conducta y formulaste una hipótesis. ¿Cómo registrarlas?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Registrar solo la hipótesis."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Anotar solo los acuerdos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Distinguir lo observado de lo inferido y anotar acuerdos."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Unir observación e hipótesis."
+          }
+        ]
+      },
+      {
+        "id": "hc03_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion",
+        "enunciado": "Una familia afirma entender el plan, pero luego lo describe de otra manera. ¿Qué haces?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Pedir un ejemplo de aplicación y aclarar la diferencia."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Solicitar la firma del plan para confirmar su comprensión."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Entregar de nuevo el documento y conservar las instrucciones."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Repetir la explicación técnica completa antes de escuchar su ejemplo."
+          }
+        ]
+      },
+      {
+        "id": "hc04_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "supervision",
+        "enunciado": "Recibes un caso que requiere un procedimiento que aún no dominas. ¿Cuál es el siguiente paso?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Transferir la decisión a la familia tras entregarle un manual."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Precisar el límite y conseguir apoyo competente antes de aplicarlo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Probar una versión abreviada."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Reproducir el procedimiento de un video y consultar al terminar."
+          }
+        ]
+      },
+      {
+        "id": "hc05_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_respetuosa",
+        "enunciado": "Un objetivo institucional reduce una conducta, pero aumenta el malestar de la persona. ¿Qué revisar primero?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Cambiar solo el registro."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Revisar seguridad y función de la meta con la persona."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Aumentar los ensayos."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Aumentar la práctica hasta que la reducción se mantenga estable."
+          }
+        ]
+      },
+      {
+        "id": "hc06_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "evaluacion_situada",
+        "enunciado": "Escuela y familia describen patrones muy diferentes. ¿Cómo orientar la evaluación?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Dar prioridad al informe de quien observa durante más horas."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Promediar las opiniones para obtener una conclusión intermedia."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Elegir la fuente que coincide con la hipótesis de ingreso."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Comparar situaciones y condiciones de observación de ambas fuentes."
+          }
+        ]
+      },
+      {
+        "id": "hc07_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "documentacion",
+        "enunciado": "Recuerdas una sesión que no registraste el día correspondiente. ¿Cómo incorporarla?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Copiar la sesión anterior y ajustar solo la actividad principal."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Completar la nota bajo la fecha original sin señalar el retraso."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Hacer una entrada tardía identificada con las fechas reales."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Esperar a la siguiente sesión para fusionar ambos encuentros."
+          }
+        ]
+      },
+      {
+        "id": "hc08_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "supervision",
+        "enunciado": "Llevas a supervisión un plan que parece no estar funcionando. ¿Qué material ayuda más?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Seleccionar las sesiones exitosas para ilustrar el procedimiento habitual."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Presentar registros, hipótesis y decisiones que necesitan revisión."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Llevar solo la conclusión personal para reducir información innecesaria."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Pedir otra técnica."
+          }
+        ]
+      },
+      {
+        "id": "hc09_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_respetuosa",
+        "enunciado": "La institución propone una meta que la persona no considera útil. ¿Qué procede?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Explorar prioridades compartidas y acordar una meta funcional."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir a la familia que decida sin incluir a la persona."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Mantener la meta institucional y explicarla en próximas sesiones."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Elegir la meta más fácil de medir para demostrar avances."
+          }
+        ]
+      },
+      {
+        "id": "hc10_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion",
+        "enunciado": "Un niño comunica necesidades con imágenes y sonidos, con poco lenguaje oral. ¿Qué priorizar?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Usar un único sistema para todos los niños del servicio."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Evaluar apoyos de comunicación accesibles para sus necesidades."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Aplazar la comunicación funcional hasta consolidar palabras aisladas."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Retirar las imágenes para aumentar la necesidad de hablar."
+          }
+        ]
+      },
+      {
+        "id": "hc11_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "evaluacion_situada",
+        "enunciado": "Se registra que una conducta aparece al comenzar una tarea. ¿Qué información falta para explorar su función?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Comparar la conducta con la de otros niños de la misma edad."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Asignar primero una intención y registrar después su frecuencia."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Medir únicamente cuánto tarda en desaparecer al terminar la tarea."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Describir antecedentes, conducta observable y consecuencias en contexto."
+          }
+        ]
+      },
+      {
+        "id": "hc12_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "documentacion",
+        "enunciado": "Un informe incluye la frase de una persona y tu lectura de ella. ¿Cómo hacerlo trazable?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Omitir quién dijo la frase y conservar solo su significado general."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Reescribir la frase como conclusión para facilitar su lectura."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Identificar la cita y separar la interpretación profesional."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Atribuir ambas frases a la persona si expresan el mismo tema."
+          }
+        ]
+      },
+      {
+        "id": "hc13_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "supervision",
+        "enunciado": "Un supervisor sugiere un procedimiento que no entiendes bien. ¿Cómo asumir tu responsabilidad?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Adaptarlo sin consulta previa."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir que lo aplique un compañero."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Aplicarlo literalmente y atribuir la decisión al supervisor."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Pedir fundamentos y aclarar límites antes de ejecutarlo."
+          }
+        ]
+      },
+      {
+        "id": "hc14_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_respetuosa",
+        "enunciado": "Una conducta disminuye, pero la persona deja de comunicar necesidades. ¿Qué conclusión es prudente?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Completar el periodo previsto."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Interpretar la disminución como logro suficiente de la intervención."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Medir solo asistencia."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Revisar bienestar y comunicación antes de considerar progreso."
+          }
+        ]
+      },
+      {
+        "id": "hc15_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion",
+        "enunciado": "Debes explicar una recomendación compleja en pocos minutos. ¿Qué estrategia elegir?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Usar un ejemplo concreto y comprobar cómo se entendió."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Resumir todos los tecnicismos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Entregar las referencias."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Repetir sin adaptar el mensaje."
+          }
+        ]
+      },
+      {
+        "id": "hc16_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "evaluacion_situada",
+        "enunciado": "Un puntaje aislado sugiere una dificultad, pero conoces poco del contexto. ¿Qué evaluación completar?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Elegir otro test similar y tomar el puntaje más bajo."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Explorar historia, fortalezas y necesidades con distintas fuentes."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Iniciar el plan estándar asignado a ese rango de puntuación."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Pedir a la familia que confirme la etiqueta propuesta por el test."
+          }
+        ]
+      },
+      {
+        "id": "hc17_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "documentacion",
+        "enunciado": "Se cambia una estrategia tras una reunión de equipo. ¿Qué registrar para dar continuidad?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Fecha, fundamento, participantes y acuerdos del cambio."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Anotar solo al coordinador."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Solo el nuevo procedimiento para evitar mezclar versiones."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Registrar solo el resultado esperado."
+          }
+        ]
+      },
+      {
+        "id": "hc18_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "supervision",
+        "enunciado": "Aparece una señal de riesgo que excede tu competencia. ¿Qué priorizas?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Delegar el caso al acompañante antes de valorar la seguridad."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Activar el protocolo aplicable y solicitar apoyo competente."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Continuar la sesión habitual hasta tener una explicación completa."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Documentar el dato y reservarlo para la revisión mensual."
+          }
+        ]
+      },
+      {
+        "id": "hc19_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_respetuosa",
+        "enunciado": "Una meta genera rechazo persistente y escaso beneficio cotidiano. ¿Qué decisión revisar?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Revisar su utilidad y ajustar apoyos con la persona."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Conservar la meta y disminuir temporalmente la exigencia de registro."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Aumentar ensayos para separar rechazo inicial de falta de aprendizaje."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Medir aceptación por asistencia."
+          }
+        ]
+      },
+      {
+        "id": "hc20_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion",
+        "enunciado": "Un colega sin participación en el caso pide detalles para una presentación. ¿Cómo responder?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Verificar finalidad y autorización antes de compartir información."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Autorizar el uso si promete no conservar copias del archivo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Compartir el expediente quitando únicamente el nombre completo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Enviar un resumen porque pertenece a la misma profesión."
+          }
+        ]
+      },
+      {
+        "id": "hc21_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "evaluacion_situada",
+        "enunciado": "Durante una sesión aparece una conducta que nunca habías observado. ¿Cómo interpretarla?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Registrar el episodio y buscar información que lo contextualice."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Sustituir la hipótesis anterior por la explicación de ese momento."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Asignar una categoría estable."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Considerar el episodio confirmación de la hipótesis más probable."
+          }
+        ]
+      },
+      {
+        "id": "hc22_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "documentacion",
+        "enunciado": "Detectas un error en una nota ya incorporada. ¿Cómo corregirlo?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Borrar la nota y redactarla nuevamente bajo la misma fecha."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir a un compañero que cambie el archivo sin firmar la edición."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Reemplazar el texto original sin dejar versiones contradictorias."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Añadir una corrección identificable y conservar la trazabilidad."
+          }
+        ]
+      },
+      {
+        "id": "hc23_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "supervision",
+        "enunciado": "Debes derivar a una persona a otro servicio. ¿Qué favorece continuidad?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Entregar un contacto y considerar concluida la atención ese día."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Esperar la aceptación del otro centro sin comunicar los motivos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Explicar la razón y coordinar la información autorizada pertinente."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Enviar primero todo el expediente y explicar después la derivación."
+          }
+        ]
+      },
+      {
+        "id": "hc24_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_respetuosa",
+        "enunciado": "El equipo propone una consecuencia humillante porque reduce rápido una conducta. ¿Qué haces?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Descartar esa práctica y revisar apoyos seguros y respetuosos."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Probarla durante pocos minutos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Aplicarla solo en privado."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Obtener únicamente permiso familiar."
+          }
+        ]
+      },
+      {
+        "id": "hc25_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion",
+        "enunciado": "La familia aporta información, pero la persona expresa otra preferencia. ¿Qué corresponde?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Considerar solo lo expresado durante la entrevista de ingreso."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Aplazar la decisión hasta que ambas versiones coincidan por completo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Priorizar a la familia por conocer mejor la historia del caso."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Integrar ambas perspectivas y facilitar la participación de la persona."
+          }
+        ]
+      },
+      {
+        "id": "hc26_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "evaluacion_situada",
+        "enunciado": "Debes comunicar un resultado de prueba a un equipo nuevo. ¿Qué incluir?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Comunicar el rango favorable."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "La categoría obtenida y una predicción individual de desempeño."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "El porcentaje global como síntesis suficiente para decidir acciones."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Su contexto, condiciones y límites junto con el resultado."
+          }
+        ]
+      },
+      {
+        "id": "hc27_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "documentacion",
+        "enunciado": "Una nota dice que la persona fue «manipuladora». ¿Qué mejora su utilidad?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Sustituir la palabra por otra etiqueta menos negativa."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Añadir el diagnóstico."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Describir conductas y contexto pertinentes en términos observables."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Omitir toda dificultad de sesión."
+          }
+        ]
+      },
+      {
+        "id": "hc28_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "supervision",
+        "enunciado": "Debes usar una herramienta cuya formación recibiste hace varios años. ¿Qué revisar?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Solo la disponibilidad del material que utilizabas anteriormente."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "La frecuencia de uso de la herramienta entre tus compañeros."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Vigencia de conocimientos, competencias y necesidad de actualización."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "El prestigio de la persona que impartió la formación inicial."
+          }
+        ]
+      },
+      {
+        "id": "hc29_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_respetuosa",
+        "enunciado": "Una familia informa mejoría, pero no había indicadores acordados. ¿Cómo darle seguimiento?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Sustituir la impresión por el número de sesiones completadas."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Mantener la misma valoración global hasta concluir la intervención."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Definir indicadores significativos y observar su evolución conjuntamente."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Convertir la impresión familiar en un porcentaje estimado de avance."
+          }
+        ]
+      },
+      {
+        "id": "hc30_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion",
+        "enunciado": "Una familia está molesta por un desacuerdo sobre el plan. ¿Cómo abrir el diálogo?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Esperar aceptación del plan."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Escuchar su experiencia y aclarar el punto que debe acordarse."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Aceptar el cambio solicitado."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Explicar toda la justificación técnica antes de conocer su preocupación."
+          }
+        ]
+      }
+    ]
+  },
+  "relacion_terapeutica_v2": {
+    "id": "relacion_terapeutica_v2",
+    "nombre": "Relación Terapéutica · v2",
+    "tipo": "juicio_profesional",
+    "instrucciones": "Lee cada caso y elige la actuación más adecuada con la información disponible. Banco original revisado v2, exploratorio y pendiente de validación psicométrica; no certifica competencias ni decide contrataciones.",
+    "subareas": [
+      "alianza_terapeutica",
+      "empatia_escucha",
+      "limites_calidez",
+      "manejo_rupturas",
+      "contratransferencia",
+      "trabajo_familia",
+      "colaboracion_interdisciplinaria",
+      "autocuidado_terapeuta"
+    ],
+    "items": [
+      {
+        "id": "rt01_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "alianza_terapeutica",
+        "enunciado": "Primera sesión: el niño llora y se aferra a su mamá al entrar a la sala. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Iniciar la actividad prevista mientras la madre permanece fuera de la sala."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Facilitar una transición gradual explorando qué apoyo necesita."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Ofrecer un premio por entrar."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Entrevistar primero a la madre."
+          }
+        ]
+      },
+      {
+        "id": "rt02_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "manejo_rupturas",
+        "enunciado": "Cambias el plan de la sesión sin avisar al niño. Él se enoja y deja de responder. Lo correcto es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Reconocer el cambio y acordar cómo retomar la actividad."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Proponer otra actividad para distraerlo antes de explorar el desacuerdo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Explicar el objetivo técnico del cambio y repetir la instrucción inicial."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Volver a la actividad anterior sin hablar de lo ocurrido."
+          }
+        ]
+      },
+      {
+        "id": "rt03_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "trabajo_familia",
+        "enunciado": "La madre critica duramente tu trabajo frente a ti. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Pedir ejemplos y explorar su preocupación antes de acordar ajustes."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Mostrar los registros de mejoría antes de escuchar los ejemplos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Proponer un cambio de terapeuta para evitar que aumente la tensión."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Repetir el plan escrito y pedir que concrete su inconformidad después."
+          }
+        ]
+      },
+      {
+        "id": "rt04_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "limites_calidez",
+        "enunciado": "El niño te dice \"eres mi mejor amiga\". Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Aceptar una amistad especial."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Explicar las reglas profesionales antes de responder a su afecto."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Hablar de otro tema para que el vínculo continúe sin incomodidad."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Acoger el afecto y aclarar tu lugar como terapeuta."
+          }
+        ]
+      },
+      {
+        "id": "rt05_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "limites_calidez",
+        "enunciado": "En plena sesión el niño te agrede físicamente. Lo primero es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Hablar de las reglas mientras el resto de la actividad continúa."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Terminar sin revisar el entorno."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Mantener la demanda y pedir ayuda para que complete la actividad."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Reducir riesgos y ajustar la demanda según el protocolo."
+          }
+        ]
+      },
+      {
+        "id": "rt06_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "trabajo_familia",
+        "enunciado": "La familia no sigue las recomendaciones en casa. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Reenviar las recomendaciones con un calendario más detallado de cumplimiento."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Explorar barreras y acordar una recomendación viable para su contexto."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Reducir todas las tareas sin preguntar cuáles dificultades están encontrando."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Pedir compromisos por escrito antes de revisar los recursos disponibles."
+          }
+        ]
+      },
+      {
+        "id": "rt07_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "contratransferencia",
+        "enunciado": "Sientes irritación constante con la madre de un paciente. La conducta profesional es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Estructurar más las sesiones."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Atribuirle el obstáculo a ella."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Revisar tu reacción en supervisión y su efecto en el caso."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Reducir la conversación con la madre para centrarte solo en el niño."
+          }
+        ]
+      },
+      {
+        "id": "rt08_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "empatia_escucha",
+        "enunciado": "Un niño te cuenta algo doloroso sobre su familia. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Explicar de inmediato que todo lo contado deberá comunicarse a la familia."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir detalles hasta aclarar completamente los hechos durante ese encuentro."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Cambiar a una actividad agradable antes de preguntar cómo necesita apoyo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Escuchar sin presionar y valorar necesidades de protección."
+          }
+        ]
+      },
+      {
+        "id": "rt09_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "alianza_terapeutica",
+        "enunciado": "Para construir rapport inicial con un niño con TEA, lo más efectivo es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Exigir contacto visual previo."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Empezar con preguntas personales para conocer pronto toda su historia."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Presentar el programa completo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Seguir intereses y facilitar una interacción accesible y gradual."
+          }
+        ]
+      },
+      {
+        "id": "rt10_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "trabajo_familia",
+        "enunciado": "Al comunicar un diagnóstico o un avance lento a la familia debes:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Entregar primero el informe."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Destacar los resultados favorables y posponer las dudas sobre el pronóstico."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Explorar su comprensión y explicar hallazgos y límites con claridad."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Presentar primero todas las puntuaciones para evitar reacciones emocionales."
+          }
+        ]
+      },
+      {
+        "id": "rt11_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "colaboracion_interdisciplinaria",
+        "enunciado": "La maestra de la escuela no está de acuerdo con tu plan de intervención. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Comparar observaciones y acordar objetivos dentro de funciones autorizadas."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Modificar el plan para que coincida con la propuesta de la escuela."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Enviar todas las notas clínicas para demostrar el fundamento de tu estrategia."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Solicitar que pruebe tu plan durante un mes antes de discutirlo."
+          }
+        ]
+      },
+      {
+        "id": "rt12_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "trabajo_familia",
+        "enunciado": "Un padre insiste en usar castigo físico con su hijo. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Explorar solo sus motivos."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Explicar riesgos y acordar alternativas seguras de manejo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Pedir vigilancia a un familiar."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Sustituir por otra sanción."
+          }
+        ]
+      },
+      {
+        "id": "rt13_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "empatia_escucha",
+        "enunciado": "El niño no habla durante 20 minutos. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Pedir respuestas a la familia."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Ofrecer otras formas de comunicación sin forzar que hable."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Insistir con preguntas abiertas."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Esperar sin verificar comodidad."
+          }
+        ]
+      },
+      {
+        "id": "rt14_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "alianza_terapeutica",
+        "enunciado": "Para establecer metas terapéuticas significativas con la familia, lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Escoger primero metas del manual y pedir a la familia que las priorice."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Construir metas relevantes incorporando la voz del niño y su contexto."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Elegir solo metas de cuidadores."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Mantener objetivos generales."
+          }
+        ]
+      },
+      {
+        "id": "rt15_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "manejo_rupturas",
+        "enunciado": "Un niño te dice \"ya no quiero venir, tú no me entiendes\". Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Explicar las razones del plan para que reconsidere su decisión."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Ofrecer una actividad favorita y retomar el programa sin abordar el reclamo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Explorar qué no se sintió comprendido y buscar reparar el vínculo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Pedir a la familia que lo convenza antes de revisar la relación terapéutica."
+          }
+        ]
+      },
+      {
+        "id": "rt16_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "colaboracion_interdisciplinaria",
+        "enunciado": "Un colega del equipo sugiere una estrategia que no compartes. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Pedir que adopte tu enfoque."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Alternar estrategias sin criterio."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Revisar fundamentos y datos para acordar un ensayo seguro."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Elegir por experiencia profesional."
+          }
+        ]
+      },
+      {
+        "id": "rt17_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "autocuidado_terapeuta",
+        "enunciado": "Sientes agotamiento y despersonalización por sobrecarga de casos. Lo profesional es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Revisar carga y apoyos antes de que se comprometa la atención."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Reorganizar la agenda personal y mantener todos los casos hasta vacaciones."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Esperar un error importante."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Reducir el tiempo de documentación para recuperar energía entre sesiones."
+          }
+        ]
+      },
+      {
+        "id": "rt18_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "limites_calidez",
+        "enunciado": "Un niño te pide tu número personal para escribirte. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Dar un número personal con la condición de usarlo solo fuera del horario."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Entregar un correo nuevo que revisarás solo cuando tengas tiempo disponible."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Explicar el canal profesional y acordar cómo solicitar apoyo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Pedir que escriba por medio de un familiar sin aclarar límites o respuesta."
+          }
+        ]
+      },
+      {
+        "id": "rt19_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "manejo_rupturas",
+        "enunciado": "El niño comienza a evitar la mirada y a responder con monosílabos después de una sesión en la que te enojaste. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Pedir a la familia que verifique si evita mirar también fuera de terapia."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Aumentar actividades agradables sin volver sobre el enojo de la sesión."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Retomar la hipótesis de ingreso."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Explorar el cambio relacional y reconocer tu participación en lo ocurrido."
+          }
+        ]
+      },
+      {
+        "id": "rt20_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "trabajo_familia",
+        "enunciado": "Los padres están separados y tienen visiones distintas sobre la intervención. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Adoptar una meta intermedia aunque contradiga las necesidades expresadas del niño."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir que el progenitor con más asistencia tome todas las decisiones."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Clarificar objetivos y autorizaciones y facilitar acuerdos centrados en el niño."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Mantener conversaciones separadas sin explicar cómo se compartirán los acuerdos."
+          }
+        ]
+      },
+      {
+        "id": "rt21_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "contratransferencia",
+        "enunciado": "Sientes que un niño \"te recuerda a ti de pequeño\". Lo profesional es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Guiarte por tu experiencia infantil."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Compartir recuerdos personales."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Pedir a un colega que continúe el caso antes de explorar tu implicación."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Revisar la identificación personal y contrastar hipótesis en supervisión."
+          }
+        ]
+      },
+      {
+        "id": "rt22_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "empatia_escucha",
+        "enunciado": "Al dar feedback a los padres sobre una conducta del niño, lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Comparar con otros niños."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Dar primero tu explicación."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Describir ejemplos y construir una comprensión conjunta de la conducta."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Resumir mediante una etiqueta."
+          }
+        ]
+      },
+      {
+        "id": "rt23_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "colaboracion_interdisciplinaria",
+        "enunciado": "Detectas que la maestra está aplicando un procedimiento incompatible con el plan. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Explorar cómo se aplica y coordinar ajustes con autorización pertinente."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Enviar un recordatorio del plan para que la maestra deje de variarlo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Pedir a la familia que compare ambos procedimientos y elija uno."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Modificar el plan clínico sin consultar cómo funciona el contexto escolar."
+          }
+        ]
+      },
+      {
+        "id": "rt24_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "limites_calidez",
+        "enunciado": "La madre te pregunta si puedes ser la madrina del niño. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Aceptar si la participación familiar ocurre después de cerrar el tratamiento."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Reconocer el vínculo y explicar el límite de roles."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Rechazar sin conversar el significado."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Pedir autorización a dirección."
+          }
+        ]
+      },
+      {
+        "id": "rt25_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "alianza_terapeutica",
+        "enunciado": "Notas que el niño se está aburriendo en la sesión. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Completar el formato previsto y negociar alternativas para la próxima sesión."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Aumentar el ritmo del ejercicio para terminar antes de que pierda atención."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Cambiar a otra actividad sin revisar por qué dejó de interesarle."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Explorar interés y ajustar la actividad conservando su propósito."
+          }
+        ]
+      },
+      {
+        "id": "rt26_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "empatia_escucha",
+        "enunciado": "Un niño comparte un logro pequeño (ej. terminar una actividad). Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Comparar con sus compañeros."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Aumentar inmediatamente la dificultad para aprovechar el momento de motivación."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Reconocer el esfuerzo de manera específica y explorar cómo lo vivió."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Usar una aprobación general."
+          }
+        ]
+      },
+      {
+        "id": "rt27_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "trabajo_familia",
+        "enunciado": "Una familia expresa culpa por el diagnóstico de su hijo. Lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Escuchar la culpa y revisar explicaciones y apoyos sin culpabilizar."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Explicar todas las causas biológicas antes de escuchar su experiencia."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Asegurar que todo mejorará para reducir cuanto antes su preocupación."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Centrarse únicamente en tareas."
+          }
+        ]
+      },
+      {
+        "id": "rt28_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "colaboracion_interdisciplinaria",
+        "enunciado": "Un neurólogo pide tu opinión sobre el plan. Lo profesional es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Enviar el expediente completo para que el neurólogo seleccione lo relevante."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Compartir información pertinente y autorizada aclarando límites de tu valoración."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Responder con un diagnóstico definitivo para facilitar las decisiones del equipo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Adoptar el plan propuesto por su especialidad sin revisar tu propia evidencia."
+          }
+        ]
+      },
+      {
+        "id": "rt29_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "autocuidado_terapeuta",
+        "enunciado": "Un caso te está removiendo emocionalmente por historias personales. Lo profesional es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Buscar supervisión y valorar cómo proteger la atención y tus límites."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Evitar temas que te afectan."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Usar tu experiencia como guía."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Trabajar más horas en ese caso."
+          }
+        ]
+      },
+      {
+        "id": "rt30_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "alianza_terapeutica",
+        "enunciado": "Al cierre de un proceso terapéutico con un niño, lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Preparar el cierre y revisar aprendizajes y apoyos de continuidad."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Delegar la explicación a la familia."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Mantener sesiones indefinidas por si vuelve a surgir una dificultad."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Entregar el informe final y cancelar todas las citas del siguiente periodo."
+          }
+        ]
+      }
+    ]
+  },
+  "etica_profesionalismo_v2": {
+    "id": "etica_profesionalismo_v2",
+    "nombre": "Ética y Profesionalismo · v2",
+    "tipo": "juicio_profesional",
+    "instrucciones": "Lee cada caso y elige la actuación más adecuada con la información disponible. Banco original revisado v2, exploratorio y pendiente de validación psicométrica; no certifica competencias ni decide contrataciones.",
+    "subareas": [
+      "confidencialidad",
+      "consentimiento_informado",
+      "limites_profesionales",
+      "competencia_profesional",
+      "documentacion",
+      "reportes_obligatorios",
+      "conflictos_interes",
+      "diversidad_cultural"
+    ],
+    "items": [
+      {
+        "id": "et01_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "confidencialidad",
+        "enunciado": "Una madre te pregunta por el diagnóstico de otro niño que también atiendes. ¿Qué haces?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Confirmar únicamente la categoría diagnóstica sin hablar del tratamiento."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir permiso frente al grupo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Compartir un resumen sin nombre porque ambas familias ya se conocen."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Proteger la información y abordar su propia inquietud."
+          }
+        ]
+      },
+      {
+        "id": "et02_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "consentimiento_informado",
+        "enunciado": "Antes de iniciar un plan de intervención ABA con un niño, el paso ético obligatorio es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Extender el permiso de evaluación."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Asumir que asistir es aceptar."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Explicar opciones y límites y obtener autorización informada pertinente."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Recabar primero la firma."
+          }
+        ]
+      },
+      {
+        "id": "et03_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "reportes_obligatorios",
+        "enunciado": "Observas indicios de posible maltrato infantil. No has establecido los hechos. ¿Qué primera actuación protege sin sustituir la investigación de la autoridad?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Confirmar la hipótesis con pruebas propias antes de consultar el protocolo."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Solicitar una explicación al posible agresor antes de decidir qué comunicar."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Recabar una entrevista detallada de toda la familia antes de valorar protección."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Proteger al menor y activar la ruta aplicable documentando indicios."
+          }
+        ]
+      },
+      {
+        "id": "et04_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "limites_profesionales",
+        "enunciado": "Una madre agradecida te quiere regalar un reloj costoso al cierre del trimestre. La conducta ética es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Revisar el significado y los límites aplicables antes de aceptar."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Entregarlo al equipo para evitar que el beneficio recaiga en una sola persona."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Aceptarlo si su valor representa una pequeña parte del ingreso familiar."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Registrarlo como donación aunque su entrega esté ligada al trato recibido."
+          }
+        ]
+      },
+      {
+        "id": "et05_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "competencia_profesional",
+        "enunciado": "Te asignan un caso de un niño con TEA y otro diagnóstico complejo que no dominas. La conducta correcta es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Precisar competencias y obtener apoyo adecuado antes de asumir el caso."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Iniciar con técnicas conocidas y ampliar el abordaje conforme avance el proceso."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Asumir el caso con consulta informal ocasional de otro profesional."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Aceptar si la familia firma que conoce tu experiencia limitada."
+          }
+        ]
+      },
+      {
+        "id": "et06_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "documentacion",
+        "enunciado": "Olvidaste registrar una sesión. Lo correcto es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Omitir cuándo fue escrita."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Completar la nota bajo la fecha de atención para conservar la secuencia habitual."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Registrar una entrada tardía con sus fechas y límites reales."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Fusionar con la siguiente nota."
+          }
+        ]
+      },
+      {
+        "id": "et07_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "conflictos_interes",
+        "enunciado": "Una empresa te ofrece comisión por cada familia que derives a su centro. Lo correcto es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Separar el incentivo de la derivación y decidir por necesidades del caso."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Mantener el acuerdo mientras el centro tenga buena reputación entre colegas."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Aceptar la comisión si se informa a la familia después de la derivación."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Repartir el incentivo con el equipo para limitar el beneficio individual."
+          }
+        ]
+      },
+      {
+        "id": "et08_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "limites_profesionales",
+        "enunciado": "Un padre te agrega a redes sociales personales. Lo correcto es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Aceptar la solicitud restringiendo algunas publicaciones personales del perfil."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Crear una lista de familias."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Explicar límites y ofrecer el canal profesional acordado."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Mantener la solicitud y responder por mensajes privados solo a temas clínicos."
+          }
+        ]
+      },
+      {
+        "id": "et09_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "confidencialidad",
+        "enunciado": "Recibes una solicitud judicial de información clínica. Aún no has verificado su autenticidad ni su alcance. ¿Qué haces primero?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Dejar que el padre seleccione notas."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Verificar el requerimiento y su alcance por la vía competente."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Entregar el expediente completo al recibir cualquier comunicación con membrete judicial."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Rechazar toda entrega porque la confidencialidad impide responder a una autoridad."
+          }
+        ]
+      },
+      {
+        "id": "et10_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "diversidad_cultural",
+        "enunciado": "Una familia de origen indígena tiene prácticas de crianza distintas a las tuyas. La conducta ética es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Evitar preguntas culturales para tratar a todas las familias del mismo modo."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Explorar su significado y acordar apoyos respetuosos y seguros."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Adoptar la práctica familiar sin revisar su efecto sobre bienestar y derechos."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Aplicar el procedimiento institucional antes de abordar diferencias de crianza."
+          }
+        ]
+      },
+      {
+        "id": "et11_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "consentimiento_informado",
+        "enunciado": "El niño tiene 15 años y expresa que no quiere continuar terapia, pero los padres insisten. Debes:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Continuar porque la autorización de los padres resuelve toda oposición del adolescente."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Explorar su voluntad y revisar consentimiento y seguridad aplicables."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Cambiar actividades sin conversar."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Suspender definitivamente el proceso."
+          }
+        ]
+      },
+      {
+        "id": "et12_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "limites_profesionales",
+        "enunciado": "Una madre te pide que la lleves a su casa en tu auto porque no tiene transporte. Lo correcto es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Pedir una aportación al combustible para separar transporte y relación profesional."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Revisar alternativas de apoyo y los límites de tu función."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Aceptar como excepción privada sin registrar ni revisar sus implicaciones."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Ofrecer traslados regulares si facilita que no interrumpa su tratamiento."
+          }
+        ]
+      },
+      {
+        "id": "et13_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "documentacion",
+        "enunciado": "En tu registro de sesión debes incluir:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Incluir únicamente el diagnóstico y la lista de actividades de la sesión."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Priorizar impresiones globales aunque no se anoten ejemplos del encuentro."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Registrar observaciones pertinentes diferenciándolas de hipótesis y acuerdos."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Incluir todo detalle familiar."
+          }
+        ]
+      },
+      {
+        "id": "et14_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "competencia_profesional",
+        "enunciado": "Te piden firmar un diagnóstico para un trámite, pero esa evaluación excede tu competencia actual. ¿Cómo procedes?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Pedir confirmación informal del colega."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Diagnosticar con una escala."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Emitir un diagnóstico provisional firmado para facilitar el trámite escolar."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Explicar el alcance y orientar hacia evaluación profesional competente."
+          }
+        ]
+      },
+      {
+        "id": "et15_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "conflictos_interes",
+        "enunciado": "Un amigo cercano te pide terapia para su hijo con TEA. Lo ético es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Aceptar temporalmente y valorar la dificultad cuando surja un desacuerdo."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Acordar honorarios ordinarios como protección suficiente frente al conflicto de interés."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Atenderlo fuera del horario habitual para distinguir ambas relaciones personales."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Valorar el conflicto de roles y ofrecer una alternativa apropiada."
+          }
+        ]
+      },
+      {
+        "id": "et16_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "reportes_obligatorios",
+        "enunciado": "Un niño te cuenta que es víctima de acoso escolar severo con lesiones. Debes:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Valorar protección y activar el procedimiento aplicable con registro."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Esperar el informe escolar."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Pedir resolución familiar previa."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Prometer secreto absoluto."
+          }
+        ]
+      },
+      {
+        "id": "et17_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "confidencialidad",
+        "enunciado": "Quieres publicar un caso para difusión profesional. Lo ético es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Revisar autorización específica y riesgos de identificación antes de difundir."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Eliminar únicamente el nombre."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Usar el permiso de atención."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Publicar primero y retirar el material si la familia expresa inconformidad."
+          }
+        ]
+      },
+      {
+        "id": "et18_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "diversidad_cultural",
+        "enunciado": "Una familia habla solo lengua indígena y tú no la hablas. La conducta ética es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Pedir a un menor bilingüe de la familia que interprete toda la entrevista."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Recabar firmas y continuar con demostraciones aunque no se comprendan las explicaciones."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Utilizar traducción automática como reemplazo completo de la comprensión del consentimiento."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Organizar apoyo lingüístico competente con garantías de confidencialidad."
+          }
+        ]
+      },
+      {
+        "id": "et19_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "competencia_profesional",
+        "enunciado": "No tienes experiencia en análisis funcional de conducta y tu supervisor está de vacaciones. Ante una nueva conducta problemática debes:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Iniciar una intervención estándar hasta que regrese el supervisor responsable."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Obtener evaluación y apoyo competentes antes de un procedimiento nuevo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Copiar el análisis de un caso parecido y modificarlo según tu observación."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Delegar la selección a la familia."
+          }
+        ]
+      },
+      {
+        "id": "et20_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "limites_profesionales",
+        "enunciado": "Un niño te abraza de forma prolongada y te dice \"te quiero\". Lo correcto es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Obtener permiso físico general."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Permitir cualquier contacto físico si el niño lo inicia espontáneamente."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Interrumpir sin explicación."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Responder con calidez y ajustar límites según comodidad y contexto."
+          }
+        ]
+      },
+      {
+        "id": "et21_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "confidencialidad",
+        "enunciado": "Estás en una reunión de padres y mencionas por error un caso. Lo ético es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Explicar más antecedentes para aclarar que no se trataba de una crítica."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir discreción al grupo como medida suficiente para cerrar el incidente."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Limitar la exposición y seguir el procedimiento de revisión del incidente."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Cambiar de tema y asumir que nadie pudo identificar a la persona mencionada."
+          }
+        ]
+      },
+      {
+        "id": "et22_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "documentacion",
+        "enunciado": "Otro profesional de la salud te pide tu expediente de un paciente para continuar tratamiento. Lo ético es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Verificar autorización y compartir solo información pertinente de forma segura."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir que reenvíe sus notas."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Enviar el expediente completo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Entregar un resumen por mensajería personal para evitar retrasar la atención."
+          }
+        ]
+      },
+      {
+        "id": "et23_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "consentimiento_informado",
+        "enunciado": "Un padre se niega a firmar el plan de intervención pero pide que su hijo reciba sesiones \"de apoyo\". Debes:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Aplicar el plan sin nombrarlo mientras se completa la autorización escrita."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Usar la asistencia a las citas como sustituto de la autorización pendiente."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Explorar dudas y aclarar la autorización necesaria antes de intervenir."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Iniciar sesiones de apoyo al considerar que no forman parte del plan formal."
+          }
+        ]
+      },
+      {
+        "id": "et24_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "competencia_profesional",
+        "enunciado": "Un colega te comparte un método de intervención sin evidencia científica que \"le ha funcionado\". Lo correcto es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Probarlo en el caso más sencillo y usar la impresión de mejoría como respaldo."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Adoptar con supervisión informal."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Revisar evidencia y riesgos antes de proponer su incorporación."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Aceptar por solicitud familiar."
+          }
+        ]
+      },
+      {
+        "id": "et25_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "diversidad_cultural",
+        "enunciado": "Los padres de un niño con TEA deciden no decirle a su familia extendida que tiene autismo. Lo correcto es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Recomendar comunicarlo a todos."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Interpretarlo como negación."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Informar a un pariente cercano."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Respetar su decisión y explorar necesidades de información y apoyo."
+          }
+        ]
+      },
+      {
+        "id": "et26_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "limites_profesionales",
+        "enunciado": "Una madre te llama a las 11 pm para contarte un problema familiar. Lo correcto es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Valorar urgencia y remitir al canal de atención acordado."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Recibir detalles por redes personales."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Esperar a la siguiente sesión."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Responder todas las llamadas."
+          }
+        ]
+      },
+      {
+        "id": "et27_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "reportes_obligatorios",
+        "enunciado": "Un niño te dice que su padre lo golpeó \"por portarse mal\". Debes:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Registrar la declaración y esperar otros episodios para confirmar el patrón."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Valorar seguridad y seguir la ruta de protección aplicable."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Obtener una promesa del adulto como alternativa suficiente al procedimiento de protección."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Pedir al niño que repita el relato delante del adulto señalado antes de decidir."
+          }
+        ]
+      },
+      {
+        "id": "et28_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "conflictos_interes",
+        "enunciado": "Eres terapeuta de un niño y su madre te pide trabajar también para su empresa en recursos humanos. Lo correcto es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Revisar el conflicto de roles antes de aceptar otra relación profesional."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Aceptar si el nuevo servicio se factura separado del tratamiento del niño."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Delegar las citas del niño."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Atender ambas funciones usando cuentas de correo y horarios diferentes."
+          }
+        ]
+      },
+      {
+        "id": "et29_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "documentacion",
+        "enunciado": "Recibes una solicitud del seguro del paciente para cubrir el tratamiento. Lo correcto es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Entregar todo el expediente para que la aseguradora determine qué necesita."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Usar un diagnóstico aproximado."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Verificar autorización y remitir información necesaria y exacta."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Ampliar la descripción de dificultades para aumentar la probabilidad de cobertura."
+          }
+        ]
+      },
+      {
+        "id": "et30_v2",
+        "tipo": "escenario_clinico",
+        "subarea": "competencia_profesional",
+        "enunciado": "Llevas varios meses con un paciente sin avances claros. Lo profesional es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Cambiar todas las técnicas."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Revisar objetivos y datos y acordar ajustes o derivación pertinente."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Mantener el plan otro trimestre para evitar interrumpir antes de observar resultados."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Reportar solo cambios menores."
+          }
+        ]
+      }
+    ]
+  },
+  "conocimientos_autismo_v2": {
+    "id": "conocimientos_autismo_v2",
+    "nombre": "Conocimientos en Autismo · v2",
+    "tipo": "juicio_profesional",
+    "instrucciones": "Lee cada caso y elige la actuación más adecuada con la información disponible. Banco original revisado v2, exploratorio y pendiente de validación psicométrica; no certifica competencias ni decide contrataciones.",
+    "subareas": [
+      "criterios_diagnosticos",
+      "deteccion_temprana",
+      "comorbilidades",
+      "comunicacion_lenguaje",
+      "sensorial_motor",
+      "intervencion_evidencia",
+      "familia_derechos",
+      "neurodiversidad"
+    ],
+    "items": [
+      {
+        "id": "ca01_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "criterios_diagnosticos",
+        "enunciado": "Según el DSM-5, los dos dominios centrales del TEA son:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Comunicación social y patrones restringidos o repetitivos."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Lenguaje expresivo y cociente intelectual por debajo del promedio esperado."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Coordinación motora y atención sostenida."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Habilidades académicas y conducta en el aula."
+          }
+        ]
+      },
+      {
+        "id": "ca02_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "criterios_diagnosticos",
+        "enunciado": "Los niveles de apoyo del DSM-5 son:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Describen necesidades de apoyo, no categorías fijas de capacidad."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Sustituyen la evaluación cotidiana."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Describen solo lenguaje oral."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Anticipan toda autonomía adulta."
+          }
+        ]
+      },
+      {
+        "id": "ca03_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "criterios_diagnosticos",
+        "enunciado": "El TEA se considera:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Un perfil explicado principalmente por la cantidad de estimulación temprana recibida."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Una condición del neurodesarrollo con manifestaciones diversas."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Una alteración adquirida que aparece después de experiencias familiares adversas."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Una categoría definida exclusivamente por dificultades durante la etapa escolar."
+          }
+        ]
+      },
+      {
+        "id": "ca04_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "deteccion_temprana",
+        "enunciado": "Una señal temprana de alerta de TEA a los 18 meses es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Concluir autismo al observar una sola señal durante una visita breve."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Esperar lenguaje oral completo antes de investigar diferencias de comunicación."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Explorar comunicación compartida y responder a preocupaciones del desarrollo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Descartar una evaluación si existen momentos de juego compartido con familiares."
+          }
+        ]
+      },
+      {
+        "id": "ca05_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "deteccion_temprana",
+        "enunciado": "El M-CHAT es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Establece el apoyo escolar."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Una evaluación que confirma por sí sola todos los criterios de autismo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Un inventario diseñado para medir de forma integral la capacidad intelectual."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Un tamizaje que orienta evaluación y seguimiento posteriores."
+          }
+        ]
+      },
+      {
+        "id": "ca06_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comorbilidades",
+        "enunciado": "Una persona autista presenta dificultades persistentes de atención en varios contextos. ¿Qué valoración evita atribuirlo todo al autismo?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Esperar el cese de repeticiones."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Cambiar el nivel de apoyo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Atribuir las dificultades de concentración únicamente a su diagnóstico de autismo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Evaluar también posibles dificultades de atención y actividad."
+          }
+        ]
+      },
+      {
+        "id": "ca07_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "criterios_diagnosticos",
+        "enunciado": "¿Cuál de estos datos NO constituye por sí mismo un criterio diagnóstico de autismo?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Dificultades persistentes de comunicación e interacción social."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Reactividad sensorial atípica, dentro del dominio de patrones restringidos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Patrones restringidos o repetitivos."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Un puntaje bajo de capacidad intelectual."
+          }
+        ]
+      },
+      {
+        "id": "ca08_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "criterios_diagnosticos",
+        "enunciado": "TEA vs. discapacidad intelectual (DI):",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Inferir el CI desde el autismo."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Un rendimiento intelectual promedio excluye la posibilidad de necesitar apoyos adaptativos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Pueden coexistir y requieren una evaluación diferenciada."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Un nivel intelectual bajo explica por completo toda diferencia de comunicación social."
+          }
+        ]
+      },
+      {
+        "id": "ca09_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion_lenguaje",
+        "enunciado": "En TEA, la ausencia de lenguaje oral a los 4 años:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Inferir comprensión desde vocalización."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Entrenar únicamente el habla."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Esperar imitación verbal completa."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Valorar comunicación y ofrecer apoyos accesibles sin esperar habla."
+          }
+        ]
+      },
+      {
+        "id": "ca10_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion_lenguaje",
+        "enunciado": "El lenguaje en TEA puede incluir:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Pueden variar forma, uso y comprensión en cada persona."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "La fluidez garantiza comprensión."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "El vocabulario resuelve la pragmática."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "La ecolalia carece de intención."
+          }
+        ]
+      },
+      {
+        "id": "ca11_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "sensorial_motor",
+        "enunciado": "Las diferencias sensoriales en TEA se refieren a:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Se expresan de la misma forma frente a todos los sonidos y ambientes."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pueden incluir sensibilidad aumentada o reducida según estímulo y contexto."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Corresponden principalmente a decisiones voluntarias de evitar las demandas del entorno."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Permiten asignar un perfil sensorial permanente a partir de una sola observación."
+          }
+        ]
+      },
+      {
+        "id": "ca12_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "sensorial_motor",
+        "enunciado": "Ante un niño con hipersensibilidad auditiva en un entorno ruidoso, lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Aumentar el ruido gradualmente."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Reducir la sobrecarga y acordar apoyos ajustados a la persona."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Cambiar de grupo directamente."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Recompensar que permanezca."
+          }
+        ]
+      },
+      {
+        "id": "ca13_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "sensorial_motor",
+        "enunciado": "La estereotipia (aleteo, balanceo) en TEA:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Omitirla por no ser comunicativa."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Inferir gravedad por frecuencia."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Reducirla de forma sistemática aunque no genere malestar ni interfiera con actividades."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Valorar función y bienestar antes de intentar reducirla."
+          }
+        ]
+      },
+      {
+        "id": "ca14_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "criterios_diagnosticos",
+        "enunciado": "El concepto de \"espectro\" en TEA significa:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Etapas que recorren todas las personas."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Una línea única que ordena capacidad global desde menor hasta mayor funcionamiento."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Diversidad de manifestaciones y necesidades en distintas dimensiones."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Grupos definidos por habla presente."
+          }
+        ]
+      },
+      {
+        "id": "ca15_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "criterios_diagnosticos",
+        "enunciado": "El síndrome de Asperger en el DSM-5:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Permanece como diagnóstico separado."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Se integró en la categoría de espectro autista del DSM-5."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Equivale a nivel de apoyo uno."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Indica comunicación social típica."
+          }
+        ]
+      },
+      {
+        "id": "ca16_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_evidencia",
+        "enunciado": "Al elegir una intervención para una persona autista, ¿qué criterio orienta mejor el plan?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Atribuir todo cambio al tratamiento."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Individualizar apoyos y revisar evidencia, objetivos y bienestar."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Elegir por cantidad de horas."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Aplicar el programa único."
+          }
+        ]
+      },
+      {
+        "id": "ca17_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_evidencia",
+        "enunciado": "El programa TEACCH se caracteriza por:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Un procedimiento farmacológico específico."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Estimulación sensorial intensiva como sustituto de los apoyos en actividades cotidianas."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Estructuración del entorno y apoyos visuales adaptados."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Entrenamiento exclusivo del habla mediante repetición de secuencias sin contexto."
+          }
+        ]
+      },
+      {
+        "id": "ca18_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_evidencia",
+        "enunciado": "ESDM (Early Start Denver Model) es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Entrevista diagnóstica para adultos."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Escala de tamizaje temprano."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Integra principios evolutivos y conductuales en interacción temprana."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Entrenamiento exclusivamente motor."
+          }
+        ]
+      },
+      {
+        "id": "ca19_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_evidencia",
+        "enunciado": "El refuerzo en la intervención con TEA:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Se identifica por la intención del adulto de reconocer un comportamiento adecuado."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Consiste en cualquier objeto agradable aunque no cambie la conducta posterior."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Se define por su efecto sobre la probabilidad futura de la conducta."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Depende de entregar la misma consecuencia a todas las personas del programa."
+          }
+        ]
+      },
+      {
+        "id": "ca20_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_evidencia",
+        "enunciado": "El \"entrenamiento a padres\" en TEA:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Reemplazar las necesidades del niño por el cumplimiento del registro de los cuidadores."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Convertir a la familia en ejecutora de un plan sin adaptar objetivos o recursos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Medir compromiso por ejercicios diarios."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Desarrollar estrategias viables con familias y apoyos pertinentes."
+          }
+        ]
+      },
+      {
+        "id": "ca21_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "familia_derechos",
+        "enunciado": "Al planear apoyos educativos y comunitarios, ¿qué principio evita reducir a la persona a su diagnóstico?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Reservar la participación social a espacios exclusivos administrados por profesionales clínicos."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Utilizar el diagnóstico como criterio suficiente para decidir toda su trayectoria educativa."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Identificar apoyos y barreras sin condicionar derechos al diagnóstico."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Esperar a que desaparezcan las diferencias antes de permitir actividades comunitarias."
+          }
+        ]
+      },
+      {
+        "id": "ca22_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "familia_derechos",
+        "enunciado": "En la comunicación con familias de niños con TEA, el terapeuta debe:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Escuchar prioridades y explicar alcances sin garantizar resultados."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Garantizar por intensidad contratada."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Planear sin preguntar prioridades."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Describir un pronóstico único basado en la experiencia con otros niños del servicio."
+          }
+        ]
+      },
+      {
+        "id": "ca23_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "neurodiversidad",
+        "enunciado": "El paradigma de neurodiversidad propone que el TEA:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Reconocer diversidad sin negar discapacidades ni necesidades de apoyo."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Considerar que aceptar diferencias elimina la necesidad de apoyos profesionales individualizados."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Reducir toda dificultad a características personales sin revisar barreras del entorno."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Sustituir las preferencias de la persona por una descripción positiva uniforme del autismo."
+          }
+        ]
+      },
+      {
+        "id": "ca24_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "neurodiversidad",
+        "enunciado": "El lenguaje recomendado actualmente por comunidades autistas es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Preguntar y respetar las preferencias de la persona."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Usar siempre una fórmula única porque toda la comunidad comparte la misma preferencia."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Elegir la terminología solo con la familia aunque la persona pueda expresar su preferencia."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Corregir el modo en que la persona se describe para ajustarlo al manual institucional."
+          }
+        ]
+      },
+      {
+        "id": "ca25_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "neurodiversidad",
+        "enunciado": "Una familia pregunta si las vacunas causan autismo. ¿Qué respuesta corresponde a la evidencia científica de calidad?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "La coincidencia temporal después de vacunarse demuestra una relación causal individual."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Equiparar un estudio retirado y revisiones."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "La evidencia de calidad no respalda una relación causal con vacunas."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Un relato familiar basta para establecer la causa de las diferencias del desarrollo."
+          }
+        ]
+      },
+      {
+        "id": "ca26_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion_lenguaje",
+        "enunciado": "La comunicación en TEA:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Puede adoptar formas orales y no orales con distintas funciones."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Se valora principalmente por cuánto contacto visual mantiene durante una conversación."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Darla por resuelta por frases."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Retirar imágenes ante cualquier palabra."
+          }
+        ]
+      },
+      {
+        "id": "ca27_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "intervencion_evidencia",
+        "enunciado": "En cuanto a la \"cura\" del autismo:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Prometer cura por cumplimiento familiar."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Priorizar calidad de vida y apoyos sin promesas de cura."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Confundir menor visibilidad y recuperación."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Escoger el programa que prometa eliminar todos los rasgos con suficiente intensidad."
+          }
+        ]
+      },
+      {
+        "id": "ca28_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "sensorial_motor",
+        "enunciado": "Ante un niño en crisis (meltdown) por sobrecarga sensorial, lo más adecuado es:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Reanudar de inmediato la actividad habitual al observar unos segundos de quietud."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Aumentar las instrucciones verbales para que explique lo que necesita durante la crisis."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Exigir que termine la tarea antes de permitirle retirarse del ambiente ruidoso."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Reducir estímulos y demandas y favorecer seguridad y recuperación."
+          }
+        ]
+      },
+      {
+        "id": "ca29_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "familia_derechos",
+        "enunciado": "El derecho a la educación inclusiva implica:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Mantener la misma actividad para todos como única forma de garantizar igualdad."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Revisar barreras y ajustes para participar y aprender."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Asignar un lugar físico en el aula sin adaptar materiales o comunicación."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Exigir el ritmo del grupo."
+          }
+        ]
+      },
+      {
+        "id": "ca30_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "neurodiversidad",
+        "enunciado": "El terapeuta que trabaja con personas autistas debe:",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Escuchar preferencias y actualizar conocimientos para ajustar los apoyos."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Utilizar el mismo protocolo para conservar resultados comparables entre todos los casos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Valorar el éxito principalmente por cuánto se aproxima a conductas sociales habituales."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Definir las prioridades profesionales antes de invitar a la persona a participar."
+          }
+        ]
+      }
+    ]
+  },
+  "liderazgo_coordinacion_v2": {
+    "id": "liderazgo_coordinacion_v2",
+    "nombre": "Liderazgo y coordinación de equipos · v2",
+    "tipo": "juicio_profesional",
+    "instrucciones": "Lee cada caso y elige la actuación más adecuada con la información disponible. Banco original revisado v2, exploratorio y pendiente de validación psicométrica; no certifica competencias ni decide contrataciones.",
+    "subareas": [
+      "prioridades_agenda",
+      "supervision_desarrollo",
+      "comunicacion_familias",
+      "conflictos_colaboracion",
+      "seguridad_limites",
+      "indicadores_mejora"
+    ],
+    "items": [
+      {
+        "id": "lc01_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "prioridades_agenda",
+        "enunciado": "Dos terapeutas avisan que no podrán acudir y varias familias ya están en camino. ¿Cuál sería tu primera actuación?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Repartir las citas por igual y verificar competencias al finalizar la jornada."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir cobertura al profesional disponible antes de revisar qué casos puede atender."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Revisar capacidad segura y acordar coberturas antes de avisar los cambios."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Mantener las citas prioritarias y avisar solo a quienes deban esperar."
+          }
+        ]
+      },
+      {
+        "id": "lc02_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "prioridades_agenda",
+        "enunciado": "Debes coordinar la sucursal y atender 18 sesiones semanales. Las tareas de supervisión se están acumulando. ¿Qué plan propones?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Reservar coordinación y revisar carga con responsables definidos."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Delegar la coordinación al integrante más antiguo sin revisar su capacidad."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Mantener la agenda y agrupar toda la supervisión en una reunión mensual."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Reducir todas las sesiones."
+          }
+        ]
+      },
+      {
+        "id": "lc03_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "prioridades_agenda",
+        "enunciado": "Durante una reunión administrativa surge una situación que podría comprometer la seguridad de una persona usuaria. ¿Qué priorizas?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Activar el protocolo de seguridad y disponer atención competente."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Recoger antecedentes administrativos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Esperar un reporte escrito."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Enviar a un compañero mientras concluyes los acuerdos de la reunión."
+          }
+        ]
+      },
+      {
+        "id": "lc04_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "prioridades_agenda",
+        "enunciado": "La dirección cambia una prioridad y afecta compromisos ya acordados con el equipo. ¿Cómo organizas el ajuste?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Revisar impactos y renegociar responsables y fechas con el equipo."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Aplicar la nueva prioridad y conservar los compromisos anteriores como referencia."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Reprogramar primero todas las tareas y explicar los cambios al terminar."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Pedir que cada integrante ajuste sus tareas sin un acuerdo conjunto."
+          }
+        ]
+      },
+      {
+        "id": "lc05_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "prioridades_agenda",
+        "enunciado": "La demanda supera los horarios disponibles y una familia pide trato preferente por conocer a un directivo. ¿Qué haces?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Reservar una cita provisional y revisar después el criterio de prioridad."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Aplicar criterios de prioridad y ofrecer alternativas verificadas."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Dar preferencia por orden de llamada aunque existan riesgos diferentes."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Consultar al directivo conocido antes de informar la disponibilidad real."
+          }
+        ]
+      },
+      {
+        "id": "lc06_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "supervision_desarrollo",
+        "enunciado": "Se incorpora una terapeuta con poca experiencia en un procedimiento utilizado en la sucursal. ¿Cómo organizas su inicio?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Entregar el protocolo y evaluar resultados tras el primer mes."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir que observe una jornada y autorizar el procedimiento completo después."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Valorar competencias y organizar acompañamiento antes de ampliar autonomía."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Asignar casos habituales y ofrecer consulta al final de cada semana."
+          }
+        ]
+      },
+      {
+        "id": "lc07_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "supervision_desarrollo",
+        "enunciado": "Observas dificultades repetidas al registrar avances. ¿Cómo das retroalimentación?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Corregir personalmente los registros."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Comentar la dificultad en reunión para reunir sugerencias del equipo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Revisar ejemplos en privado y acordar una mejora observable."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Enviar un modelo correcto y pedir que todos sus registros coincidan."
+          }
+        ]
+      },
+      {
+        "id": "lc08_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "supervision_desarrollo",
+        "enunciado": "Quieres delegar el seguimiento de materiales a una integrante del equipo. ¿Qué acuerdo favorece una delegación responsable?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Revisar cada compra menor."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Acordar alcance, recursos y revisión de la tarea delegada."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Fijar solo una fecha final."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Mantener el procedimiento anterior."
+          }
+        ]
+      },
+      {
+        "id": "lc09_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "supervision_desarrollo",
+        "enunciado": "Una persona del equipo incumple acuerdos de seguimiento. Antes de concluir que no está comprometida, ¿qué haces?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Recordar el compromiso por escrito sin revisar carga o instrucciones."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Reasignar temporalmente sus tareas y preguntar después qué estaba ocurriendo."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Vincularlo primero a la evaluación."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Revisar hechos y obstáculos antes de acordar un seguimiento."
+          }
+        ]
+      },
+      {
+        "id": "lc10_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "supervision_desarrollo",
+        "enunciado": "La sucursal dispone de un pequeño presupuesto de capacitación. ¿Cómo decides su uso?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Priorizar necesidades del servicio y verificar aplicación del aprendizaje."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Elegir el curso con mayor prestigio aunque no responda a necesidades actuales."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Distribuir según antigüedad."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Seleccionar el curso más breve para reducir ausencias del servicio."
+          }
+        ]
+      },
+      {
+        "id": "lc11_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion_familias",
+        "enunciado": "Una familia expresa enojo por cambios frecuentes de horario. ¿Cómo inicias la conversación?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Explicar la falta de personal antes de preguntar por lo que ocurrió."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Ofrecer una compensación inmediata."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Remitir la queja a recepción."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Escuchar el impacto y acordar un plazo de respuesta verificable."
+          }
+        ]
+      },
+      {
+        "id": "lc12_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion_familias",
+        "enunciado": "Una familia pide que garantices un resultado terapéutico para continuar en el servicio. ¿Cómo respondes?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Discutir resultados tras iniciar."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Entregar estadísticas generales sin revisar qué entiende la familia por resultado."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Aclarar límites y acordar objetivos revisables con el profesional."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Ofrecer una expectativa de éxito basada en la experiencia de la sucursal."
+          }
+        ]
+      },
+      {
+        "id": "lc13_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion_familias",
+        "enunciado": "Una terapeuta dejará la sucursal y habrá un cambio de profesional. ¿Qué organiza mejor la continuidad?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Cambiar primero al profesional y explicar la transición en la siguiente cita."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Planificar una transición informada con información autorizada."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Enviar el expediente completo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Delegar el relevo fuera de horario."
+          }
+        ]
+      },
+      {
+        "id": "lc14_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion_familias",
+        "enunciado": "Una familia informa dificultades para sostener horarios y pagos y teme perder la continuidad del servicio. ¿Qué actuación corresponde a tu coordinación?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Explorar barreras y coordinar opciones dentro de las facultades disponibles."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Reprogramar las citas antes de preguntar qué horarios pueden sostener."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Prometer un ajuste provisional y solicitar autorización después de confirmarlo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Delegar el acuerdo al terapeuta."
+          }
+        ]
+      },
+      {
+        "id": "lc15_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "comunicacion_familias",
+        "enunciado": "Notas que una familia no está comprendiendo las instrucciones habituales de comunicación. ¿Qué propones?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Aumentar los recordatorios."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Explorar barreras y comprobar la claridad del formato adaptado."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Simplificar el documento y asumir que las dificultades quedaron resueltas."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Pedir a otra familia que explique cómo sigue las instrucciones."
+          }
+        ]
+      },
+      {
+        "id": "lc16_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "conflictos_colaboracion",
+        "enunciado": "Dos profesionales sostienen un desacuerdo que ya afecta la coordinación. ¿Cuál es tu primera intervención?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Escuchar perspectivas y acordar acciones sobre hechos verificables."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Decidir mediante votación."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Separar las tareas."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Proponer primero un punto medio."
+          }
+        ]
+      },
+      {
+        "id": "lc17_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "conflictos_colaboracion",
+        "enunciado": "Una integrante advierte que una decisión tuya podría generar un error de coordinación. ¿Cómo respondes?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Solicitar cumplimiento previo."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Agradecer la alerta y revisar la decisión sin represalias."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Discutirlo solo en evaluación."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Transferirle toda la decisión."
+          }
+        ]
+      },
+      {
+        "id": "lc18_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "conflictos_colaboracion",
+        "enunciado": "El equipo percibe favoritismo al repartir horarios. ¿Qué respuesta permite revisar esa preocupación?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Revisar criterios y distribución antes de corregir inconsistencias."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir a quienes se inconforman que intercambien horarios entre sí."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Igualar todos los horarios para eliminar diferencias entre integrantes."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Explicar que la coordinación conoce las necesidades sin mostrar criterios."
+          }
+        ]
+      },
+      {
+        "id": "lc19_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "conflictos_colaboracion",
+        "enunciado": "En una reunión se descalifica personalmente a una integrante. ¿Qué haces?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Cerrar por completo el tema."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Permitir que termine la intervención y conversar con la afectada después."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Detener la descalificación y volver al problema con hechos."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Exigir una disculpa inmediata."
+          }
+        ]
+      },
+      {
+        "id": "lc20_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "conflictos_colaboracion",
+        "enunciado": "Debes revisar una queja sobre una persona con la que tienes una relación personal cercana. ¿Cómo procedes?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Resolver la queja mediante un acuerdo informal para proteger la relación laboral."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir a la persona cercana que explique primero su versión en privado."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Trasladar la queja a otro equipo sin documentar por qué se hace."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Revisar la queja con criterios iguales y gestionar el conflicto de interés."
+          }
+        ]
+      },
+      {
+        "id": "lc21_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "seguridad_limites",
+        "enunciado": "Una hoja con información de usuarios se envió a un grupo no autorizado. ¿Qué secuencia priorizas?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Identificar al responsable antes de tomar medidas para limitar la exposición."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir que borren el mensaje y considerar resuelto el incidente."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Proteger información y activar el procedimiento de revisión del incidente."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Avisar a todo el equipo con una copia del archivo como ejemplo."
+          }
+        ]
+      },
+      {
+        "id": "lc22_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "seguridad_limites",
+        "enunciado": "Se solicita cubrir un procedimiento sin personal con competencia suficiente. ¿Qué acuerdas?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Asignar la tarea con un manual y supervisar sus resultados al final."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Revisar competencias y acordar una cobertura que respete los límites."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Cubrir tú la actividad aunque también exceda tus competencias profesionales."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Autorizar el procedimiento si la familia acepta la falta de experiencia."
+          }
+        ]
+      },
+      {
+        "id": "lc23_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "seguridad_limites",
+        "enunciado": "El equipo evita reportar riesgos por temor a sanciones. ¿Qué cambio promueves?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Pedir que el equipo resuelva los incidentes menores sin registrarlos."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Exigir que toda alerta incluya primero una solución completa del problema."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Facilitar el reporte de riesgos y verificar una respuesta concreta."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Esperar a que el mismo problema aparezca en dos informes separados."
+          }
+        ]
+      },
+      {
+        "id": "lc24_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "seguridad_limites",
+        "enunciado": "Una nueva meta de atención supera la capacidad segura del equipo. ¿Qué propones?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Repartir la meta por igual aunque las cargas y funciones sean distintas."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Aceptar la meta y pedir al equipo que reduzca tiempos de registro."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Sustituir temporalmente la supervisión por más sesiones para cumplir el objetivo."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Revisar capacidad y negociar metas compatibles con atención segura."
+          }
+        ]
+      },
+      {
+        "id": "lc25_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "seguridad_limites",
+        "enunciado": "Recibes un reporte que indica riesgo inmediato para una persona usuaria. ¿Qué priorizas?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Completar la entrevista laboral antes de involucrar al responsable del caso."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Reservar el incidente para la próxima reunión de seguimiento institucional."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Hablar primero con todas las personas señaladas para contrastar versiones."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Asegurar protección inmediata y seguir el protocolo aplicable."
+          }
+        ]
+      },
+      {
+        "id": "lc26_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "indicadores_mejora",
+        "enunciado": "Vas a comparar resultados del servicio entre dos periodos. ¿Qué verificas primero?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Contar únicamente las citas."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Revisar indicadores con definiciones y datos comparables."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Comparar totales mensuales."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Elegir el mejor resultado."
+          }
+        ]
+      },
+      {
+        "id": "lc27_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "indicadores_mejora",
+        "enunciado": "Un indicador de cancelaciones aumentó. Antes de cambiar toda la agenda, ¿qué haces?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Cambiar todo el procedimiento."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Elevar la meta incumplida."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Explorar causas y probar un cambio pequeño con seguimiento."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Elegir la explicación frecuente."
+          }
+        ]
+      },
+      {
+        "id": "lc28_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "indicadores_mejora",
+        "enunciado": "Debes revisar el desempeño de profesionales con cargas y casos distintos. ¿Qué lectura propones?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Combinar resultados y contexto antes de acordar una mejora."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Comparar solo los ingresos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Premiar el volumen de sesiones."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Priorizar una opinión familiar."
+          }
+        ]
+      },
+      {
+        "id": "lc29_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "indicadores_mejora",
+        "enunciado": "Las cifras de seguimiento presentan vacíos y cambios en su definición. ¿Qué revisas antes de informar una tendencia?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Usar el acumulado sin revisar definiciones."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Rellenar con promedios previos."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Excluir días con cifras bajas."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Verificar la calidad del registro antes de concluir una tendencia."
+          }
+        ]
+      },
+      {
+        "id": "lc30_v2",
+        "tipo": "opcion_multiple",
+        "subarea": "indicadores_mejora",
+        "enunciado": "El equipo acordó un cambio de agenda. ¿Qué permite saber si la mejora se sostuvo?",
+        "opciones": [
+          {
+            "valor": "A",
+            "etiqueta": "Dar por concluida la mejora cuando se distribuye el nuevo procedimiento."
+          },
+          {
+            "valor": "B",
+            "etiqueta": "Pedir al equipo que aplique el ajuste sin definir cómo se observará su efecto."
+          },
+          {
+            "valor": "C",
+            "etiqueta": "Esperar al cierre anual para revisar si se mantuvieron los cambios."
+          },
+          {
+            "valor": "D",
+            "etiqueta": "Acordar responsables y fechas y comprobar el efecto del ajuste."
+          }
+        ]
+      }
+    ]
+  }
+}

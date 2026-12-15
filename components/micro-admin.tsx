@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useEcosystem } from "@/components/ecosystem-provider";
 import { useMicrohubAuth } from "@/components/microhub-auth-provider";
+import { ReliabilityPanel } from "@/components/admin/reliability-panel";
 
 type Organization = { id: string; name: string; status: string };
 type Workspace = {
@@ -532,6 +533,7 @@ export function MicroAdmin({embedded=false,initialTab="institutions"}:{embedded?
             ? [
                 ["services", "Servicios"],
                 ["catalog", "Catálogo"],
+                ["reliability", "Fiabilidad · Interno"],
               ]
             : []),
           ["invitations", "Invitaciones"],
@@ -548,6 +550,7 @@ export function MicroAdmin({embedded=false,initialTab="institutions"}:{embedded?
         ))}
       </div>
       <p role="status">{message}</p>
+      {root && snapshot.is_root && tab === "reliability" && <ReliabilityPanel />}
       {error && (
         <p className="super-battery-error" role="alert">
           {error}

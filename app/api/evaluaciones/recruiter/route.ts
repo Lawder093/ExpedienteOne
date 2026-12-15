@@ -6,6 +6,7 @@ import {
 } from "@/lib/psychometric-battery";
 import { workspaceAccess } from "@/lib/ecosystem-server";
 import { candidateEvaluationPath } from "@/lib/evaluation-links";
+import { currentAssignmentId } from "@/lib/evaluacion/revisiones";
 import {
   accessFailure,
   identityRest,
@@ -133,7 +134,7 @@ export async function POST(request: Request) {
             clasificacion_puesto: source[0].clasificacion_puesto,
             tiempo_total_min: source[0].tiempo_total_min,
             pruebas: assignments.map((item, index) => ({
-              prueba_id: assignmentTestId(item),
+              prueba_id: currentAssignmentId(assignmentTestId(item)),
               orden: index + 1,
               tiempo_limite_seg:
                 item.tiempo_limite_seg ?? item.timeLimitSeconds ?? 900,
@@ -152,7 +153,7 @@ export async function POST(request: Request) {
           "Selecciona al menos una prueba para crear la batería.",
         );
       const requestedIds = requestedTests.map(
-        (test) => test.testId ?? test.prueba_id ?? "",
+        (test) => currentAssignmentId(test.testId ?? test.prueba_id ?? ""),
       );
       const allowedIds = new Set(batteryTestCatalog.map((test) => test.id));
       const hasDuplicateTests =
@@ -184,7 +185,7 @@ export async function POST(request: Request) {
           "Cada prueba debe tener un tiempo límite entero entre 60 y 14,400 segundos.",
         );
       const assignments = requestedTests.map((test, index) => {
-        const testId = test.testId ?? test.prueba_id ?? "";
+        const testId = currentAssignmentId(test.testId ?? test.prueba_id ?? "");
         const seconds = Number(
           test.timeLimitSeconds ?? test.tiempo_limite_seg ?? 900,
         );
@@ -212,10 +213,10 @@ export async function POST(request: Request) {
     }
     if (body.action === "create-session" && body.batteryId) {
       const ownedBatteries = await identityRest<
-        Array<{ id: string; nombre: string; pruebas: BatteryAssignment[] }>
+        Array<{ id: string; nombre: string; pruebas: BatteryAssignment[]; clasificacion_puesto: string; tiempo_total_min: number }>
       >(
         token,
-        `baterias?workspace_id=eq.${workspace.id}&id=eq.${encodeURIComponent(body.batteryId)}&reclutador_id=eq.${encodeURIComponent(user.id)}&select=id,nombre,pruebas&limit=1`,
+        `baterias?workspace_id=eq.${workspace.id}&id=eq.${encodeURIComponent(body.batteryId)}&reclutador_id=eq.${encodeURIComponent(user.id)}&select=id,nombre,pruebas,clasificacion_puesto,tiempo_total_min&limit=1`,
       );
       const ownedBattery = ownedBatteries[0];
       if (!ownedBattery)
@@ -226,7 +227,7 @@ export async function POST(request: Request) {
       const storedAssignments = asAssignments(ownedBattery.pruebas);
       const assignments = storedAssignments.map((assignment, index) => {
         return {
-          prueba_id: assignmentTestId(assignment),
+          prueba_id: currentAssignmentId(assignmentTestId(assignment)),
           orden: assignment.orden ?? assignment.order ?? index + 1,
           tiempo_limite_seg:
             assignment.tiempo_limite_seg ?? assignment.timeLimitSeconds ?? 900,
@@ -234,6 +235,21 @@ export async function POST(request: Request) {
       });
       if (!assignments.length)
         return jsonError("La batería no tiene pruebas asignadas.");
+      if (assignments.some(item => !batteryTestCatalog.some(test => test.id === item.prueba_id))) return jsonError("La batería requiere revisar sus pruebas antes de generar otra liga.");
+      const upgraded = storedAssignments.some((item, index) => assignmentTestId(item) !== assignments[index].prueba_id);
+      let activeBatteryId = ownedBattery.id;
+      const activeBatteryName = upgraded ? `${ownedBattery.nombre.slice(0, 190)} · v2` : ownedBattery.nombre;
+      if (upgraded) {
+        // La copia recibe el nuevo código; las sesiones previas siguen ligadas a su batería inmutable.
+        const copies = await identityRest<Array<{ id: string }>>(token, "baterias", {
+          method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({
+            reclutador_id: user.id, organization_id: workspace.organization_id, workspace_id: workspace.id,
+            nombre: activeBatteryName, clasificacion_puesto: ownedBattery.clasificacion_puesto,
+            tiempo_total_min: ownedBattery.tiempo_total_min, pruebas: assignments,
+          }),
+        });
+        activeBatteryId = copies[0].id;
+      }
       let nextCode = await identityRpc<string>(
         token,
         "micro_next_evaluation_code",
@@ -250,7 +266,7 @@ export async function POST(request: Request) {
               headers: { Prefer: "return=representation" },
               body: JSON.stringify({
                 codigo: code,
-                bateria_id: body.batteryId,
+                bateria_id: activeBatteryId,
                 reclutador_id: user.id,
                 organization_id: workspace.organization_id,
                 workspace_id: workspace.id,
@@ -261,8 +277,9 @@ export async function POST(request: Request) {
           return Response.json({
             session: {
               ...session[0],
-              baterias: { nombre: ownedBattery.nombre, pruebas: assignments },
+              baterias: { nombre: activeBatteryName, pruebas: assignments },
             },
+            upgraded,
             sharePath: candidateEvaluationPath(code, typeof session[0].access_token === "string" ? session[0].access_token : undefined),
           });
         } catch (error) {

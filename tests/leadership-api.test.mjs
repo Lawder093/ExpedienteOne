@@ -15,9 +15,20 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
   const recruiter = load("app/api/evaluaciones/recruiter/route.ts");
   const candidate = load("app/api/evaluaciones/sesion/route.ts");
   const pdfRoute = load("app/api/evaluaciones/pdf/route.ts");
-  const { batteryPresets, getClinicalTestIds } = load("lib/psychometric-battery-public.ts");
+  const { currentBatteryPresets: batteryPresets } = load("lib/psychometric-battery-public.ts");
   const { CATALOGO } = load("lib/evaluacion/motor.ts");
   const { CLAVES_RESPUESTAS } = load("lib/evaluacion/claves-respuesta.ts");
+  function answerSet(application) {
+    const canonical = {}, wire = {};
+    for (const item of application.items) {
+      const original = CATALOGO[item.sourceTestId].items.find(source => source.id === item.id);
+      const value = CLAVES_RESPUESTAS[item.sourceTestId]?.[item.id] ?? (original.tipo === "forced_choice" ? "C" : 3);
+      canonical[item.id] = value;
+      const label = original.opciones?.find(option => option.valor === value)?.etiqueta;
+      wire[item.id] = item.options?.find(option => option.label === label)?.value ?? value;
+    }
+    return { canonical, wire };
+  }
   const token = (await gateway.session(ids.professional)).access_token;
   const otherToken = (await gateway.session(ids.other)).access_token;
   const command = async (action, data) => (await asUser(gateway.db, ids.root, (tx) => tx.query("select micro_admin_command($1,$2) as result", [action, JSON.stringify(data)]))).rows[0].result;
@@ -34,7 +45,7 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       assert.equal((await postRecruiter({ action: "create-battery", tests: [{ prueba_id: "clinical-liderazgo_coordinacion_v1" }] }, otherToken)).status, 403);
     });
     await t.test("guarda las cuatro secciones y crea una única liga con token", async () => {
-      const preset = batteryPresets.find((p) => p.id === "liderazgo-coordinacion-sucursal");
+      const preset = batteryPresets.find((p) => p.id === "liderazgo-coordinacion-sucursal-v2");
       const response = await postRecruiter({ action: "create-battery", name: "Coordinación ficticia", classification: "custom", totalMinutes: preset.totalMinutes, tests: preset.tests });
       assert.equal(response.status, 200, await response.clone().text());
       const { battery } = await response.json();
@@ -84,12 +95,9 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
     });
     const complete = (values, extras = {}) => candidate.POST(request({ action: "complete", code: created.session.codigo, accessToken: created.session.access_token, sessionId: started.sessionId, responses: values, ...extras }, null, null, cookie));
     await t.test("rechaza omisiones, valores fuera de rango, ítems extra y timeout falso", async () => {
-      answers = {};
-      for (const id of getClinicalTestIds(started.battery.pruebas.map((a) => a.prueba_id))) {
-        for (const item of CATALOGO[id].items) answers[item.id] = CLAVES_RESPUESTAS[id]?.[item.id] ?? 3;
-      }
+      answers = answerSet(started).wire;
       assert.equal(Object.keys(answers).length, 120);
-      const missing = { ...answers }; delete missing.lc01;
+      const missing = { ...answers }; delete missing.lc01_v2;
       for (const [values, extras] of [[missing, {}], [missing, { timedOut: true }], [{ ...answers, lc01: "X" }, {}], [{ ...answers, pt01: 6 }, {}], [{ ...answers, extra: "B" }, {}]]) assert.equal((await complete(values, extras)).status, 400);
       assert.equal(gateway.objects.size, 0);
     });
@@ -108,9 +116,10 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       assert.equal(result.results.globalScore, 100);
       assert.equal(result.results.clinicalResult.ajusteGlobal, "no_aplica");
       const row = (await gateway.db.query("select estado,respuestas,resultados,pdf_path,pdf_hash from sesiones_evaluacion where id=$1", [started.sessionId])).rows[0];
-      assert.deepEqual(row.respuestas, answers);
+      assert.deepEqual(row.respuestas, answerSet(started).canonical);
       assert.equal(row.estado, "completado");
-      assert.equal(row.resultados.testDurationsSeconds.liderazgo_coordinacion_v1, 600);
+      assert.equal(row.resultados.testDurationsSeconds.liderazgo_coordinacion_v2, 600);
+      assert.equal(row.resultados.presentationVersion, 2);
       const pdf = gateway.objects.get(row.pdf_path).bytes;
       assert.equal(createHash("sha256").update(pdf).digest("hex"), row.pdf_hash);
       assert.equal((pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length, 6);
@@ -119,7 +128,7 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       assert.deepEqual(Buffer.from(await download.arrayBuffer()), pdf);
       assert.equal((await complete({ ...answers, lc01: "A" })).status, 409);
       assert.equal((await candidate.POST(request(startBody(), null, null, cookie))).status, 409);
-      assert.deepEqual((await gateway.db.query("select respuestas from sesiones_evaluacion where id=$1", [started.sessionId])).rows[0].respuestas, answers);
+      assert.deepEqual((await gateway.db.query("select respuestas from sesiones_evaluacion where id=$1", [started.sessionId])).rows[0].respuestas, answerSet(started).canonical);
     });
     await t.test("una aplicación vencida acepta datos parciales sin inventar un puntaje de liderazgo", async () => {
       const batteryResponse = await postRecruiter({ action: "create-battery", name: "Vencimiento sintético", totalMinutes: 1, tests: [{ prueba_id: "clinical-liderazgo_coordinacion_v1" }] });
@@ -127,8 +136,10 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       const { session } = await (await postRecruiter({ action: "create-session", batteryId: battery.id })).json();
       const initial = await candidate.POST(request({ action: "start", code: session.codigo, accessToken: session.access_token, name: "Parcial ficticio", age: 32 }));
       const partialCookie = initial.headers.get("set-cookie").split(";")[0];
+      const partialApplication = await initial.json();
+      const [partialItem, partialValue] = Object.entries(answerSet(partialApplication).wire)[0];
       await gateway.db.query("update sesiones_evaluacion set iniciado_en=now()-interval '2 minutes' where id=$1", [session.id]);
-      const response = await candidate.POST(request({ action: "complete", code: session.codigo, accessToken: session.access_token, sessionId: session.id, responses: { lc01: "B" } }, null, null, partialCookie));
+      const response = await candidate.POST(request({ action: "complete", code: session.codigo, accessToken: session.access_token, sessionId: session.id, responses: { [partialItem]: partialValue } }, null, null, partialCookie));
       assert.equal(response.status, 200, await response.clone().text());
       const { results } = await response.json();
       assert.equal(results.timedOut, true);
@@ -142,8 +153,7 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       const { session } = await (await postRecruiter({ action: "create-session", batteryId: battery.id })).json();
       const initial = await candidate.POST(request({ action: "start", code: session.codigo, accessToken: session.access_token, name: "Regresión ficticia", age: 32 }));
       const legacyCookie = initial.headers.get("set-cookie").split(";")[0];
-      const values = {};
-      for (const id of getClinicalTestIds(preset.tests.map((a) => a.testId))) for (const item of CATALOGO[id].items) values[item.id] = CLAVES_RESPUESTAS[id]?.[item.id] ?? item.opciones?.[0]?.valor ?? 3;
+      const values = answerSet(await initial.json()).wire;
       assert.equal(Object.keys(values).length, 204);
       const response = await candidate.POST(request({ action: "complete", code: session.codigo, accessToken: session.access_token, sessionId: session.id, responses: values }, null, null, legacyCookie));
       assert.equal(response.status, 200, await response.clone().text());
@@ -151,12 +161,12 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       const pdf = Buffer.from(await (await get(session.id, token, org.workspace_id)).arrayBuffer());
       assert.equal((pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length, 9);
     });
-    for (const [id, bank] of Object.entries(CATALOGO)) await t.test(`aplicación individual completa: ${id}`, async () => {
+    for (const [id, bank] of Object.entries(CATALOGO)) await t.test(`aplicación individual y actualización de versión: ${id}`, async () => {
       const { battery } = await (await postRecruiter({ action: "create-battery", name: "Individual sintética " + id, totalMinutes: 30, tests: [{ prueba_id: "clinical-" + id }] })).json();
       const { session } = await (await postRecruiter({ action: "create-session", batteryId: battery.id })).json();
       const initial = await candidate.POST(request({ action: "start", code: session.codigo, accessToken: session.access_token, name: "Individual ficticio", age: 32 }));
       const resume = initial.headers.getSetCookie().map((v) => v.split(";")[0]).join("; ");
-      const values = Object.fromEntries(bank.items.map((item) => [item.id, CLAVES_RESPUESTAS[id]?.[item.id] ?? (item.tipo === "forced_choice" ? "C" : 3)]));
+      const values = answerSet(await initial.json()).wire;
       // Tras conceder acceso, el servidor puede recibir solo las cookies de primera parte.
       const response = await candidate.POST(request({ action: "complete", code: session.codigo, sessionId: session.id, responses: values }, null, null, resume));
       assert.equal(response.status, 200, await response.clone().text());
@@ -169,6 +179,23 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       const pdf = Buffer.from(await (await get(session.id, token, org.workspace_id)).arrayBuffer());
       assert.equal((pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length, 3);
       assert.ok(pdf.toString("latin1").includes(Buffer.from("INTERPRETACIÓN", "latin1").toString("hex")));
+    });
+    await t.test("una liga v1 ya emitida conserva su banco y otra liga usa una copia v2 sin reescribir el histórico", async () => {
+      const assignments = [{ prueba_id: "clinical-habilidades_conocimientos", orden: 1, tiempo_limite_seg: 900 }];
+      const oldBattery = (await gateway.db.query("insert into baterias(nombre,reclutador_id,organization_id,workspace_id,clasificacion_puesto,tiempo_total_min,pruebas)values('Histórico QA',$1,$2,$3,'custom',30,$4) returning id", [ids.professional,org.id,org.workspace_id,JSON.stringify(assignments)])).rows[0];
+      const oldSession = (await gateway.db.query("insert into sesiones_evaluacion(codigo,bateria_id,reclutador_id,organization_id,workspace_id,estado)values('IB-900000',$1,$2,$3,$4,'creado') returning *", [oldBattery.id,ids.professional,org.id,org.workspace_id])).rows[0];
+      const upgraded = await (await postRecruiter({ action: "create-session", batteryId: oldBattery.id })).json();
+      assert.equal(upgraded.upgraded, true);
+      assert.notEqual(upgraded.session.bateria_id, oldBattery.id);
+      assert.equal(upgraded.session.baterias.pruebas[0].prueba_id, "clinical-habilidades_conocimientos_v2");
+      assert.deepEqual((await gateway.db.query("select pruebas from baterias where id=$1", [oldBattery.id])).rows[0].pruebas, assignments);
+      const start = await candidate.POST(request({action:"start",code:oldSession.codigo,accessToken:oldSession.access_token,name:"Histórico ficticio",age:32}));
+      const application = await start.json();
+      assert.equal(application.presentationVersion, 1);
+      const resume = start.headers.getSetCookie().map(v=>v.split(';')[0]).join('; ');
+      const response = await candidate.POST(request({action:"complete",code:oldSession.codigo,accessToken:oldSession.access_token,sessionId:oldSession.id,responses:CLAVES_RESPUESTAS.habilidades_conocimientos},null,null,resume));
+      assert.equal(response.status,200,await response.clone().text());
+      assert.equal((await response.json()).results.globalScore,100);
     });
     await t.test("el PDF exige sesión y permisos y bloquea servicios suspendidos", async () => {
       assert.equal((await get(started.sessionId)).status, 401);

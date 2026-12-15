@@ -1,10 +1,12 @@
 import type { EvaluationItem } from "@/lib/evaluation-items";
-import { assignmentTestId, calculateConfiguredBatteryResult, getBatteryItems, getClinicalTestIds, type BatteryAssignment } from "@/lib/psychometric-battery";
+import { assignmentTestId, calculateConfiguredBatteryResult, getClinicalTestIds, type BatteryAssignment } from "@/lib/psychometric-battery";
 import type { Respuesta } from "@/lib/evaluacion/motor";
 import { supabaseConfigurationError, supabaseIsConfigured, supabaseRest, supabaseStorageUpload } from "@/lib/supabase-rest";
 import { createEvaluationPdf } from "@/lib/evaluation-pdf";
 import { buildEvaluationPdfTests, createEvaluationFolioHash } from "@/lib/evaluation-pdf-data";
 import { candidateAccessCookieName } from "@/lib/candidate-access";
+import { evaluationPresentation } from "@/lib/evaluation-presentation";
+import { prepararClavesRevisadas } from "@/lib/evaluacion/claves-respuesta";
 
 type SecurityEventType = "refresh" | "tab_change" | "copy" | "paste" | "blur" | "right_click";
 type SessionRow = {
@@ -155,7 +157,8 @@ export async function POST(request: Request) {
       if (session.reanudacion_token && cookieToken !== session.reanudacion_token) return jsonError("La sesión pertenece a otro navegador.", 409);
 
       const testIds = session.baterias?.pruebas?.map(assignmentTestId).filter(Boolean) ?? [];
-      const assignedItems = getBatteryItems(testIds);
+      const presentation = await evaluationPresentation(testIds, session.id);
+      const assignedItems = presentation.items;
       const elapsedMs = session.iniciado_en ? Date.now() - Date.parse(session.iniciado_en) : Number.NaN;
       const timeLimitMs = (session.baterias?.tiempo_total_min ?? 240) * 60_000;
       const serverExpired = Number.isFinite(elapsedMs) && elapsedMs >= timeLimitMs;
@@ -166,7 +169,10 @@ export async function POST(request: Request) {
       const validationError = validateResponses(assignedItems, body.responses, timedOut);
       if (validationError) return jsonError(validationError);
 
-      const results = calculateConfiguredBatteryResult(testIds, body.responses);
+      const canonicalResponses = presentation.decode(body.responses);
+      if (presentation.version === 2) await prepararClavesRevisadas();
+      const presentationPatternCounts = presentation.version === 2 ? presentation.patterns(body.responses) : undefined;
+      const results = calculateConfiguredBatteryResult(testIds, canonicalResponses);
       const completedAt = new Date().toISOString();
       const maximumDurationSeconds = (session.baterias?.tiempo_total_min ?? 240) * 60;
       const testDurationsSeconds = Object.fromEntries(testIds.flatMap((assignmentId) => {
@@ -176,8 +182,8 @@ export async function POST(request: Request) {
           ? [[clinicalTestId, Math.round(duration)]]
           : [];
       }));
-      const finalResults = { ...results, timedOut, testDurationsSeconds };
-      const folioHash = await createEvaluationFolioHash({ code, candidateName: session.candidato_nombre, candidateAge: session.candidato_edad, candidateCompany: session.candidato_empresa, completedAt, responses: body.responses, results: finalResults });
+      const finalResults = { ...results, timedOut, testDurationsSeconds, presentationVersion: presentation.version, ...(presentationPatternCounts ? { presentationPatternCounts } : {}) };
+      const folioHash = await createEvaluationFolioHash({ code, candidateName: session.candidato_nombre, candidateAge: session.candidato_edad, candidateCompany: session.candidato_empresa, completedAt, responses: canonicalResponses, results: finalResults });
       const reportPdf = createEvaluationPdf({
         code,
         classification: session.baterias?.clasificacion_puesto,
@@ -189,7 +195,7 @@ export async function POST(request: Request) {
         globalScore: results.globalScore,
         dimensions: results.dimensions,
         executiveSummary: results.clinicalResult?.resumenEjecutivo,
-        tests: buildEvaluationPdfTests(results.clinicalResult?.resultadosPorPrueba, body.responses, testDurationsSeconds),
+        tests: buildEvaluationPdfTests(results.clinicalResult?.resultadosPorPrueba, canonicalResponses, testDurationsSeconds, presentationPatternCounts),
         interpretations: interpretationEntries(results),
         timedOut,
       });
@@ -211,7 +217,7 @@ export async function POST(request: Request) {
       const updated = await supabaseRest<Array<{ id: string }>>(`sesiones_evaluacion?id=eq.${encodeURIComponent(session.id)}&estado=eq.en_progreso${resumeFilter}`, {
         method: "PATCH",
         headers: { Prefer: "return=representation" },
-        body: JSON.stringify({ respuestas: body.responses, resultados: finalResults, estado: "completado", finalizado_en: completedAt, pdf_path: pdfPath, pdf_hash: pdfHash, ip_fin: requestIp(request) }),
+        body: JSON.stringify({ respuestas: canonicalResponses, resultados: finalResults, estado: "completado", finalizado_en: completedAt, pdf_path: pdfPath, pdf_hash: pdfHash, ip_fin: requestIp(request) }),
       });
       if (!updated?.[0]) return jsonError("La sesión ya fue finalizada por otra solicitud.", 409);
       return Response.json({ ok: true, results: { ...results, timedOut } });
@@ -220,7 +226,8 @@ export async function POST(request: Request) {
     if (session.estado === "completado") return jsonError("Este código ya fue utilizado.", 409);
     if (session.estado === "en_progreso") {
       if (session.reanudacion_token && cookieToken !== session.reanudacion_token) return jsonError("Esta evaluación ya está activa en otro navegador.", 409);
-      return Response.json({ sessionId: session.id, status: "en_progreso", resumed: true, startedAt: session.iniciado_en, battery: session.baterias });
+      const presentation = await evaluationPresentation(session.baterias?.pruebas?.map(assignmentTestId) ?? [], session.id);
+      return Response.json({ sessionId: session.id, status: "en_progreso", resumed: true, startedAt: session.iniciado_en, battery: session.baterias, items: presentation.items, presentationVersion: presentation.version }, { headers: { "Cache-Control": "no-store" } });
     }
     if (session.estado !== "creado") return jsonError("La sesión no está disponible.", 409);
 
@@ -230,6 +237,8 @@ export async function POST(request: Request) {
     if (!candidateName || candidateName.length > 160) return jsonError("Escribe un nombre válido.");
     if (!Number.isInteger(candidateAge) || candidateAge < 14 || candidateAge > 100) return jsonError("La edad debe estar entre 14 y 100.");
     if (candidateCompany.length > 200) return jsonError("La empresa no puede superar 200 caracteres.");
+
+    const presentation = await evaluationPresentation(session.baterias?.pruebas?.map(assignmentTestId) ?? [], session.id);
 
     const newResumeToken = crypto.randomUUID();
     const startedAt = new Date().toISOString();
@@ -251,7 +260,7 @@ export async function POST(request: Request) {
     const headers = new Headers({ "Cache-Control": "no-store" });
     if (hasResumeColumn) headers.append("Set-Cookie", resumeCookie(cookieName, newResumeToken));
     if (session.access_token) headers.append("Set-Cookie", resumeCookie(accessCookieName, session.access_token));
-    return Response.json({ sessionId: session.id, status: "en_progreso", startedAt, battery: session.baterias }, { headers });
+    return Response.json({ sessionId: session.id, status: "en_progreso", startedAt, battery: session.baterias, items: presentation.items, presentationVersion: presentation.version }, { headers });
   } catch (error) {
     return jsonError(error instanceof Error ? error.message : "No se pudo procesar la sesión.", 500);
   }
