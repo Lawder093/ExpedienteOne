@@ -9,6 +9,7 @@ import { asUser, ids } from "../tests/ecosystem-db.mjs";
 import { applyFullTestBattery, fullTestOrder } from "../tests/evaluation-browser-flow.mjs";
 import { launchFirefoxWebDriver } from "../tests/firefox-webdriver.mjs";
 import { createTsLoader } from "../tests/load-typescript.mjs";
+import { verifyLaboratoryUI } from "../tests/laboratory-browser-flow.mjs";
 const load = createTsLoader();
 const { currentAssignmentId } = load("lib/evaluacion/revisiones.ts");
 const revisedOrder = fullTestOrder.map(id => currentAssignmentId(id).replace(/^clinical-/, ""));
@@ -56,6 +57,13 @@ try {
     browser = name === "Firefox-desktop" && process.env.E2E_GECKODRIVER
       ? await launchFirefoxWebDriver({ executablePath: process.env.E2E_GECKODRIVER, ignoreHTTPSErrors: tls, viewport: options.viewport })
       : await engine.launch({ headless: true, executablePath });
+    // El Auth simulado usa HTTP de loopback. WebKit bloquea ese transporte desde
+    // HTTPS; el recorrido privado de UI se ejecuta aparte con ambos en HTTP local.
+    if (process.env.E2E_LAB_ONLY === "1") {
+      await verifyLaboratoryUI({browser,gateway,app,out,organization:org,batteryId:battery.id,token,writeFile});
+      report.profiles.push({name,version:browser.version(),laboratoryOnly:true,errors:[],checks:["Laboratorio: editor, revisiones, simulación, estadísticas, 320/390/768px, permisos y retiro sin uso"]});
+      await browser.close();browser=null;continue;
+    }
     const context = await browser.newContext({ ...options, reducedMotion: "reduce", ignoreHTTPSErrors: tls }), page = await context.newPage(), errors = [], checks = [];
     debug = page; page.on("pageerror", (e) => errors.push(e.message));
     const applied = await applyFullTestBattery(page, app + sharePath, { order: revisedOrder, name: "QA ficticia " + name, screenshot: out + "/" + name + ".png", check: (s) => { checks.push(s); console.log(name + " OK " + s); } });
@@ -70,13 +78,12 @@ try {
     assert.equal((pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length, 10);
     assert.equal(pdf.toString("latin1").split(Buffer.from("INTERPRETACIÓN", "latin1").toString("hex")).length - 1, 8);
     await writeFile(out + "/" + name + ".pdf", pdf);
-    if (name === "Chrome-desktop") {
+    if (name === "Chrome-desktop" && process.env.E2E_CANDIDATE_ONLY!=="1") {
       const rootSession = await gateway.session(ids.root);
       const admin = await browser.newContext({viewport:{width:1440,height:1000},ignoreHTTPSErrors:tls,reducedMotion:"reduce"});
       await admin.addInitScript(({session,key})=>localStorage.setItem(key,JSON.stringify(session)), {session:rootSession,key:`microrealidades:microhub:auth:${gateway.origin}`});
       const rootPage = await admin.newPage(); rootPage.on("pageerror",e=>errors.push(e.message));
-      await rootPage.goto(app+'/microhub/admin');
-      await rootPage.getByRole('button',{name:'Fiabilidad · Interno',exact:true}).click();
+      await rootPage.goto(app+'/microtalento?seccion=fiabilidad');
       await rootPage.getByRole('heading',{name:/Fiabilidad y/}).waitFor();
       const qaFile = out+'/informe-sintetico.pdf'; await writeFile(qaFile,pdf);
       await rootPage.getByLabel(/Archivo ·/).setInputFiles(qaFile);
@@ -96,12 +103,16 @@ try {
       await rootPage.getByRole('button',{name:'Descargar informe interno',exact:true}).click(); await denied;
       await rootPage.getByRole('alert').filter({hasText:/reservada a superadministración/}).waitFor();
       await gateway.db.query('update microhub_admins set is_active=true where user_id=$1',[ids.root]);
-      await admin.close(); checks.push('Fiabilidad: carga y descarga privadas, 320px, revocación y bloqueo a visitantes/profesionales');
+      await admin.close();
+      await verifyLaboratoryUI({browser,gateway,app,out,organization:org,batteryId:battery.id,token,writeFile});
+      checks.push('Laboratorio: versiones, muestras, estadísticas, móvil 320/390/768px y retiro sin uso');
+      checks.push('Fiabilidad: carga y descarga privadas, 320px, revocación y bloqueo a visitantes/profesionales');
       console.log(name+' OK Fiabilidad privada y responsive verificada');
     }
+    console.log(name+" page errors: "+JSON.stringify(errors));
     assert.deepEqual(errors, []);
     report.profiles.push({ name, version: browser.version(), checks, errors, totalItems: 234, tests: 8, pdfPages: 10, expectedScores: true });
-    await browser.close(); browser = null;
+    await Promise.race([browser.close(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("El navegador no confirmó su cierre")),15000))]); browser = null;
   }
 } catch (error) { report.failure = error.message; if (debug) { await debug.screenshot({ path: out + "/failure.png", fullPage: true }).catch(() => {}); await writeFile(out + "/failure.txt", await debug.locator("body").innerText().catch(() => "")); } throw error;
 } finally { if (browser) await browser.close(); server.kill("SIGTERM"); await new Promise((r) => server.exitCode !== null ? r() : server.once("exit", r)); if (proxy) await new Promise((r) => proxy.close(r)); await gateway.close(); await writeFile(out + "/report.json", JSON.stringify(report, null, 2)); await writeFile(out + "/next-server.log", logs.join("")); }

@@ -61,10 +61,19 @@ export async function applyFullTestBattery(page, link, { name, check = () => {},
       return item.opciones ? display.labels.indexOf(text) : Number(value) - 1;
     });
     assert.ok(indices.every((i) => i >= 0));
+    if(section===0)await page.evaluate(()=>{window.__qaProgressFetch=window.fetch;window.fetch=function(input,init){if(init?.body&&JSON.parse(init.body).action==="progress")return Promise.reject(new TypeError("QA avance sin conexión"));return window.__qaProgressFetch.call(this,input,init);};});
     await questions.first().locator("label").nth(indices[0]).click();
     if (section === 0) {
+      await page.getByText("No se pudo respaldar el último avance. Conserva esta pestaña abierta y revisa tu conexión.",{exact:true}).waitFor();
+      assert.equal(await page.evaluate(()=>{const e=new Event("beforeunload",{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;}),true);
+      await page.evaluate(()=>{window.fetch=window.__qaProgressFetch;});
+      check("fallo de autoguardado visible y cierre de avance sin respaldo advertido");
       for (let i = 1; i < 5; i++) await questions.nth(i).locator("label").nth(indices[i]).click();
+      await page.getByText("Avance respaldado en el servidor · 5 respuestas.",{exact:true}).waitFor();
+      assert.equal(await page.evaluate(()=>{const e=new Event("beforeunload",{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;}),false);
+      await page.evaluate(code=>sessionStorage.removeItem(`microrealidades:super-bateria:draft:${code}`),code);
       await page.reload(); await enter();
+      check("avance de cinco respuestas recuperado del servidor sin borrador local");
       assert.equal(await page.locator(".super-battery-dimension input:checked").count(), 5);
       assert.deepEqual(await questions.evaluateAll(nodes => nodes.map(node => ({prompt:node.querySelector('h5').textContent,labels:[...node.querySelectorAll('label')].map(label=>label.textContent.replace(/\s+/g,' ').trim())}))), displayed);
     }

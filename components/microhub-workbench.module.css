@@ -1,6 +1,9 @@
 .root {
   scroll-margin-top: 110px;
+  min-width: 0;
 }
+.mobileTools{display:none}
+.internalEntry{padding:12px 24px;color:#ffffffb8;font-size:12px;border-bottom:1px solid #ffffff20;line-height:1.5}
 .account {
   text-align: right;
   display: flex;
@@ -46,10 +49,12 @@
 }
 .workspace {
   grid-template-columns: 210px minmax(0, 1fr);
+  min-width: 0;
 }
 .panel {
   padding: 28px;
   overflow-wrap: anywhere;
+  min-width: 0;
 }
 .workspacePicker {
   padding: 20px 12px;
@@ -183,6 +188,14 @@
   }
 }
 @media (max-width: 700px) {
+  .root :global(.preview-tools nav),.root :global(.preview-tools-heading){display:none}
+  .mobileTools{display:grid;gap:8px;padding:8px 4px;color:#fff;font-size:14px}
+  .mobileTools select{width:100%;min-width:0;min-height:48px;background:#242832;color:#fff;border:1px solid #ffffff55;border-radius:12px;padding:10px;font-size:16px}
+  .root :global(.preview-tabs){scroll-padding:12px}
+  .root :global(.preview-window-heading){overflow-wrap:anywhere}
+  .root :global(.preview-panel-path){gap:10px;flex-wrap:wrap;font-size:12px}
+  .panel :global(.super-battery-admin-grid>section){padding:20px 0}
+  .panel :global(.super-battery-small-action){white-space:normal;overflow-wrap:anywhere}
   .account {
     text-align: left;
     justify-content: flex-start;

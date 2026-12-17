@@ -1111,6 +1111,27 @@ footer{min-height:670px;padding:90px 5vw 45px;position:relative;display:flex;fle
  .blog-reading-paper .back-link{margin-bottom:35px;min-height:44px;align-content:center}
 }
 
+/* Microtalento: retiro lógico de ligas sin uso y controles móviles legibles. */
+.microtalento-intro{display:block;min-height:0;padding:38px 5vw 12px}.microtalento-intro h1{font-size:clamp(46px,7vw,82px);line-height:1;margin:16px 0}.microtalento-intro>p:last-child{max-width:65ch;font-size:18px;line-height:1.6}
+.microtalento-page .microhub-preview-section{padding-top:28px}.microtalento-page .preview-heading h2{font-size:clamp(30px,4vw,46px);line-height:1.05}
+.talent-withdrawn-filter{display:flex!important;align-items:center;gap:12px;font-size:14px;margin:14px 0}
+.talent-withdrawn-filter input{width:20px!important;height:20px;min-height:20px;accent-color:var(--blue)}
+.talent-withdraw-confirm{padding:16px;border:1px solid #10111440;border-radius:14px;max-width:100%;background:#fff7}
+.talent-withdraw-confirm p{margin:0 0 12px}
+.talent-report-access{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:18px;border:1px solid #10111430;border-radius:18px;background:linear-gradient(120deg,#227b9c10,#dd316d0c);margin:24px 0}
+.talent-report-access>div{min-width:0}.talent-report-access strong{font-size:18px}.talent-report-access p{font-size:14px;line-height:1.5;margin:6px 0 0}
+.talent-report-access button{white-space:normal;min-height:48px;text-align:left}
+@media(max-width:700px){
+ .microhub-page .root-dashboard,.microhub-page .root-dashboard-heading,.microhub-page .root-form-grid,.microhub-page .ecosystem-admin-form,.microhub-page .root-blog-form fieldset{min-width:0;max-width:100%}
+ .microhub-page .root-dashboard-heading{flex-wrap:wrap;gap:18px}
+ .microhub-page .root-form-grid{grid-template-columns:minmax(0,1fr)}
+ .microhub-page .ecosystem-tabs{gap:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .microhub-page .ecosystem-tabs button{white-space:normal;min-width:0;min-height:48px;line-height:1.4}
+ .super-battery-quiz .super-battery-likert{grid-template-columns:minmax(0,1fr)}
+ .super-battery-quiz .super-battery-likert label{grid-template-columns:30px minmax(0,1fr);align-items:center;justify-items:start;min-height:52px;padding:12px 14px;text-align:left}
+ .super-battery-quiz .super-battery-likert small{font-size:14px}
+}
+
 /* Ecosystem Core: mismos tokens y controles de Microrealidades. */
 .ecosystem-workspace{display:grid;gap:10px;max-width:720px;margin:30px 0;font:12px/1.6 monospace}
 .editorial-filters{display:flex;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:32px}

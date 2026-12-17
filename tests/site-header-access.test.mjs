@@ -18,11 +18,11 @@ function MockLink(props) {
   return React.createElement("a", attributes);
 }
 
-function headerMarkup(auth) {
+function headerMarkup(auth, pathname="/") {
   const compiledModule = { exports: {} };
   const load = (name) => {
     if (name === "next/link") return MockLink;
-    if (name === "next/navigation") return { usePathname: () => "/" };
+    if (name === "next/navigation") return { usePathname: () => pathname };
     if (name === "@/components/microhub-auth-provider") return { useMicrohubAuth: () => auth };
     return require(name);
   };
@@ -41,5 +41,13 @@ for (const [state, auth] of [
     assert.match(html, /<a[^>]*href="\/ingresar"[^>]*class="access-entry-button"[^>]*>Ingresar<\/a>/);
     assert.match(html, /aria-label="Navegación principal"/);
     assert.match(html, /aria-controls="site-navigation"/);
+    assert.match(html, /href="\/microhub"[^>]*>MicroHub<\/a><a[^>]*href="\/microtalento"[^>]*>Microtalento<\/a>/);
   });
 }
+test("Microtalento y las ligas de candidatos resaltan su entrada en el navbar",()=>{
+  for(const path of ["/microtalento","/evaluaciones","/evaluacion/IB-QA/acceso/token"]){
+    const html=headerMarkup({loading:false,session:null},path);
+    assert.match(html,/<a[^>]*href="\/microtalento"[^>]*aria-current="page"[^>]*>/);
+    assert.doesNotMatch(html,/<a[^>]*href="\/microhub"[^>]*aria-current="page"[^>]*>/);
+  }
+});

@@ -24,7 +24,7 @@ export function microhubReturnPath(value: string | null): string {
   if (!value || /[\\\u0000-\u001f]/.test(value)) return "/microhub";
   try {
     const url = new URL(value, "https://microhub.local");
-    if (url.origin !== "https://microhub.local" || !(["/microhub", "/micro-id"].some((root) => url.pathname === root || url.pathname.startsWith(`${root}/`)) || url.pathname === "/publicaciones/gestor")) return "/microhub";
+    if (url.origin !== "https://microhub.local" || !(["/microhub", "/microtalento", "/micro-id"].some((root) => url.pathname === root || url.pathname.startsWith(`${root}/`)) || url.pathname === "/publicaciones/gestor")) return "/microhub";
     return `${url.pathname}${url.search}${url.hash}`;
   } catch { return "/microhub"; }
 }

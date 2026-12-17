@@ -90,8 +90,20 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       cookie = response.headers.get("set-cookie").split(";")[0];
       assert.equal(started.battery.pruebas.length, 4);
       assert.equal((await candidate.POST(request(startBody()))).status, 409);
-      assert.equal((await candidate.POST(request(startBody(), null, null, cookie))).status, 200);
+      assert.equal((await candidate.POST(request({...startBody(),name:"Otro candidato ficticio"}, null, null, cookie))).status, 200);
+      assert.notEqual((await gateway.db.query("select candidato_nombre from sesiones_evaluacion where id=$1",[started.sessionId])).rows[0].candidato_nombre,"Otro candidato ficticio");
       assert.equal((await get(started.sessionId, token, org.workspace_id)).status, 409);
+    });
+    await t.test("avance respaldado, privacidad, recuperación y concurrencia sin sobrescribir",async()=>{
+      const partial=Object.fromEntries(Object.entries(answerSet(started).wire).slice(0,3));
+      const progress=(values,revision,c=cookie)=>candidate.POST(request({action:"progress",code:created.session.codigo,accessToken:created.session.access_token,sessionId:started.sessionId,responses:values,draftRevision:revision},null,null,c));
+      assert.equal((await progress(partial,0,"")).status,409);
+      assert.equal((await progress({...partial,extra:"X"},0)).status,400);
+      const result=await progress(partial,0);assert.equal(result.status,200,await result.clone().text());assert.equal((await result.json()).draftRevision,1);
+      assert.equal((await progress({},0)).status,409);
+      const resumed=await (await candidate.POST(request(startBody(),null,null,cookie))).json();assert.deepEqual(resumed.draftResponses,partial);assert.equal(resumed.draftRevision,1);
+      await assert.rejects(asUser(gateway.db,ids.professional,tx=>tx.query("select * from micro_candidate_drafts")));
+      const attempts=await Promise.all([progress(partial,1),progress(partial,1)]);assert.equal(attempts.filter(r=>r.status===200).length,1);
     });
     const complete = (values, extras = {}) => candidate.POST(request({ action: "complete", code: created.session.codigo, accessToken: created.session.access_token, sessionId: started.sessionId, responses: values, ...extras }, null, null, cookie));
     await t.test("rechaza omisiones, valores fuera de rango, ítems extra y timeout falso", async () => {
@@ -108,6 +120,7 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
         assert.equal((await complete(answers)).status, 503);
       } finally { globalThis.fetch = fetchOriginal; }
       assert.equal((await gateway.db.query("select estado from sesiones_evaluacion where id=$1", [started.sessionId])).rows[0].estado, "en_progreso");
+      assert.deepEqual((await gateway.db.query("select responses from micro_candidate_drafts where session_id=$1",[started.sessionId])).rows[0].responses,answers);
     });
     await t.test("califica en servidor, conserva respuestas y almacena un PDF íntegro de seis páginas", async () => {
       const response = await complete(answers, { globalScore: 1, testDurationsSeconds: Object.fromEntries(started.battery.pruebas.map((a) => [a.prueba_id, 600])) });
@@ -130,6 +143,16 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       assert.equal((await candidate.POST(request(startBody(), null, null, cookie))).status, 409);
       assert.deepEqual((await gateway.db.query("select respuestas from sesiones_evaluacion where id=$1", [started.sessionId])).rows[0].respuestas, answerSet(started).canonical);
     });
+    await t.test("la base impide reasignar, sobrescribir o borrar el histórico incluso con un error de servidor",async()=>{
+      for(const query of ["update sesiones_evaluacion set candidato_nombre='Cambio no permitido' where id=$1","update sesiones_evaluacion set respuestas='{}' where id=$1","delete from sesiones_evaluacion where id=$1"] )await assert.rejects(gateway.db.query(query,[started.sessionId]));
+      const row=(await gateway.db.query("select bateria_id from sesiones_evaluacion where id=$1",[started.sessionId])).rows[0];
+      await assert.rejects(gateway.db.query("delete from baterias where id=$1",[row.bateria_id]));
+      await assert.rejects(gateway.db.query("update baterias set pruebas='[]' where id=$1",[row.bateria_id]));
+      assert.deepEqual((await gateway.db.query("select respuestas from sesiones_evaluacion where id=$1",[started.sessionId])).rows[0].respuestas,answerSet(started).canonical);
+      const original=gateway.objects.get((await gateway.db.query("select pdf_path from sesiones_evaluacion where id=$1",[started.sessionId])).rows[0].pdf_path);
+      const bytes=original.bytes;original.bytes=Buffer.from("corrupted");
+      try{const download=await get(started.sessionId,token,org.workspace_id);assert.equal(download.status,200);assert.equal(Buffer.from(await download.arrayBuffer()).subarray(0,5).toString(),"%PDF-");}finally{original.bytes=bytes;}
+    });
     await t.test("una aplicación vencida acepta datos parciales sin inventar un puntaje de liderazgo", async () => {
       const batteryResponse = await postRecruiter({ action: "create-battery", name: "Vencimiento sintético", totalMinutes: 1, tests: [{ prueba_id: "clinical-liderazgo_coordinacion_v1" }] });
       const { battery } = await batteryResponse.json();
@@ -138,8 +161,8 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       const partialCookie = initial.headers.get("set-cookie").split(";")[0];
       const partialApplication = await initial.json();
       const [partialItem, partialValue] = Object.entries(answerSet(partialApplication).wire)[0];
-      await gateway.db.query("update sesiones_evaluacion set iniciado_en=now()-interval '2 minutes' where id=$1", [session.id]);
-      const response = await candidate.POST(request({ action: "complete", code: session.codigo, accessToken: session.access_token, sessionId: session.id, responses: { [partialItem]: partialValue } }, null, null, partialCookie));
+      const actualNow=Date.now;let response;
+      try{Date.now=()=>actualNow()+120_000;response=await candidate.POST(request({action:"complete",code:session.codigo,accessToken:session.access_token,sessionId:session.id,responses:{[partialItem]:partialValue}},null,null,partialCookie));}finally{Date.now=actualNow;}
       assert.equal(response.status, 200, await response.clone().text());
       const { results } = await response.json();
       assert.equal(results.timedOut, true);
@@ -196,6 +219,25 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       const response = await candidate.POST(request({action:"complete",code:oldSession.codigo,accessToken:oldSession.access_token,sessionId:oldSession.id,responses:CLAVES_RESPUESTAS.habilidades_conocimientos},null,null,resume));
       assert.equal(response.status,200,await response.clone().text());
       assert.equal((await response.json()).results.globalScore,100);
+    });
+    await t.test("dos navegadores no pueden adjudicarse la misma liga y dos envíos no sobrescriben",async()=>{
+      const {battery}=await (await postRecruiter({action:"create-battery",name:"Carrera sintética",tests:[{prueba_id:"clinical-personalidad_trabajo"}]})).json();
+      const {session}=await (await postRecruiter({action:"create-session",batteryId:battery.id})).json();
+      const starts=await Promise.all(["Persona sintética A","Persona sintética B"].map(name=>candidate.POST(request({action:"start",code:session.codigo,accessToken:session.access_token,name,age:32}))));
+      assert.equal(starts.filter(r=>r.status===200).length,1);assert.equal(starts.filter(r=>r.status===409).length,1);
+      const winner=starts.find(r=>r.status===200),cookie=winner.headers.get("set-cookie").split(";")[0],app=await winner.json();
+      const payloads=[1,5].map(value=>Object.fromEntries(app.items.map(i=>[i.id,value])));
+      const submissions=await Promise.all(payloads.map(responses=>candidate.POST(request({action:"complete",code:session.codigo,accessToken:session.access_token,sessionId:session.id,responses},null,null,cookie))));
+      assert.equal(submissions.filter(r=>r.status===200).length,1);assert.equal(submissions.filter(r=>r.status===409).length,1);
+      const saved=(await gateway.db.query("select respuestas,pdf_path,pdf_hash from sesiones_evaluacion where id=$1",[session.id])).rows[0];assert.deepEqual(saved.respuestas,payloads[submissions.findIndex(r=>r.status===200)]);
+      assert.equal(createHash("sha256").update(gateway.objects.get(saved.pdf_path).bytes).digest("hex"),saved.pdf_hash);
+    });
+    await t.test("25 ligas concurrentes conservan folios y secretos únicos sin reutilización",async()=>{
+      const {battery}=await (await postRecruiter({action:"create-battery",name:"Ligas masivas sintéticas",tests:[{prueba_id:"clinical-personalidad_trabajo"}]})).json();
+      const responses=await Promise.all(Array.from({length:25},()=>postRecruiter({action:"create-session",batteryId:battery.id})));
+      assert.ok(responses.every(r=>r.status===200));const rows=await Promise.all(responses.map(r=>r.json()));
+      assert.equal(new Set(rows.map(r=>r.session.codigo)).size,25);assert.equal(new Set(rows.map(r=>r.session.access_token)).size,25);assert.equal(new Set(rows.map(r=>r.session.id)).size,25);
+      assert.ok(rows.every(r=>r.session.estado==="creado"));
     });
     await t.test("el PDF exige sesión y permisos y bloquea servicios suspendidos", async () => {
       assert.equal((await get(started.sessionId)).status, 401);

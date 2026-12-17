@@ -410,6 +410,10 @@ export function createEvaluationPdf(report: EvaluationPdfReport) {
   tests.forEach((test, index) => pages.push(makeTestPage(test, index + 1, index + 2, pageCount)));
   pages.push(makeMethodPage(pageCount, pageCount, tests));
 
+  return serializePdfPages(pages);
+}
+
+function serializePdfPages(pages:string[][]){
   const pageObjectIds = pages.map((_, index) => 5 + index * 2);
   const contentObjectIds = pages.map((_, index) => 6 + index * 2);
   const objects = [
@@ -433,4 +437,24 @@ export function createEvaluationPdf(report: EvaluationPdfReport) {
   const xrefOffset = pdf.length;
   pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map((offset) => `${String(offset).padStart(10, "0")} 00000 n `).join("\n")}\ntrailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
   return new TextEncoder().encode(pdf);
+}
+
+/** Ficha separada y paginada: no modifica ni vuelve a calificar la evaluación. */
+export function createContactSheetPdf(code:string,revision:number,fields:Array<{label:string;value:string}>){
+ const pages:string[][]=[[]];let ops=pages[0],y=650;
+ const next=()=>{ops=[];pages.push(ops);y=650;};
+ for(const field of fields){
+  if(y<120)next();
+  ops.push(textCommand(field.label,LEFT,y,11,DARK,true));y-=19;
+  for(const paragraph of (field.value||"Sin información registrada").split(/\n/)){
+   for(const line of wrapText(paragraph.replace(/(\S{80})(?=\S)/g,"$1 "),91)){
+    if(y<85)next();ops.push(textCommand(line,LEFT,y,10));y-=15;
+   }
+  }
+  y-=17;
+ }
+ pages.forEach((page,i)=>{page.unshift(rectCommand(LEFT,756,36,3,PINK),textCommand("MICROREALIDADES · MICROTALENTO",LEFT,737,10),lineCommand(LEFT,725,560,725),textCommand("Ficha de contacto",LEFT,700,19),textCommand(`${code} · Revisión ${revision} · Notas de reclutamiento`,LEFT,681,9,MUTED));
+  // Contenido inicia debajo del subtítulo y cada página conserva márgenes de lectura.
+  page.push(lineCommand(LEFT,48,560,48),textCommand("Confidencial · No modifica el reporte psicométrico original",LEFT,32,8,MUTED),textCommand(`${i+1}/${pages.length}`,530,32,8,MUTED));});
+ return serializePdfPages(pages);
 }

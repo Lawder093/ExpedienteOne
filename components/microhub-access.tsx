@@ -15,10 +15,10 @@ export function MicrohubAccount() {
   </div>;
 }
 
-export function MicrohubAccess({ children }: { children: ReactNode }) {
+export function MicrohubAccess({ children, product="MicroHub" }: { children: ReactNode; product?: string }) {
   const { session, loading } = useMicrohubAuth();
   const pathname = usePathname();
   if (loading) return <section className="hub-section" aria-busy="true"><p>Preparando tu espacio…</p></section>;
-  if (!session) return <section className="hub-section"><div className="hub-section-heading"><p className="section-label">Tu espacio profesional</p><h2>Entra a tu <em>Microhub.</em></h2><p>Inicia sesión o crea tu cuenta para usar estas herramientas.</p><div className="microhub-account-actions"><Link prefetch={false} className="access-entry-button" href={`/ingresar?next=${encodeURIComponent(pathname)}`} onClick={(event) => { if (pathname === "/micro-id/invitacion") { event.preventDefault(); window.location.assign(`/ingresar?next=${encodeURIComponent(pathname + window.location.search)}`); } }}>Ingresar</Link></div></div></section>;
+  if (!session) return <section className="hub-section"><div className="hub-section-heading"><p className="section-label">Tu espacio profesional</p><h2>Entra a tu <em>{product}.</em></h2><p>Inicia sesión o crea tu cuenta para usar estas herramientas.</p><div className="microhub-account-actions"><Link prefetch={false} className="access-entry-button" href={`/ingresar?next=${encodeURIComponent(pathname)}`} onClick={(event) => { if (pathname === "/micro-id/invitacion" || pathname === "/microtalento") { event.preventDefault(); window.location.assign(`/ingresar?next=${encodeURIComponent(pathname + window.location.search)}`); } }}>Ingresar</Link></div></div></section>;
   return <Fragment key={session.user.id}>{children}</Fragment>;
 }

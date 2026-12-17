@@ -108,7 +108,7 @@ export function ModuleCatalog() {
                 prefetch={false}
                 className="hub-card"
                 key={module.id}
-                href={module.route}
+                href={module.id === "microtalento" ? "/microtalento" : module.route}
               >
                 {content}
               </Link>

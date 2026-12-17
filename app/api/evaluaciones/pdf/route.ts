@@ -22,6 +22,7 @@ type SessionReport = {
   respuestas: Record<string, Respuesta> | null;
   baterias: { clasificacion_puesto?: string } | null;
   pdf_path: string | null;
+  pdf_hash: string | null;
   resultados: {
     globalScore?: number | null;
     dimensions?: Array<{
@@ -55,7 +56,7 @@ export async function GET(request: Request) {
       return Response.json({ error: "Falta la sesión." }, { status: 400 });
     const sessions = await identityRest<SessionReport[]>(
       token,
-      `sesiones_evaluacion?workspace_id=eq.${workspace.id}&id=eq.${encodeURIComponent(sessionId)}&select=codigo,estado,candidato_nombre,candidato_edad,candidato_empresa,respuestas,resultados,pdf_path,finalizado_en,baterias!sesiones_evaluacion_bateria_id_fkey(clasificacion_puesto)&limit=1`,
+      `sesiones_evaluacion?workspace_id=eq.${workspace.id}&id=eq.${encodeURIComponent(sessionId)}&select=codigo,estado,candidato_nombre,candidato_edad,candidato_empresa,respuestas,resultados,pdf_path,pdf_hash,finalizado_en,baterias!sesiones_evaluacion_bateria_id_fkey(clasificacion_puesto)&limit=1`,
     );
     const session = sessions[0];
     if (!session)
@@ -75,7 +76,13 @@ export async function GET(request: Request) {
     };
     if (session.pdf_path) {
       try {
-        return new Response(await supabaseStorageDownload(session.pdf_path), {
+        const bytes=await supabaseStorageDownload(session.pdf_path);
+        if(session.pdf_hash&&/^[a-f0-9]{64}$/i.test(session.pdf_hash)){
+          const digest=await crypto.subtle.digest("SHA-256",bytes);
+          const hash=Array.from(new Uint8Array(digest)).map(v=>v.toString(16).padStart(2,"0")).join("");
+          if(hash!==session.pdf_hash)throw new Error("El archivo no coincide con su huella.");
+        }
+        return new Response(bytes, {
           headers,
         });
       } catch {

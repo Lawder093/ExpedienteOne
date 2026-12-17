@@ -8,7 +8,8 @@ import { useEffect, useRef, useState } from "react";
 const navigation = [
   { label: "Inicio", href: "/" },
   { label: "Proyectos", href: "/proyectos" },
-  { label: "Microhub", href: "/microhub" },
+  { label: "MicroHub", href: "/microhub" },
+  { label: "Microtalento", href: "/microtalento" },
   { label: "Publicaciones", href: "/publicaciones" },
 ];
 
@@ -61,7 +62,7 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
       <nav id="site-navigation" aria-label="Navegación principal" aria-busy={loading}>
         {/* El acceso permanece visible; la vista unificada reconoce las sesiones abiertas. */}
         {links.map((item) => {
-          const active = pathname === item.href || (item.href !== "/" && pathname?.startsWith(`${item.href}/`)) || (item.href === "/microhub" && (pathname === "/evaluaciones" || pathname?.startsWith("/evaluacion/")));
+          const active = pathname === item.href || (item.href !== "/" && pathname?.startsWith(`${item.href}/`)) || (item.href === "/microtalento" && (pathname === "/evaluaciones" || pathname?.startsWith("/evaluacion/")));
           return <Link prefetch={false} key={item.href} href={item.href} className={item.href === "/ingresar" ? "access-entry-button" : undefined} aria-current={active ? "page" : undefined} onClick={() => setMenuOpen(false)}>{item.label}</Link>;
         })}
       </nav>

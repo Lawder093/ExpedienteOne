@@ -20,8 +20,7 @@ try {
     const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
     await context.addInitScript(({session,key})=>localStorage.setItem(key,JSON.stringify(session)),{session,key:`microrealidades:microhub:auth:${gateway.origin}`});
     const page=await context.newPage(); const errors=[];page.on('pageerror',error=>errors.push(error.message));
-    await page.goto(app+'/microhub/admin');
-    await page.getByRole('button',{name:'Fiabilidad · Interno',exact:true}).click();
+    await page.goto(app+'/microtalento?seccion=fiabilidad');
     await page.getByRole('button',{name:'Descargar informe interno',exact:true}).waitFor();
     assert.equal(await page.locator('#reliability-heading').count(),1);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

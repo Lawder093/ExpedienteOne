@@ -1,7 +1,7 @@
 import type { EvaluationItem } from "@/lib/evaluation-items";
 import { assignmentTestId, calculateConfiguredBatteryResult, getClinicalTestIds, type BatteryAssignment } from "@/lib/psychometric-battery";
 import type { Respuesta } from "@/lib/evaluacion/motor";
-import { supabaseConfigurationError, supabaseIsConfigured, supabaseRest, supabaseStorageUpload } from "@/lib/supabase-rest";
+import { SupabaseRestError, supabaseConfigurationError, supabaseIsConfigured, supabaseRest, supabaseStorageUpload } from "@/lib/supabase-rest";
 import { createEvaluationPdf } from "@/lib/evaluation-pdf";
 import { buildEvaluationPdfTests, createEvaluationFolioHash } from "@/lib/evaluation-pdf-data";
 import { candidateAccessCookieName } from "@/lib/candidate-access";
@@ -82,6 +82,13 @@ function validateResponses(items: EvaluationItem[], responses: Record<string, Re
   return null;
 }
 
+async function savedDraft(id:string) {
+  const rows=await supabaseRest<Array<{revision:number;responses:Record<string,Respuesta>}>>(`micro_candidate_drafts?session_id=eq.${id}&select=revision,responses&limit=1`);
+  return {draftRevision:rows[0]?.revision??0,draftResponses:rows[0]?.responses??{}};
+}
+async function checkpoint(id:string,resume:string|null,responses:Record<string,Respuesta>,expected:number|null){
+  return supabaseRest<number>("rpc/micro_candidate_checkpoint",{method:"POST",body:JSON.stringify({p_session:id,p_resume:resume,p_responses:responses,p_expected:expected})});
+}
 function interpretationEntries(results: ReturnType<typeof calculateConfiguredBatteryResult>) {
   return results.clinicalResult?.resultadosPorPrueba
     .map((result) => ({ title: result.pruebaId, text: result.interpretacionTecnica || result.interpretacion }))
@@ -92,7 +99,7 @@ export async function POST(request: Request) {
   if (!supabaseIsConfigured()) return jsonError(supabaseConfigurationError() ?? "La conexión segura de Supabase aún no está configurada.", 503);
   let body: {
     accessToken?: string;
-    action?: "check" | "start" | "complete" | "security-event";
+    action?: "check" | "start" | "complete" | "security-event" | "progress";
     code?: string;
     sessionId?: string;
     name?: string;
@@ -101,6 +108,7 @@ export async function POST(request: Request) {
     responses?: Record<string, Respuesta>;
     testDurationsSeconds?: Record<string, number>;
     timedOut?: boolean;
+    draftRevision?: number;
     type?: SecurityEventType;
     detail?: unknown;
   };
@@ -110,6 +118,7 @@ export async function POST(request: Request) {
     return jsonError("La solicitud no contiene JSON válido.");
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return jsonError("Solicitud inválida.");
+  if(!["start","check","complete","security-event","progress"].includes(String(body.action)))return jsonError("Acción inválida.");
   if (body.accessToken !== undefined && typeof body.accessToken !== "string") return jsonError("Formato de acceso inválido.");
   const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
   if (!code) return jsonError("Código requerido.");
@@ -139,6 +148,14 @@ export async function POST(request: Request) {
       return Response.json({ ok: true, code: session.codigo, status: session.estado }, { headers });
     }
 
+    if(body.action==="progress") {
+      if(body.sessionId!==session.id||session.estado!=="en_progreso"||!session.reanudacion_token||cookieToken!==session.reanudacion_token)return jsonError("La sesión no está activa en este navegador.",409);
+      if(!body.responses||typeof body.responses!=="object"||Array.isArray(body.responses)||!Number.isInteger(body.draftRevision)||body.draftRevision!<0)return jsonError("Avance inválido.");
+      const presentation=await evaluationPresentation(session.baterias?.pruebas?.map(assignmentTestId)??[],session.id);
+      const validation=validateResponses(presentation.items,body.responses,true);if(validation)return jsonError(validation);
+      try {const revision=await checkpoint(session.id,cookieToken,body.responses,body.draftRevision!);return Response.json({ok:true,draftRevision:revision},{headers:{"Cache-Control":"no-store"}});}
+      catch(error){if(error instanceof SupabaseRestError&&error.code==="42501")return jsonError("La sesión ya no está activa.",409);if(error instanceof SupabaseRestError&&error.code==="40001")return jsonError("Existe un avance más reciente. Retoma la aplicación antes de seguir.",409);throw error;}
+    }
     if (body.action === "security-event") {
       if (!body.sessionId || body.sessionId !== session.id || !body.type || !securityEventTypes.includes(body.type)) return jsonError("Evento de seguridad inválido.");
       if (session.estado !== "en_progreso") return jsonError("La sesión no está activa.", 409);
@@ -169,6 +186,9 @@ export async function POST(request: Request) {
       const validationError = validateResponses(assignedItems, body.responses, timedOut);
       if (validationError) return jsonError(validationError);
 
+      // Guardar antes de generar/subir el PDF: un fallo del archivo no elimina el envío recuperable.
+      try{await checkpoint(session.id,cookieToken,body.responses,null);}
+      catch(error){if(error instanceof SupabaseRestError&&error.code==="42501")return jsonError("La sesión ya fue finalizada o no está disponible.",409);throw error;}
       const canonicalResponses = presentation.decode(body.responses);
       if (presentation.version === 2) await prepararClavesRevisadas();
       const presentationPatternCounts = presentation.version === 2 ? presentation.patterns(body.responses) : undefined;
@@ -227,7 +247,7 @@ export async function POST(request: Request) {
     if (session.estado === "en_progreso") {
       if (session.reanudacion_token && cookieToken !== session.reanudacion_token) return jsonError("Esta evaluación ya está activa en otro navegador.", 409);
       const presentation = await evaluationPresentation(session.baterias?.pruebas?.map(assignmentTestId) ?? [], session.id);
-      return Response.json({ sessionId: session.id, status: "en_progreso", resumed: true, startedAt: session.iniciado_en, battery: session.baterias, items: presentation.items, presentationVersion: presentation.version }, { headers: { "Cache-Control": "no-store" } });
+      return Response.json({ ...(await savedDraft(session.id)), sessionId: session.id, status: "en_progreso", resumed: true, startedAt: session.iniciado_en, battery: session.baterias, items: presentation.items, presentationVersion: presentation.version }, { headers: { "Cache-Control": "no-store" } });
     }
     if (session.estado !== "creado") return jsonError("La sesión no está disponible.", 409);
 
@@ -260,7 +280,7 @@ export async function POST(request: Request) {
     const headers = new Headers({ "Cache-Control": "no-store" });
     if (hasResumeColumn) headers.append("Set-Cookie", resumeCookie(cookieName, newResumeToken));
     if (session.access_token) headers.append("Set-Cookie", resumeCookie(accessCookieName, session.access_token));
-    return Response.json({ sessionId: session.id, status: "en_progreso", startedAt, battery: session.baterias, items: presentation.items, presentationVersion: presentation.version }, { headers });
+    return Response.json({draftRevision:0,draftResponses:{}, sessionId: session.id, status: "en_progreso", startedAt, battery: session.baterias, items: presentation.items, presentationVersion: presentation.version }, { headers });
   } catch (error) {
     return jsonError(error instanceof Error ? error.message : "No se pudo procesar la sesión.", 500);
   }

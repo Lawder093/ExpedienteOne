@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { Suspense, useId, useState, type KeyboardEvent } from "react";
+import { Suspense, useId, type KeyboardEvent } from "react";
 import { useMicrohubAuth } from "@/components/microhub-auth-provider";
 import { useEcosystem } from "@/components/ecosystem-provider";
 import { MicrohubPreview } from "@/components/microhub-preview";
-import { WorkspaceSelector } from "@/components/module-catalog";
+import { WorkspaceSelector, ModuleCatalog } from "@/components/module-catalog";
+import { MicrohubAccess, MicrohubAccount } from "@/components/microhub-access";
+import { useSearchParams } from "next/navigation";
+import { microtalentoPath, microtalentoSection, microtalentoSections } from "@/lib/microtalento-navigation";
 import type { RecruiterView } from "@/components/super-battery-01";
 import styles from "./microhub-workbench.module.css";
 
@@ -46,6 +49,7 @@ const tools: Array<{ id: RecruiterView; label: string }> = [
   { id: "sessions", label: "Seguimiento" },
   { id: "results", label: "Resultados y PDF" },
 ];
+const Laboratory = dynamic(() => import("@/components/admin/laboratory-panel").then(module => module.LaboratoryPanel), {loading:()=> <p role="status">Abriendo laboratorio…</p>});
 
 export function MicrohubWorkbench() {
   const { session, loading } = useMicrohubAuth();
@@ -56,24 +60,26 @@ export function MicrohubWorkbench() {
       </section>
     );
   if (!session) return <MicrohubPreview />;
-  return <ProfessionalWorkbench key={session.user.id} />;
+  return <section className="hub-section" data-microhub-state="catalog"><div className="hub-section-heading"><p className="section-label">MicroHub · Catálogo de herramientas</p><h2>Elige tu <em>espacio.</em></h2><p>Microtalento reúne las pruebas, aplicaciones y reportes de tu equipo.</p></div><MicrohubAccount /><ModuleCatalog /></section>;
 }
+
+export function MicrotalentoWorkbench() {
+  const {session,loading}=useMicrohubAuth();
+  if(loading)return <section className="hub-section" role="status">Preparando Microtalento…</section>;
+  if(!session)return <MicrohubAccess product="Microtalento">{null}</MicrohubAccess>;
+  return <ProfessionalWorkbench key={session.user.id}/>;
+}
+
+const Reliability = dynamic(() => import("@/components/admin/reliability-panel").then(module => module.ReliabilityPanel), {loading:()=> <p role="status">Abriendo archivo de fiabilidad…</p>});
 
 function ProfessionalWorkbench() {
   const id = useId();
   const { session, signOut } = useMicrohubAuth();
   const { data, loading, error, workspaceId, reload } = useEcosystem();
-  const [choice, setChoice] = useState({
-    workspace: "",
-    module: "microtalento",
-    tool: "configure",
-  });
-  const active =
-    choice.workspace === workspaceId
-      ? choice
-      : { workspace: workspaceId, module: "microtalento", tool: "configure" };
+  const query=useSearchParams();
+  const active={workspace:workspaceId,module:"microtalento",tool:microtalentoSection(query.get("seccion"))};
   const modules =
-    data?.modules.filter((module) => module.status !== "disabled") ?? [];
+    data?.modules.filter((module) => module.id === "microtalento" && module.status !== "disabled") ?? [];
   const activeModule =
     modules.find((module) => module.id === active.module) ?? modules[0];
   const allowed = Boolean(
@@ -90,6 +96,7 @@ function ProfessionalWorkbench() {
       data?.organizations.some((org) => org.role === "institution_admin"),
   );
   const workspace = data?.workspaces.find((space) => space.id === workspaceId);
+  const navigationReady=Boolean(data&&!loading&&(!data.workspaces.length||workspaceId));
   const organization = data?.organizations.find(
     (org) => org.id === workspace?.organization_id,
   );
@@ -97,26 +104,23 @@ function ProfessionalWorkbench() {
     data?.profile.display_name ||
     session?.user.user_metadata?.display_name ||
     "tu equipo";
-  const selectTool = (tool: string) =>
-    setChoice({ workspace: workspaceId, module: active.module, tool });
+  // Son secciones de una misma vista: Next sincroniza useSearchParams con
+  // History sin solicitar otra página ni repetir una redirección de entrada.
+  const selectTool = (tool: string) => window.history.replaceState(null,"",microtalentoPath(tool));
   const moduleLabel =
     activeModule?.id === "microtalento"
       ? "Talento"
       : (activeModule?.name ?? "Tus herramientas");
-  const toolLabel =
-    active.tool === "team"
-      ? "Usuarios y permisos"
-      : (tools.find((tool) => tool.id === active.tool)?.label ??
-        "Herramientas");
+  const toolLabel = microtalentoSections.find(section=>section.id===active.tool)!.label;
   return (
     <section
       className={`microhub-preview-section ${styles.root}`}
       aria-labelledby={`${id}-title`}
-      data-microhub-state="professional"
+      data-microhub-state="professional" data-product="microtalento"
     >
       <div className="preview-heading">
         <div>
-          <p className="section-label">MicroHub · Espacio profesional</p>
+          <p className="section-label">Microtalento · Espacio profesional</p>
           <h2 id={`${id}-title`}>
             Tu trabajo,
             <br />
@@ -126,7 +130,7 @@ function ProfessionalWorkbench() {
         <div className={styles.account}>
           <p>Hola, {name}.</p>
           <Link href="/micro-id">Mi Micro ID</Link>
-          {administrator && <Link href="/microhub/admin">MicroAdmin</Link>}
+          {administrator && <button type="button" onClick={()=>selectTool("team")}>Administración</button>}
           <button type="button" onClick={() => void signOut()}>
             Cerrar sesión
           </button>
@@ -143,7 +147,7 @@ function ProfessionalWorkbench() {
         <div
           className={`preview-tabs ${styles.tabs}`}
           role="tablist"
-          aria-label="Herramientas de tu paquete"
+          aria-label="Áreas de Microtalento"
         >
           {modules.map((module) => {
             const enabled =
@@ -160,22 +164,18 @@ function ProfessionalWorkbench() {
                 role="tab"
                 onKeyDown={moveTab}
                 tabIndex={
-                  active.tool !== "team" && activeModule?.id === module.id
+                  active.tool !== "team" && active.tool !== "laboratory" && active.tool !== "reliability" && activeModule?.id === module.id
                     ? 0
                     : -1
                 }
                 key={module.id}
                 id={`${id}-${module.id}`}
                 aria-selected={
-                  active.tool !== "team" && activeModule?.id === module.id
+                  active.tool !== "team" && active.tool !== "laboratory" && active.tool !== "reliability" && activeModule?.id === module.id
                 }
                 aria-controls={`${id}-content`}
                 onClick={() =>
-                  setChoice({
-                    workspace: workspaceId,
-                    module: module.id,
-                    tool: "configure",
-                  })
+                  selectTool("configure")
                 }
               >
                 {module.id === "microtalento" ? "Talento" : module.name}
@@ -203,12 +203,16 @@ function ProfessionalWorkbench() {
               Administración<small>Usuarios y servicios</small>
             </button>
           )}
+          {data?.permissions.superadmin && <button type="button" role="tab" onKeyDown={moveTab} tabIndex={active.tool==="laboratory"?0:-1} id={`${id}-laboratory`} aria-controls={`${id}-content`} aria-selected={active.tool==="laboratory"} onClick={()=>selectTool("laboratory")}>Laboratorio<small>Reactivos y evidencia</small></button>}
+          {data?.permissions.superadmin && <button type="button" role="tab" onKeyDown={moveTab} tabIndex={active.tool==="reliability"?0:-1} id={`${id}-reliability`} aria-controls={`${id}-content`} aria-selected={active.tool==="reliability"} onClick={()=>selectTool("reliability")}>Fiabilidad · Interno<small>Informes y documentación</small></button>}
         </div>
+        {data?.permissions.superadmin && <div className={styles.internalEntry}><span>Laboratorio y evidencia accesibles solo a superadministración.</span></div>}
         <div className={`preview-workspace ${styles.workspace}`}>
           <aside className="preview-tools">
+            <label className={styles.mobileTools}>Ir a una herramienta<select disabled={!navigationReady} value={active.tool} onChange={event=>selectTool(event.target.value)}>{tools.map(tool=><option key={tool.id} value={tool.id}>{tool.label}</option>)}{administrator&&<option value="team">Administración</option>}{data?.permissions.superadmin&&<><option value="laboratory">Laboratorio</option><option value="reliability">Fiabilidad · Interno</option></>}</select></label>
             <div className="preview-tools-heading">
               <p className="preview-eyebrow">Herramientas</p>
-              <h3>{active.tool === "team" ? "MicroAdmin" : moduleLabel}</h3>
+              <h3>{active.tool === "laboratory" ? "Laboratorio" : active.tool === "reliability" ? "Fiabilidad" : active.tool === "team" ? "Administración" : moduleLabel}</h3>
               <p>
                 {allowed
                   ? "Baterías, candidatos y resultados de tu espacio."
@@ -236,6 +240,8 @@ function ProfessionalWorkbench() {
                   Usuarios y permisos
                 </button>
               )}
+            {data?.permissions.superadmin&&<button type="button" aria-pressed={active.tool==="laboratory"} onClick={()=>selectTool("laboratory")}>Laboratorio</button>}
+            {data?.permissions.superadmin&&<button type="button" aria-pressed={active.tool==="reliability"} onClick={()=>selectTool("reliability")}>Fiabilidad · Interno</button>}
             </nav>
             <div className={styles.workspacePicker}>
               <WorkspaceSelector />
@@ -246,7 +252,7 @@ function ProfessionalWorkbench() {
             id={`${id}-content`}
             role="tabpanel"
             aria-labelledby={
-              active.tool === "team"
+              active.tool === "laboratory" ? `${id}-laboratory` : active.tool === "reliability" ? `${id}-reliability` : active.tool === "team"
                 ? `${id}-team`
                 : activeModule
                   ? `${id}-${activeModule.id}`
@@ -260,7 +266,7 @@ function ProfessionalWorkbench() {
           >
             <div className="preview-panel-path">
               <span>
-                {active.tool === "team" ? "Administración" : moduleLabel} /{" "}
+                {active.tool === "laboratory" || active.tool === "reliability" ? "Interno" : active.tool === "team" ? "Administración" : moduleLabel} /{" "}
                 {toolLabel}
               </span>
               <span>Espacio de trabajo</span>
@@ -278,8 +284,10 @@ function ProfessionalWorkbench() {
               </div>
             ) : loading && !data ? (
               <p role="status">Consultando tus servicios…</p>
-            ) : active.tool === "team" && administrator ? (
-              <Admin embedded initialTab="users" />
+            ) : ((active.tool==="laboratory"||active.tool==="reliability")&&!data?.permissions.superadmin)||(active.tool==="team"&&!administrator) ? (
+              <div className={styles.empty}><h3>Acceso restringido.</h3><p>Tu cuenta no tiene permisos para esta sección.</p><button className="preview-secondary" onClick={()=>selectTool("configure")}>Volver a mis evaluaciones</button></div>
+            ) : active.tool === "laboratory" && data?.permissions.superadmin ? <Laboratory /> : active.tool === "reliability" && data?.permissions.superadmin ? <Reliability /> : active.tool === "team" && administrator ? (
+              <Admin embedded initialTab="users" returnHref="/microtalento" />
             ) : !allowed ? (
               <div className={styles.empty}>
                 <h3>
@@ -310,6 +318,7 @@ function ProfessionalWorkbench() {
                   initialMode="recruiter"
                   embedded
                   recruiterView={active.tool as RecruiterView}
+                  onRecruiterViewChange={selectTool}
                 />
               </Suspense>
             ) : (

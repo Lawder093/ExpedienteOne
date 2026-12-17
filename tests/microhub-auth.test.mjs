@@ -13,6 +13,9 @@ test("authentication return paths cannot navigate outside Microhub", () => {
     assert.equal(microhubReturnPath(input), "/microhub", String(input));
   }
   assert.equal(microhubReturnPath("/microhub/evaluaciones"), "/microhub/evaluaciones");
+  assert.equal(microhubReturnPath("/microtalento?seccion=resultados"), "/microtalento?seccion=resultados");
+  assert.equal(microhubReturnPath("/microtalento?seccion=laboratorio"), "/microtalento?seccion=laboratorio");
+  assert.equal(microhubReturnPath("/microtalento.evil"), "/microhub");
   assert.equal(microhubReturnPath("/microhub/bitacora?view=entries#journal"), "/microhub/bitacora?view=entries#journal");
 });
 

@@ -52,7 +52,7 @@ export async function GET(request: Request) {
     );
     const sessions = await identityRest<Array<Record<string, unknown>>>(
       token,
-      `sesiones_evaluacion?workspace_id=eq.${workspace.id}&select=id,reclutador_id,codigo,access_token,bateria_id,candidato_nombre,candidato_edad,candidato_empresa,estado,resultados,pdf_path,created_at,finalizado_en,baterias!sesiones_evaluacion_bateria_id_fkey(nombre,clasificacion_puesto,pruebas)&order=created_at.desc`,
+      `sesiones_evaluacion?workspace_id=eq.${workspace.id}&select=id,reclutador_id,codigo,access_token,bateria_id,candidato_nombre,candidato_edad,candidato_empresa,estado,motivo_bloqueo,iniciado_en,resultados,pdf_path,created_at,finalizado_en,baterias!sesiones_evaluacion_bateria_id_fkey(nombre,clasificacion_puesto,pruebas)&order=created_at.desc`,
     );
     return Response.json(
       {
@@ -76,7 +76,8 @@ export async function POST(request: Request) {
   try {
     const { token, user, workspace } = await workspaceAccess(request);
     const body = (await request.json()) as {
-      action?: "create-battery" | "create-session" | "clone-battery";
+      action?: "create-battery" | "create-session" | "clone-battery" | "discard-unused";
+      sessionId?: string;
       name?: string;
       classification?: string;
       totalMinutes?: number;
@@ -85,6 +86,11 @@ export async function POST(request: Request) {
     };
     if (!body || typeof body !== "object")
       return jsonError("Solicitud inválida.");
+    if (body.action === "discard-unused") {
+      if (typeof body.sessionId !== "string" || !/^[a-f0-9-]{36}$/i.test(body.sessionId)) return jsonError("Aplicación inválida.");
+      await identityRpc(token, "micro_talent_discard_unused", {p_workspace:workspace.id,p_session:body.sessionId});
+      return Response.json({ok:true}, {headers:{"Cache-Control":"no-store"}});
+    }
     if (
       body.name !== undefined &&
       (typeof body.name !== "string" || body.name.length > 200)

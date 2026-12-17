@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 export const metadata = {
   title: "Microhub — Microrealidades",
   description:
-    "Evaluaciones, tests y herramientas para psicólogos en un mismo espacio.",
+    "Catálogo del ecosistema de herramientas profesionales de Microrealidades.",
 };
 
 export default function MicrohubPage() {
@@ -22,8 +22,7 @@ export default function MicrohubPage() {
           <em>Microhub.</em>
         </h1>
         <p>
-          Evaluaciones, tests y herramientas para acompañar tu práctica, en un
-          mismo lugar.
+          Explora las herramientas del ecosistema y entra a los módulos de tu paquete. Las evaluaciones y sus reportes tienen su propio espacio en Microtalento.
         </p>
       </section>
       <MicrohubWorkbench />

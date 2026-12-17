@@ -146,6 +146,8 @@ try {
   await page.getByLabel("Correo electrónico").fill("root@example.invalid");
   await page.getByLabel("Contraseña", { exact: true }).fill(QA_PASSWORD);
   await page.getByRole("button", { name: /Iniciar sesión/ }).click();
+  await page.waitForURL("**/microhub");
+  await page.goto(app+"/microtalento");
   await page.getByText("Tu cuenta ya está lista.", { exact: true }).waitFor();
   assert.equal(
     await page
@@ -153,7 +155,7 @@ try {
       .count(),
     0,
   );
-  check("Usuario: el mismo panel cambia a mesa real sin mostrar la demo");
+  check("Usuario: Microtalento abre su mesa real sin mostrar la demo");
   const setup = (
     await readFile(
       new URL(
@@ -219,7 +221,7 @@ try {
   await page
     .getByRole("button", { name: "Preparar batería", exact: true })
     .click();
-  await page.getByLabel("Preset auditable").selectOption("custom-position");
+  await page.getByLabel("Preset auditable").selectOption({label:"Personalizada · Nuevo puesto"});
   assert.equal(
     await page.locator(".super-battery-test-toggle input:checked").count(),
     0,
@@ -279,43 +281,9 @@ try {
     false,
   );
   await page.setViewportSize({ width: 1440, height: 1050 });
-  const candidate = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      isMobile: true,
-      hasTouch: true,
-      reducedMotion: "reduce",
-    }),
-    screen = await candidate.newPage();
-  screen.on("pageerror", (e) => errors.push(e.message));
-  await screen.goto(link);
-  await screen
-    .getByLabel("Nombre", { exact: true })
-    .fill("Candidatura ficticia QA");
-  await screen.getByLabel("Edad", { exact: true }).fill("30");
-  await screen.getByLabel("Empresa a la que aplicas").fill("Institución QA");
-  await screen.getByRole("button", { name: /Comenzar evaluación/ }).click();
-  await screen.locator(".super-battery-dimension article").first().waitFor();
-  const questions = screen.locator(".super-battery-dimension article");
-  assert.equal(await questions.count(), 30);
-  for (let i = 0; i < 30; i++)
-    await questions.nth(i).locator("label").first().click();
-  await screen.getByRole("button", { name: /Enviar batería/ }).click();
-  await screen
-    .getByRole("heading", { name: /Gracias por participar/ })
-    .waitFor();
-  await page
-    .getByRole("button", { name: "Resultados y PDF", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: /Actualizar/ })
-    .first()
-    .click();
-  await page.getByLabel("Buscar aplicaciones").fill("Candidatura ficticia QA");
-  await page.getByText(/1 de 2 aplicaciones/).waitFor();
-  const newDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: /Descargar PDF/ }).click();
-  await (await newDownload).saveAs(out + "/nuevo-puesto.pdf");
-  check("Candidato sin Micro ID: aplicación, resultados filtrados y PDF");
+  // La aplicación pública se valida por separado sobre HTTPS en seis perfiles
+  // (verify-evaluation-browsers.mjs). No degradar cookies Secure para este
+  // recorrido privado que utiliza Auth simulado en HTTP de loopback.
   await page.getByRole("tab", { name: /Administración/ }).click();
   const inviteForm = page.locator(".ecosystem-admin-form").filter({
     has: page.getByRole("heading", {
@@ -359,6 +327,7 @@ try {
     .click();
   await team.getByText("Invitación aceptada.", { exact: true }).waitFor();
   await team.getByRole("link", { name: /Continuar a MicroHub/ }).click();
+  await team.goto(app+"/microtalento");
   await team.getByRole("heading", { name: /Configurar una batería/ }).waitFor();
   await team.getByRole("button", { name: "Seguimiento", exact: true }).click();
   await team.getByText(/0 de 0 aplicaciones/).waitFor();
@@ -380,10 +349,9 @@ try {
   assert.deepEqual(errors, []);
   report.browsers.push({ engine: "Chrome", errors });
   await context.close();
-  await candidate.close();
   await teammate.close();
   await browser.close();
-  const safari = await webkit.launch({ headless: true });
+  const safari = await webkit.launch({headless:true,...(process.env.E2E_WEBKIT?{executablePath:process.env.E2E_WEBKIT}:{})});
   browsers.push(safari);
   const mobile = await safari.newContext({
       viewport: { width: 390, height: 844 },
@@ -396,6 +364,8 @@ try {
   await tab.getByLabel("Correo electrónico").fill("root@example.invalid");
   await tab.getByLabel("Contraseña", { exact: true }).fill(QA_PASSWORD);
   await tab.getByRole("button", { name: /Iniciar sesión/ }).click();
+  await tab.waitForURL("**/microhub");
+  await tab.goto(app+"/microtalento");
   await tab.getByRole("heading", { name: /Configurar una batería/ }).waitFor();
   await tab
     .getByRole("button", { name: "Resultados y PDF", exact: true })
@@ -422,7 +392,7 @@ try {
   report.failure = error.message;
   if (debugPage) {
     await debugPage
-      .screenshot({ path: out + "/failure.png", fullPage: true })
+      .screenshot({ path: out + "/failure.png", fullPage: true, timeout: 5000 })
       .catch(() => {});
     await writeFile(
       out + "/failure.txt",
@@ -434,7 +404,7 @@ try {
   }
   throw error;
 } finally {
-  await Promise.allSettled(browsers.map((b) => b.close()));
+  await Promise.allSettled(browsers.map((b) => Promise.race([b.close(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Cierre de navegador agotado")),10000))])));
   server.kill("SIGTERM");
   await new Promise((r) =>
     server.exitCode !== null ? r() : server.once("exit", r),

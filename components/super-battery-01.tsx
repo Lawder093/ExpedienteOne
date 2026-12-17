@@ -8,6 +8,8 @@ import { useSearchParams } from "next/navigation";
 import type { Respuesta } from "@/lib/evaluacion/motor";
 import { likertLabels, type EvaluationItem } from "@/lib/evaluation-items";
 import { assignmentTestId, currentBatteryPresets as batteryPresets, batteryTestCatalog, currentBatteryTestCatalog, currentDefaultBattery as defaultBattery, getBatteryItems, type BatteryAssignment } from "@/lib/psychometric-battery-public";
+import { TalentContactSheet } from "@/components/talent-contact-sheet";
+import { EvaluationPdfPreview } from "@/components/evaluation-pdf-preview";
 import { candidateEvaluationLink } from "@/lib/evaluation-links";
 import { candidateAccessFromLocation, candidatePrivatePathFromInput } from "@/lib/candidate-access";
 
@@ -15,7 +17,7 @@ export type RecruiterView = "all" | "configure" | "batteries" | "sessions" | "re
 type SuperBatteryMode = "recruiter" | "candidate";
 type CandidateStage = "access" | "quiz" | "break" | "thanks";
 type DashboardResult = { globalScore?: number | null; dimensions?: Array<{ dimension: string; score: number | null; answered: number; total: number }>; timedOut?: boolean; clinicalResult?: { resultadosPorPrueba?: Array<{ pruebaId: string; porcentaje?: number; banda?: string; interpretacion?: string; interpretacionTecnica?: string }> } };
-type DashboardSession = { id: string; read_only?: boolean; codigo: string; access_token?: string | null; bateria_id: string; candidato_nombre?: string; candidato_empresa?: string; estado: string; resultados?: DashboardResult; created_at: string; finalizado_en?: string; baterias?: { nombre?: string; clasificacion_puesto?: string; pruebas?: BatteryAssignment[] } | null };
+type DashboardSession = { id: string; read_only?: boolean; codigo: string; access_token?: string | null; bateria_id: string; motivo_bloqueo?: string; iniciado_en?: string | null; candidato_nombre?: string; candidato_empresa?: string; estado: string; resultados?: DashboardResult; created_at: string; finalizado_en?: string; baterias?: { nombre?: string; clasificacion_puesto?: string; pruebas?: BatteryAssignment[] } | null };
 type DashboardBattery = { id: string; read_only?: boolean; nombre: string; clasificacion_puesto: string; tiempo_total_min: number; activa: boolean; pruebas?: BatteryAssignment[] };
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -42,7 +44,13 @@ function ResultDetails({ session, onClose }: { session: DashboardSession; onClos
   return <section className="super-battery-results" aria-live="polite"><div className="super-battery-results-head"><div><p className="section-label">Resultado individual</p><h4>{session.candidato_nombre ?? "Candidatura sin nombre"}</h4><small>{session.codigo} · {session.baterias?.nombre ?? "Batería"}</small></div><button className="super-battery-small-action" type="button" onClick={onClose}>Cerrar ↗</button></div><div className="super-battery-results-score"><span>Índice descriptivo global</span><strong>{result?.globalScore ?? "—"}<small>{result?.globalScore == null ? "Sin datos" : "/100"}</small></strong><p>{result?.timedOut ? "La aplicación terminó por tiempo; interpreta estos resultados como parciales." : "Resultado descriptivo para revisión profesional; no automatiza decisiones."}</p></div><div className="super-battery-result-dimensions">{result?.dimensions?.map((dimension) => <article key={dimension.dimension}><span>{dimension.dimension}</span><strong>{dimension.score ?? "—"}<small>/100 · {dimension.answered}/{dimension.total}</small></strong></article>)}</div>{result?.clinicalResult?.resultadosPorPrueba?.map((interpretation) => <article className="super-battery-interpretation" key={interpretation.pruebaId}><p className="section-label">{interpretation.pruebaId}</p><p>{interpretation.interpretacionTecnica || interpretation.interpretacion || "Sin interpretación disponible."}</p></article>)}</section>;
 }
 
-export function SuperBattery01({ initialCandidateCode, initialCandidateAccessToken, initialMode = "candidate", embedded = false, recruiterView = "all" }: { initialCandidateCode?: string; initialCandidateAccessToken?: string; initialMode?: SuperBatteryMode; embedded?: boolean; recruiterView?: RecruiterView } = {}) {
+export function SuperBattery01({ initialCandidateCode, initialCandidateAccessToken, initialMode = "candidate", embedded = false, recruiterView: requestedRecruiterView = "all", onRecruiterViewChange }: { initialCandidateCode?: string; initialCandidateAccessToken?: string; initialMode?: SuperBatteryMode; embedded?: boolean; recruiterView?: RecruiterView; onRecruiterViewChange?: (view:RecruiterView)=>void } = {}) {
+  const [localRecruiterView,setLocalRecruiterView]=useState<RecruiterView|null>(null);
+  const recruiterView=onRecruiterViewChange?requestedRecruiterView:localRecruiterView??requestedRecruiterView;
+  const changeRecruiterView=(view:RecruiterView)=>{if(onRecruiterViewChange)onRecruiterViewChange(view);else setLocalRecruiterView(view);};
+  const [pdfPreview,setPdfPreview]=useState<{url:string;code:string}|null>(null);
+  const [pdfPendingId,setPdfPendingId]=useState("");
+  useEffect(()=>()=>{if(pdfPreview)URL.revokeObjectURL(pdfPreview.url);},[pdfPreview]);
   const { workspaceFetch: authFetch } = useEcosystem();
   const { session: authSession, signOut } = useMicrohubAuth();
   const recruiterToken = authSession?.access_token ?? "";
@@ -62,6 +70,8 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
   const [candidateTestIndex, setCandidateTestIndex] = useState(0);
   const [candidateBatteryName, setCandidateBatteryName] = useState(defaultBattery.name);
   const [candidateError, setCandidateError] = useState("");
+  const [saveStatus,setSaveStatus]=useState("");
+  const draftRevision=useRef(0),saveQueue=useRef(Promise.resolve()),lastServerSnapshot=useRef(""),submissionConfirmed=useRef(false);
   const [accessCheck, setAccessCheck] = useState<{ code: string; token: string; status: "checking" | "ready" | "error"; message: string } | null>(null);
   const [accessCheckAttempt, setAccessCheckAttempt] = useState(0);
   const [privateLinkInput, setPrivateLinkInput] = useState("");
@@ -76,8 +86,11 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
   const [batteries, setBatteries] = useState<DashboardBattery[]>([]);
   const [sessions, setSessions] = useState<DashboardSession[]>([]);
   const [sessionSearch,setSessionSearch]=useState("");
+  const [showWithdrawn,setShowWithdrawn]=useState(false);
+  const [withdrawId,setWithdrawId]=useState("");
+  const [withdrawing,setWithdrawing]=useState(false);
   const [dashboardLoading,setDashboardLoading]=useState(false);
-  const visibleSessions=sessions.filter(entry=>(recruiterView!=="results"||entry.estado==="completado")&&[entry.codigo,entry.candidato_nombre,entry.candidato_empresa,entry.baterias?.nombre].some(value=>value?.toLocaleLowerCase("es").includes(sessionSearch.trim().toLocaleLowerCase("es"))));
+  const visibleSessions=sessions.filter(entry=>(showWithdrawn||entry.motivo_bloqueo!=="retirada_sin_uso")&&(recruiterView!=="results"||entry.estado==="completado")&&[entry.codigo,entry.candidato_nombre,entry.candidato_empresa,entry.baterias?.nombre].some(value=>value?.toLocaleLowerCase("es").includes(sessionSearch.trim().toLocaleLowerCase("es"))));
   const [demoCode, setDemoCode] = useState("");
   const [demoSequence, setDemoSequence] = useState(0);
   const [shareLink, setShareLink] = useState("");
@@ -86,6 +99,7 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
   const [isCreatingBattery, setIsCreatingBattery] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedResultSessionId, setSelectedResultSessionId] = useState("");
+  const [selectedContactId,setSelectedContactId]=useState("");
   const timeoutTriggeredRef = useRef(false);
   const candidatePanel = useRef<HTMLDivElement>(null);
   const testDurationsRef = useRef<Record<string, number>>({});
@@ -177,6 +191,28 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
     }
     return undefined;
   }, [candidateCode, candidateResponses, candidateStage]);
+
+  useEffect(()=>{
+    if(!hasSupabase||(candidateStage!=="quiz"&&candidateStage!=="break")||!Object.keys(candidateResponses).length)return;
+    const warn=(event:BeforeUnloadEvent)=>{if(!submissionConfirmed.current&&JSON.stringify(candidateResponses)!==lastServerSnapshot.current){event.preventDefault();event.returnValue="";}};
+    window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);
+  },[candidateResponses,candidateStage]);
+
+  useEffect(()=>{
+    if(!hasSupabase||!candidateSessionId||(candidateStage!=="quiz"&&candidateStage!=="break")||!Object.keys(candidateResponses).length)return;
+    const timer=window.setTimeout(()=>{
+      const snapshot={...candidateResponses};
+      saveQueue.current=saveQueue.current.catch(()=>{}).then(async()=>{
+        setSaveStatus("Guardando avance…");
+        try{
+          const response=await fetch("/api/evaluaciones/sesion",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"progress",...currentCandidateAccess(),sessionId:candidateSessionId,responses:snapshot,draftRevision:draftRevision.current})});
+          const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo respaldar el avance.");
+          draftRevision.current=data.draftRevision;lastServerSnapshot.current=JSON.stringify(snapshot);setSaveStatus(`Avance respaldado en el servidor · ${Object.keys(snapshot).length} respuestas.`);
+        }catch{setSaveStatus("No se pudo respaldar el último avance. Conserva esta pestaña abierta y revisa tu conexión.");}
+      });
+    },800);
+    return()=>window.clearTimeout(timer);
+  },[candidateResponses,candidateSessionId,candidateStage,currentCandidateAccess]);
 
   useEffect(() => {
     if (candidateStage !== "quiz" || !hasSupabase || !candidateSessionId) return undefined;
@@ -309,6 +345,12 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
     catch(error){setRecruiterError(error instanceof Error?error.message:"No se pudo duplicar la batería.");}finally{setIsCreatingBattery(false);}
   }
 
+  async function withdrawUnused(id:string) {
+    setWithdrawing(true);setRecruiterError("");
+    try { const response=await authFetch("/api/evaluaciones/recruiter",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"discard-unused",sessionId:id})});const data=await response.json();if(!response.ok)throw Error(data.error||"No se pudo retirar la aplicación.");setWithdrawId("");setMessage("Liga sin uso retirada. El folio y su auditoría se conservan; la liga anterior ya no funciona.");await loadDashboard(); }
+    catch(error){setRecruiterError(error instanceof Error?error.message:"No se pudo retirar.");}finally{setWithdrawing(false);}
+  }
+
   async function copyLink(link: string) {
     try {
       await navigator.clipboard.writeText(link);
@@ -333,20 +375,18 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
     }
   }
 
-  async function downloadPdf(sessionId: string) {
-    if (!recruiterToken) return;
+  async function downloadPdf(sessionId: string, preview=false) {
+    if (!recruiterToken || pdfPendingId) return;
+    setPdfPendingId(sessionId);setRecruiterError("");
     try {
-      const response = await authFetch(`/api/evaluaciones/pdf?sessionId=${encodeURIComponent(sessionId)}`);
-      if (!response.ok) {
-        setRecruiterError("No se pudo descargar el reporte.");
-        return;
-      }
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(await response.blob());
-      link.download = `microtalento-${sessionId}.pdf`;
-      link.click();
-      URL.revokeObjectURL(link.href);
-    } catch { setRecruiterError("No se pudo descargar el reporte. Revisa tu conexión."); }
+      const response=await authFetch(`/api/evaluaciones/pdf?sessionId=${encodeURIComponent(sessionId)}`);
+      if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"No se pudo abrir el reporte.");}
+      const url=URL.createObjectURL(await response.blob());
+      const code=sessions.find(session=>session.id===sessionId)?.codigo??sessionId;
+      if(preview)setPdfPreview({url,code});
+      else {const link=document.createElement("a");link.href=url;link.download=`microtalento-${code}.pdf`;link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    } catch(error){setRecruiterError(error instanceof Error?error.message:"No se pudo abrir el reporte. Revisa tu conexión.");}
+    finally{setPdfPendingId("");}
   }
 
   async function startCandidate(event: React.FormEvent<HTMLFormElement>) {
@@ -368,11 +408,13 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
     if (hasSupabase) {
       try {
         const response = await fetch("/api/evaluaciones/sesion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "start", ...currentCandidateAccess(), name: candidateName, age: Number(candidateAge), company: candidateCompany }) });
-        const data = await response.json() as { sessionId?: string; startedAt?: string; error?: string; items?: EvaluationItem[]; battery?: { nombre?: string; pruebas?: Array<{ testId?: string; prueba_id?: string }>; tiempo_total_min?: number } };
+        const data = await response.json() as { sessionId?: string; startedAt?: string; draftRevision?:number; draftResponses?:Record<string,Respuesta>; error?: string; items?: EvaluationItem[]; battery?: { nombre?: string; pruebas?: Array<{ testId?: string; prueba_id?: string }>; tiempo_total_min?: number } };
         if (!response.ok || !data.sessionId) {
           setCandidateError(data.error ?? "No se pudo iniciar la sesión.");
           return;
         }
+        draftRevision.current=data.draftRevision??0;lastServerSnapshot.current=JSON.stringify(data.draftResponses??{});submissionConfirmed.current=false;
+        draftResponses={...(data.draftResponses??{}),...draftResponses};
         setCandidateSessionId(data.sessionId);
         const assignedTests = data.battery?.pruebas?.map(assignmentTestId).filter(Boolean) ?? [];
         activeTestIds = assignedTests.length ? assignedTests : activeTestIds;
@@ -450,6 +492,7 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
           setCandidateError(data.error ?? "No se pudo guardar la aplicación. El código no se consumió; intenta de nuevo.");
           return;
         }
+        submissionConfirmed.current=true;
         try {
           window.sessionStorage.removeItem(`microrealidades:super-bateria:draft:${candidateCode.trim().toUpperCase()}`);
         } catch {
@@ -502,20 +545,24 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
     return () => window.cancelAnimationFrame(frame);
   }, [candidateStage, candidateTestIndex]);
 
+  const selectedContact=sessions.find(s=>s.id===selectedContactId);
   const selectedResultSession = sessions.find((session) => session.id === selectedResultSessionId && session.estado === "completado");
 
   return (
     <section className="super-battery-module" aria-labelledby={embedded ? "talent-recruiter-heading" : "super-battery-title"}>
       {!hasSupabase && <DemoNotice />}
-      {!embedded && <div className="super-battery-header microtalento-header"><div><p className="section-label">Microrealidades · evaluación profesional</p><h1 id="super-battery-title">Micro<em>talento.</em></h1></div><Link prefetch={false} className="super-battery-small-action microtalento-recruiter-access" href={mode === "recruiter" ? "/microhub" : "/microhub/evaluaciones"}>{mode === "recruiter" ? "Volver a Microhub" : "Acceso reclutadores ↗"}</Link></div>}
+      {!embedded && <div className="super-battery-header microtalento-header"><div><p className="section-label">Microrealidades · evaluación profesional</p><h1 id="super-battery-title">Micro<em>talento.</em></h1></div><Link prefetch={false} className="super-battery-small-action microtalento-recruiter-access" href="/microtalento">{mode === "recruiter" ? "Volver a Microtalento" : "Acceso reclutadores ↗"}</Link></div>}
+{mode === "recruiter" && pdfPreview && <EvaluationPdfPreview url={pdfPreview.url} code={pdfPreview.code} onClose={()=>setPdfPreview(null)} />}
 {mode === "recruiter" && <div className="super-battery-panel">{!recruiterToken ? <p>Inicia sesión desde Microhub para entrar al espacio de reclutamiento.</p> : <div className="super-battery-dashboard" aria-busy={dashboardLoading}>
   {recruiterError && <p className="super-battery-error" role="alert">{recruiterError}</p>}
   {(recruiterView === "configure" || recruiterView === "all") && selectedPresetId === "liderazgo-coordinacion-sucursal" && <p>Enfoque en coordinación, supervisión y comunicación con familias. El banco de liderazgo es original y exploratorio; contrasta los resultados con entrevista y una tarea práctica.</p>}
   {recruiterView !== "configure" && recruiterView !== "all" && <p role="status">{message}</p>}
   <div className="super-battery-dashboard-head"><div><p className="section-label">Microtalento · Tu espacio</p><h3 id="talent-recruiter-heading">{recruiterView === "batteries" ? "Baterías y ligas" : recruiterView === "sessions" ? "Seguimiento de aplicaciones" : recruiterView === "results" ? "Resultados y reportes" : <>Configurar una <em>batería.</em></>}</h3><small>{recruiterView === "configure" || recruiterView === "all" ? "Selecciona las pruebas para el puesto y genera una aplicación por candidato." : "Consulta los registros autorizados de tu espacio, incluido el histórico recuperado."}</small></div>{!embedded && <button className="super-battery-back" type="button" onClick={() => void signOut()}>Cerrar sesión</button>}</div>
+  <div className="talent-report-access"><div><strong>Resultados y PDF</strong><p>{sessions.filter(session=>session.estado==="completado").length} aplicaciones completadas en este espacio.</p></div>{recruiterView!=="results"?<button className="super-battery-small-action" type="button" onClick={()=>changeRecruiterView("results")}>Ver resultados y PDF</button>:<button className="super-battery-small-action" type="button" onClick={()=>changeRecruiterView("configure")}>Volver a preparar batería</button>}</div>
   {(recruiterView === "all" || recruiterView === "configure") && <div className="super-battery-admin-grid"><section><p className="section-label">Nueva batería</p><label>Preset auditable<select value={selectedPresetId} onChange={(event) => selectPreset(event.target.value)}>{batteryPresets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label><label>Nombre<input value={batteryName} maxLength={200} placeholder="Ej. Coordinación educativa · Convocatoria 2026" onChange={(event) => setBatteryName(event.target.value)} /></label><p>Identifica aquí el puesto o la convocatoria. La batería se guarda sin cambiar las aplicaciones anteriores.</p><label>Clasificación de puesto<select value={batteryClassification} onChange={(event) => setBatteryClassification(event.target.value)}>{["1-A", "1-B", "2-A", "2-B", "3-A", "3-B", "3-C", "3-D", "PSIC-CLIN-INF", "custom"].map((value) => <option key={value} value={value}>{value === "custom" ? "Personalizada · Nuevo puesto" : value}</option>)}</select></label><label>Tiempo total (minutos)<input type="number" inputMode="numeric" min="1" max="240" value={batteryMinutes} onChange={(event) => setBatteryMinutes(event.target.value)} /></label><button className="super-battery-action" type="button" disabled={isCreatingBattery || selectedTestIds.length === 0} onClick={() => void createBattery()}>{isCreatingBattery ? "Creando…" : "Crear batería ↗"}</button><p className="super-battery-feedback" role="status">{message}</p>{shareLink && <div className="super-battery-share"><p className="super-battery-share-note">Código único de aplicación (batería completa): <strong>{demoCode}</strong>. Comparte una sola liga para responder todos sus tests.</p><label>Liga para el candidato<input readOnly value={shareLink} onFocus={(event) => event.currentTarget.select()} /></label><button className="super-battery-small-action" type="button" onClick={copyShareLink}>Copiar liga del candidato ↗</button></div>}</section><section><p className="section-label">Banco configurable</p><h4>{selectedTestIds.length} pruebas · {getBatteryItems(selectedTestIds).length} ítems</h4><p>Selecciona las pruebas pertinentes para el puesto. Los resultados son descriptivos y requieren revisión profesional.</p><ul>{currentBatteryTestCatalog.map((test) => <li key={test.id}><label className="super-battery-test-toggle"><input type="checkbox" checked={selectedTestIds.includes(test.id)} onChange={() => setSelectedTestIds((current) => current.includes(test.id) ? current.filter((id) => id !== test.id) : [...current, test.id])} /><span>{test.name}</span><small>{test.itemIds.length} ítems</small></label></li>)}</ul></section></div>}
   {(recruiterView === "all" || recruiterView === "batteries" || recruiterView === "configure") && <div className="super-battery-list"><div className="super-battery-list-head"><h4>Baterías disponibles</h4><span>{batteries.length}</span></div>{batteries.length ? batteries.map((battery) => <article key={battery.id}><div><strong>{battery.nombre}</strong><small>{battery.clasificacion_puesto} · {battery.tiempo_total_min} min{battery.read_only ? " · Histórico compartido" : ""}</small></div><div>{!battery.read_only && <button className="super-battery-small-action" type="button" disabled={isGeneratingLink} onClick={() => void createCode(battery.id)}>{isGeneratingLink ? "Generando…" : "Generar liga para candidato ↗"}</button>}<button className="super-battery-small-action" type="button" disabled={isCreatingBattery} onClick={() => void cloneBattery(battery.id)}>Duplicar para otro puesto</button></div></article>) : <p>{dashboardLoading ? "Cargando baterías…" : "Aún no hay baterías en este espacio."}</p>}{recruiterView === "batteries" && shareLink && <div className="super-battery-share"><label>Liga para el candidato<input readOnly value={shareLink} onFocus={event=>event.currentTarget.select()} /></label><p>Una sola liga para toda la batería · {demoCode}</p><button type="button" className="super-battery-small-action" onClick={copyShareLink}>Copiar liga del candidato</button></div>}</div>}
-  {(recruiterView === "all" || recruiterView === "sessions" || recruiterView === "results") && <div className="super-battery-list"><div className="super-battery-list-head"><h4>Sesiones y resultados</h4><button className="super-battery-small-action" type="button" onClick={() => { void loadDashboard().catch(() => setRecruiterError("No se pudo actualizar el dashboard.")); }}>Actualizar ↻</button></div><label>Buscar aplicaciones<input type="search" value={sessionSearch} onChange={event=>setSessionSearch(event.target.value)} placeholder="Código, candidatura, empresa o batería" /></label><p>{visibleSessions.length} de {sessions.length} aplicaciones{recruiterView === "results" ? " · Solo completadas" : ""}</p>{visibleSessions.length ? visibleSessions.map((session) => <article key={session.id}><div><strong>{session.codigo}</strong><small>{session.baterias?.nombre ?? "Batería"} · {session.candidato_nombre ?? "Sin nombre capturado"} · {session.estado} · {formatDate(session.created_at)}{session.read_only ? " · Histórico compartido" : ""}</small>{session.estado === "completado" && <p className="super-battery-feedback">Resultados recibidos · Perfil descriptivo: <strong>{session.resultados?.globalScore ?? "—"}/100</strong>{session.resultados?.dimensions ? ` · ${session.resultados.dimensions.length} dimensiones` : ""}</p>}</div><div>{session.estado !== "completado" && !session.read_only && <button className="super-battery-small-action" type="button" onClick={() => copyShareLinkForCode(session.codigo, session.access_token)}>Copiar liga ↗</button>}{session.estado === "completado" && <><button className="super-battery-small-action" type="button" onClick={() => setSelectedResultSessionId(session.id)}>Ver resultados ↗</button><button className="super-battery-small-action" type="button" onClick={() => downloadPdf(session.id)}>Descargar PDF ↗</button></>}</div></article>) : <p>{dashboardLoading ? "Cargando aplicaciones…" : "No hay aplicaciones que coincidan con esta vista."}</p>}{selectedResultSession && <ResultDetails session={selectedResultSession} onClose={() => setSelectedResultSessionId("")} />}</div>}
+  {(recruiterView === "all" || recruiterView === "sessions" || recruiterView === "results") && <div className="super-battery-list"><div className="super-battery-list-head"><h4>Sesiones y resultados</h4><button className="super-battery-small-action" type="button" onClick={() => { void loadDashboard().catch(() => setRecruiterError("No se pudo actualizar el dashboard.")); }}>Actualizar ↻</button></div><label>Buscar aplicaciones<input type="search" value={sessionSearch} onChange={event=>setSessionSearch(event.target.value)} placeholder="Código, candidatura, empresa o batería" /></label><label className="talent-withdrawn-filter"><input type="checkbox" checked={showWithdrawn} onChange={event=>setShowWithdrawn(event.target.checked)} />Mostrar ligas retiradas</label><p>{visibleSessions.length} de {sessions.length} aplicaciones{recruiterView === "results" ? " · Solo completadas" : ""}</p>{visibleSessions.length ? visibleSessions.map((session) => <article key={session.id}><div><strong>{session.codigo}</strong><small>{session.baterias?.nombre ?? "Batería"} · {session.candidato_nombre ?? "Sin nombre capturado"} · {session.estado} · {formatDate(session.created_at)}{session.read_only ? " · Histórico compartido" : ""}</small>{session.estado === "completado" && <p className="super-battery-feedback">Resultados recibidos · Perfil descriptivo: <strong>{session.resultados?.globalScore ?? "—"}/100</strong>{session.resultados?.dimensions ? ` · ${session.resultados.dimensions.length} dimensiones` : ""}</p>}</div><div><button className="super-battery-small-action" type="button" onClick={()=>setSelectedContactId(session.id)}>Ficha de contacto</button>{(session.estado === "creado" || session.estado === "en_progreso") && !session.read_only && <button className="super-battery-small-action" type="button" onClick={() => copyShareLinkForCode(session.codigo, session.access_token)}>Copiar liga ↗</button>}{session.estado === "creado" && !session.iniciado_en && !session.read_only && (withdrawId===session.id?<div className="talent-withdraw-confirm" role="group" aria-label="Confirmar retiro de liga"><p>¿Retirar {session.codigo}? La liga dejará de funcionar.</p><button className="super-battery-small-action" disabled={withdrawing} onClick={()=>void withdrawUnused(session.id)}>Confirmar retiro sin uso</button><button className="super-battery-small-action" disabled={withdrawing} onClick={()=>setWithdrawId("")}>Cancelar</button></div>:<button className="super-battery-small-action" onClick={()=>setWithdrawId(session.id)}>Retirar liga sin uso</button>)}{session.motivo_bloqueo==="retirada_sin_uso"&&<small>Liga retirada · folio conservado</small>}{session.estado === "completado" && <><button className="super-battery-small-action" type="button" onClick={() => setSelectedResultSessionId(session.id)}>Ver resultados ↗</button><button className="super-battery-small-action" type="button" disabled={Boolean(pdfPendingId)} onClick={() => void downloadPdf(session.id,true)}>{pdfPendingId===session.id?"Abriendo PDF…":"Ver PDF"}</button><button className="super-battery-small-action" type="button" disabled={Boolean(pdfPendingId)} onClick={() => void downloadPdf(session.id)}>Descargar PDF ↗</button></>}</div></article>) : <p>{dashboardLoading ? "Cargando aplicaciones…" : "No hay aplicaciones que coincidan con esta vista."}</p>}{selectedContact&&<TalentContactSheet key={selectedContact.id} sessionId={selectedContact.id} code={selectedContact.codigo} onClose={()=>setSelectedContactId("")}/>}
+{selectedResultSession && <ResultDetails session={selectedResultSession} onClose={() => setSelectedResultSessionId("")} />}</div>}
 </div>}</div>}
       {mode === "candidate" && (
         <div ref={candidatePanel} className="super-battery-panel">
@@ -569,7 +616,7 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
                   {isSubmitting ? "Guardando…" : candidateTestIndex < candidateTestIds.length - 1 ? "Terminar prueba y descansar ↗" : "Enviar batería ↗"}
                 </button>
               </div>
-              {candidateError && <p className="super-battery-error">{candidateError}</p>}
+              {saveStatus&&<p role="status">{saveStatus}</p>}{candidateError && <p className="super-battery-error">{candidateError}</p>}
             </div>
           )}
           {candidateStage === "break" && (
@@ -580,7 +627,7 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
               <p>Toma unos momentos para descansar y luego continuar con la siguiente prueba.</p>
               <small>La siguiente prueba es <strong>{batteryTestCatalog.find((test) => test.id === candidateTestIds[candidateTestIndex + 1])?.name ?? "la siguiente sección"}. </strong>El tiempo total de la batería sigue corriendo.</small>
               <button className="super-battery-action" type="button" disabled={secondsLeft <= 0} onClick={continueToNextTest}>Continuar ↗</button>
-              {candidateError && <p className="super-battery-error">{candidateError}</p>}
+              {saveStatus&&<p role="status">{saveStatus}</p>}{candidateError && <p className="super-battery-error">{candidateError}</p>}
             </section>
           )}
           {candidateStage === "thanks" && (

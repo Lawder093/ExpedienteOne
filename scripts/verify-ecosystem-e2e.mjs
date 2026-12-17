@@ -323,8 +323,8 @@ try {
     path: `${output}/microtalento-desktop.png`,
     fullPage: true,
   });
-  const code = new URL(link).pathname.split("/").at(-1),
-    secret = new URL(link).searchParams.get("t");
+  const code = new URL(link).pathname.split("/")[2],
+    secret = new URL(link).pathname.split("/acceso/")[1];
   const missing = await fetch(`${app}/api/evaluaciones/sesion`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -416,6 +416,7 @@ try {
     7,
   );
   assert.equal(completed.pdf_hash.length, 64);
+  await page.getByRole("button",{name:"Ver resultados y PDF",exact:true}).click();
   await page
     .getByRole("button", { name: /Actualizar/ })
     .last()
@@ -490,7 +491,7 @@ try {
     .getByRole("button", { name: "Guardar perfil", exact: true })
     .click();
   await account.getByText("Perfil actualizado.", { exact: true }).waitFor();
-  await account.goto(`${app}/microhub`);
+  await account.goto(`${app}/microtalento`);
   await account
     .getByText("Hola, Nombre público QA.", { exact: true })
     .waitFor();

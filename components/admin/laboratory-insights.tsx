@@ -1,0 +1,48 @@
+"use client";
+import { useState } from "react";
+import type { LabDefinition } from "@/lib/laboratory";
+import type { LabAnalysis } from "@/lib/laboratory-statistics";
+import type { compareLab } from "@/lib/laboratory-insights";
+import { labDownload, type LabApi } from "./laboratory-resources";
+import styles from "./laboratory-panel.module.css";
+const fmt=(v:number|null|undefined)=>v==null?"No estimable":new Intl.NumberFormat("es-MX",{maximumFractionDigits:3}).format(v);
+type Usage={sourceId:string;created:number;started:number;completed:number;blocked:number;items:Array<{id:string;received:number}>};
+export function LaboratoryUsage({sourceId,catalog,api}:{sourceId:string;catalog:Array<{id:string;title:string}>;api:LabApi}){
+ const [data,setData]=useState<Usage|null>(null),[pending,setPending]=useState(false),[error,setError]=useState("");
+ const current=data?.sourceId===sourceId?data:null;
+ return <details className={styles.notice}><summary>Aplicaciones del banco operativo</summary><p>Conteos agregados de toda la plataforma para el instrumento de origen seleccionado. No se muestran identidades, respuestas ni resultados individuales. Una aplicación completada puede contener omisiones por tiempo agotado.</p>
+  <p>{catalog.find(c=>c.id===sourceId)?.title??"Selecciona un instrumento o un prototipo."}</p>
+  <button disabled={!sourceId||pending} onClick={async()=>{setPending(true);setError("");try{const result=await api(`?usage=${encodeURIComponent(sourceId)}`) as {usage:Usage};setData(result.usage);}catch(e){setError(e instanceof Error?e.message:"No se pudo consultar.");}finally{setPending(false);}}}>Consultar número de aplicaciones</button>
+  {error&&<p role="alert">{error}</p>}{current&&<><dl className={styles.metrics}>{[["Sin iniciar",current.created],["En curso",current.started],["Completadas",current.completed],["Bloqueadas o retiradas",current.blocked]].map(([name,n])=><div key={name}><dt>{name}</dt><dd>{n}</dd></div>)}</dl><details><summary>Respuestas recibidas por ítem en aplicaciones completadas</summary><ul>{current.items.map(i=><li key={i.id}>{i.id}: {i.received}</li>)}</ul></details><p>Estas cifras corresponden al banco operativo y su identificador; las copias y revisiones del laboratorio tienen sus propias muestras. La asignación histórica se obtiene de la batería persistida.</p></>}
+ </details>;
+}
+type AuditDetail={revision:number;historyTruncated:boolean;samplesTruncated:boolean;itemHistory:Record<string,Array<{testRevision:number;itemRevision:number;changed:boolean;item:LabDefinition["items"][number];reason:string;date:string}>>;itemSamples:Record<string,Array<{id:string;label:string;kind:string;rows:number;observed:number}>>};
+export function LaboratoryItemAudit({id,detail,api}:{id:string;detail:AuditDetail;api:LabApi}){
+ const [result,setResult]=useState<{sampleId:string;itemId:string;item:LabAnalysis["dimensions"][number]["itemStats"][number]}|null>(null),[error,setError]=useState(""),[pending,setPending]=useState(false);
+ const history=detail.itemHistory[id]??[],samples=detail.itemSamples[id]??[],stats=result?.itemId===id&&samples.some(s=>s.id===result.sampleId)?result.item:null;
+ return <section className={styles.notice} aria-label="Auditoría individual del ítem"><h3>{id} · revisión de ítem {history.at(-1)?.itemRevision??"nueva"}</h3>
+  <p>Esta revisión individual cambia cuando cambia el enunciado, dimensión, alternativas, clave o recodificación. Se registra al guardar el test. No se modifican las revisiones anteriores.</p>
+  {detail.historyTruncated&&<p role="alert">Historial limitado a las últimas 1,000 revisiones: la numeración individual es parcial.</p>}
+  <details><summary>Historial individual de {id}</summary>{history.filter(v=>v.changed).map(v=><article className={styles.history} key={v.testRevision}><div><strong>Ítem r{v.itemRevision} · test r{v.testRevision}</strong><p>{v.item.prompt}</p><p>{v.reason}</p><small>{new Date(v.date).toLocaleString("es-MX")}</small><details><summary>Definición conservada</summary><pre className={styles.code}>{JSON.stringify(v.item,null,2)}</pre></details></div></article>)}</details>
+  <h4>Muestras del test r{detail.revision}</h4><p>Cada fila es un registro importado o simulado; no acredita una persona única. No se suman muestras que podrían solaparse.</p>
+  {detail.samplesTruncated&&<p>Se muestran las últimas 200 muestras; el resto permanece conservado en la base.</p>}
+  {!samples.length?<p>Este ítem aún no tiene muestras guardadas en esta revisión.</p>:<ul>{samples.map(s=><li key={s.id}>{s.label} · {s.kind==="synthetic"?"Sintética":"Pilotaje autorizado"} · {s.observed} respuestas / {s.rows} registros <button disabled={pending} onClick={async()=>{setError("");setPending(true);try{const data=await api(`?sample=${s.id}`) as {analysis:LabAnalysis};const item=data.analysis.dimensions.flatMap(d=>d.itemStats).find(i=>i.id===id);if(item)setResult({sampleId:s.id,itemId:id,item});}catch(e){setError(e instanceof Error?e.message:"No se pudo calcular.");}finally{setPending(false);}}}>Analizar {id} en {s.label}</button></li>)}</ul>}
+  {error&&<p role="alert">{error}</p>}{stats&&<><dl className={styles.metrics}>{[["N observado",stats.n],["Omisiones",stats.omitted],["Media ajustada",stats.mean],["DE muestral",stats.sd],["r ítem-resto",stats.itemRestCorrelation],["N de correlación",stats.correlationN],["Alfa sin este ítem",stats.alphaIfDeleted],["Extremo inferior %",stats.floorPercent],["Extremo superior %",stats.ceilingPercent]].map(([name,v])=><div key={name as string}><dt>{name}</dt><dd>{fmt(v as number|null)}</dd></div>)}</dl><p>Frecuencias originales: {stats.frequencies.map(f=>`${f.value}: ${f.count} (${fmt(f.percent)}%)`).join(" · ")}. En escenarios, la media ajustada es la proporción de coincidencias con la rúbrica. En Likert describe el valor recodificado. El alfa sin un ítem utiliza los mismos casos completos de la dimensión: no recomienda eliminarlo ni acredita mejora. Sin clasificación automática. <a href="https://pubmed.ncbi.nlm.nih.gov/17971267/" target="_blank" rel="noreferrer">Limitaciones de esta sensibilidad · Raykov</a>.</p></>}
+ </section>;
+}
+type Sample={id:string;revision:number;label:string;kind:string;rows:number};
+export function LaboratoryComparison({samples,api}:{samples:Sample[];api:LabApi}){
+ const [a,setA]=useState(""),[b,setB]=useState(""),[result,setResult]=useState<{comparison:ReturnType<typeof compareLab>;samples:Array<{revision:number;label:string;kind:string}>}|null>(null);
+ const [pending,setPending]=useState(false),[error,setError]=useState("");
+ return <section className={styles.dimension} aria-label="Comparación de revisiones"><h3>Comparar muestras y revisiones</h3><p>Selecciona dos muestras del mismo prototipo. Se conserva el tamaño y la procedencia de cada una; no se emparejan personas ni se mezclan respuestas.</p>
+  <div className={styles.library}>{[["A",a,setA],["B",b,setB]].map(([name,value,setter])=><label key={name as string}>Muestra {name as string}<select aria-label={`Muestra ${name as string}`} value={value as string} disabled={pending} onChange={e=>{(setter as (v:string)=>void)(e.target.value);setResult(null);}}><option value="">Seleccionar</option>{samples.map(s=><option key={s.id} value={s.id}>{s.label} · r{s.revision} · N={s.rows} · {s.kind==="synthetic"?"Sintética":"Pilotaje"}</option>)}</select></label>)}</div>
+  <button disabled={pending||!a||!b||a===b} onClick={async()=>{setPending(true);setError("");try{setResult(await api(`?compare=${a},${b}`) as typeof result);}catch(e){setError(e instanceof Error?e.message:"No se pudo comparar.");}finally{setPending(false);}}}>Comparar A → B</button>
+  {error&&<p role="alert">{error}</p>}{result&&<>
+   <p className={styles.notice}>{result.comparison.synthetic?"Incluye simulaciones: comparación del software, sin evidencia empírica.":"Pilotajes autorizados: comparación exploratoria."} {result.comparison.compatible?"Contenido y puntuación idénticos.":"Cambió el instrumento; equivalencia pendiente."}</p>
+   <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Resultados de la comparación"><table><caption>A: {result.samples[0].label} · r{result.samples[0].revision}. B: {result.samples[1].label} · r{result.samples[1].revision}. Diferencias B − A.</caption><thead><tr><th>Dimensión</th><th>N A / B</th><th>Media A / B</th><th>Δ media</th><th>Alfa A / B</th><th>Δ alfa</th><th>Omisiones A / B</th></tr></thead><tbody>{result.comparison.dimensions.map(d=><tr key={d.name}><th scope="row">{d.name}</th><td>{d.nA} / {d.nB}</td><td>{fmt(d.meanA)} / {fmt(d.meanB)}</td><td>{fmt(d.deltaMean)}</td><td>{fmt(d.alphaA)} / {fmt(d.alphaB)}</td><td>{fmt(d.deltaAlpha)}</td><td>{d.omittedA} / {d.omittedB}</td></tr>)}</tbody></table></div>
+   <details><summary>Comparación individual de los ítems</summary><div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Comparación de ítems"><table><caption>Muestras A y B · puntuaciones ajustadas; revisar equivalencia antes de interpretar diferencias</caption><thead><tr><th>Ítem</th><th>N A / B</th><th>Media A / B</th><th>r ítem-resto A / B</th><th>Omisiones A / B</th></tr></thead><tbody>{result.comparison.items.map(i=><tr key={i.id}><th scope="row">{i.id}</th><td>{i.nA} / {i.nB}</td><td>{fmt(i.meanA)} / {fmt(i.meanB)}</td><td>{fmt(i.restA)} / {fmt(i.restB)}</td><td>{i.omittedA} / {i.omittedB}</td></tr>)}</tbody></table></div></details>
+   <p>Ítems con definición distinta: {result.comparison.changedItems.join(", ")||"ninguno"}.</p><ul>{result.comparison.warnings.map(w=><li key={w}>{w}</li>)}</ul>
+   <button onClick={()=>labDownload(JSON.stringify(result,null,2),"comparacion-laboratorio.json")}>Exportar comparación JSON</button>
+  </>}
+ </section>;
+}

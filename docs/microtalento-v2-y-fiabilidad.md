@@ -6,7 +6,7 @@ Las revisiones siguen siendo experimentales y no constituyen validación psicom�
 
 1. Revisar y ejecutar en el SQL Editor de Supabase únicamente `supabase/migrations/202612140001_private_reliability.sql`.
 2. El script crea o configura el bucket `microtalento-fiabilidad` como privado, con un límite de 3 MB. No altera respuestas, baterías, usuarios ni resultados clínicos.
-3. Después de publicar el código con autorización, entrar con Micro ID a `/microhub/admin` y abrir **Fiabilidad · Interno**.
+3. Después de publicar el código con autorización, entrar con Micro ID a `/microtalento?seccion=fiabilidad` y abrir **Fiabilidad · Interno**. La ruta anterior `/microhub/admin?tab=reliability` continúa mediante redirección.
 4. Cargar el informe PDF, el registro CSV y los anexos autorizados desde los archivos privados del titular. No incorporar esos documentos a `public/`, Git, el catálogo público o las publicaciones.
 5. Elegir el tipo de documento antes de cargarlo. Se admiten PDF, CSV UTF-8, Markdown UTF-8 y JSON. Cada carga genera otro archivo; no reemplaza versiones previas. El tipo de archivo se valida en servidor.
 
